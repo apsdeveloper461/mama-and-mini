@@ -45,3 +45,6 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Storybook build
+        run: pnpm --filter @mm/ui build-storybook --quiet
