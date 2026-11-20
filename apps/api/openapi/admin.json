@@ -1,0 +1,37 @@
+{
+  "openapi": "3.0.0",
+  "paths": {},
+  "info": {
+    "title": "Mama & Mini — Admin API",
+    "description": "Admin dashboard endpoints. Every route requires the admin BFF key.",
+    "version": "1",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [
+    {
+      "url": "/",
+      "description": "This deployment"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "customer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      },
+      "admin": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      },
+      "bff-key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-mm-bff-key"
+      }
+    },
+    "schemas": {}
+  }
+}

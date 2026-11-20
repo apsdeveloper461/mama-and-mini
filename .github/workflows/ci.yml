@@ -48,3 +48,8 @@ jobs:
 
       - name: Storybook build
         run: pnpm --filter @mm/ui build-storybook --quiet
+
+      - name: OpenAPI drift check
+        run: |
+          pnpm --filter @mm/api openapi:export
+          git diff --exit-code -- apps/api/openapi || (echo "::error::OpenAPI documents are stale. Run 'pnpm --filter @mm/api build && pnpm --filter @mm/api openapi:export' and commit the result." && exit 1)
