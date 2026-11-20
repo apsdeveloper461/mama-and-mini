@@ -1,0 +1,66 @@
+create proper prompt as a Senior Prompt Enginer for me which i give to calude , and it make a perfect plan for me about the brand website and its dashboard, 
+
+
+this is clothese brand , it s summary in txt file in the directry and also a brand guidllines docs and pdf , use according to you chice , 
+
+
+
+all theme details inside the brand summary and guide liness, but ui animation inspiration from these website, 
+
+
+https://aesthetics-place.vercel.app/
+https://canary-dental.vercel.app/
+https://saddam-burger.vercel.app/
+https://ali-teiseen.vercel.app/
+
+
+
+
+, at the end, we nned a user based website with proper landing pages to buy  the products , it basically for the mom and bababy target website 
+
+
+
+
+and also i need a dasshaord and backend for this proepor manage the my eccomerece store 
+
+
+
+Functioality, 
+
+
+user side: 
+
+- landing apges with products section , also new product pagew where different fileters apply by user.
+- when buy a product get full details , 
+- also option to login and sign to site 
+- Promo code also 
+- Right now it only on pakistan and and country manage from the admin site. 
+- also at this time only COD not any other payment 
+
+Admin Site: 
+
+- Auth , and also requried verfiy the email when login at everytime, use resend to send email also a flag in env to enable or disable the functionlty of email verifcation on each login.
+- Manage the Products, also manage the stock , sale price and actucal price , favourite , propular option ,
+- also category tab where admin create categories and sub categries, adn when aproduct edit then select the category and subcategory, 
+- Manage the users option which sign up , andlaso see each of one oprders 
+- mange the order and it status manully right now , and on each status udpdate go email to customer, and each order timeline store , when the status change from where to where and also what note add for this , 
+- and all thing required be on admin site|
+
+backend: 
+
+- all backend requried to manage the admin and user site and also , jwt tokwenintegrate properly and everythign is manage properply and also add swagger documentation properly
+- proper dataabse management and migration management 
+- also optimize the backend fromday start.
+
+Main and IMportatnat point: 
+
+-  not nay lopehole , nmeans with token acces to admin , or any unprotected route of admin 
+
+
+Tech Stack: 
+
+User-site -> nextjs ,tailwindwind and other required tech 
+
+admin side: nextjs ,tailwindwind and other required tech 
+
+backend: nestjs , supabase, so on...
