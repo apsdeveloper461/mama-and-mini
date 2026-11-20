@@ -29,7 +29,7 @@
     "@mm/eslint-config": "workspace:*",
     "@mm/tsconfig": "workspace:*",
     "eslint": "^9.39.0",
-    "tsup": "^8.5.0",
+    "tsup": "^9.0.0",
     "typescript": "~5.9.3",
     "vitest": "^3.2.7"
   }
