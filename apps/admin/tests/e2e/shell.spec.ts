@@ -53,8 +53,10 @@ test.describe('admin shell', () => {
     expect(railBox!.width).toBeLessThanOrEqual(80);
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    const fullBox = await page.locator('aside').boundingBox();
-    expect(fullBox!.width).toBeGreaterThanOrEqual(240);
+    // The sidebar animates its width; wait for it to settle rather than measuring mid-transition.
+    await expect
+      .poll(async () => (await page.locator('aside').boundingBox())?.width ?? 0)
+      .toBeGreaterThanOrEqual(240);
     const label = page
       .locator('aside a:visible', { hasText: 'Orders' })
       .getByText('Orders', { exact: true });
