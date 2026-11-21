@@ -1,0 +1,89 @@
+name: Deploy API
+
+# The API is never deployed by Vercel's Git integration (apps/api/vercel.json disables it):
+# migrations must run first, so code never goes live ahead of its schema (docs/PLAN.md §8.6, §14.1).
+# dev → staging, main → production. Each GitHub environment holds its own secrets.
+
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - 'apps/api/**'
+      - 'packages/contracts/**'
+      - 'packages/utils/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/deploy-api.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Migrate and deploy (${{ github.ref_name == 'main' && 'production' || 'staging' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    env:
+      MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_API_PROJECT_ID }}
+      VERCEL_ENV: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+      PROD_FLAG: ${{ github.ref_name == 'main' && '--prod' || '' }}
+      STAGING_DOMAIN: ${{ vars.API_STAGING_DOMAIN }}
+    steps:
+      - name: Check that this environment is configured
+        id: config
+        run: |
+          if [ -z "$MIGRATION_DATABASE_URL" ] || [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::notice::Skipping deploy: set MIGRATION_DATABASE_URL, VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_API_PROJECT_ID in the GitHub environment."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.config.outputs.ready == 'true'
+
+      - uses: pnpm/action-setup@v6
+        if: steps.config.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v7
+        if: steps.config.outputs.ready == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        if: steps.config.outputs.ready == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Build API
+        if: steps.config.outputs.ready == 'true'
+        run: pnpm turbo run build --filter=@mm/api...
+
+      - name: Apply migrations and reference data
+        if: steps.config.outputs.ready == 'true'
+        run: pnpm --filter @mm/api db:migrate
+
+      - name: Deploy to Vercel
+        if: steps.config.outputs.ready == 'true'
+        id: deploy
+        run: |
+          npx --yes vercel@latest pull --yes --environment="$VERCEL_ENV" --token="$VERCEL_TOKEN"
+          npx --yes vercel@latest build $PROD_FLAG --token="$VERCEL_TOKEN"
+          url=$(npx --yes vercel@latest deploy --prebuilt $PROD_FLAG --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Point the staging domain at this deployment
+        if: steps.config.outputs.ready == 'true' && github.ref_name == 'dev' && env.STAGING_DOMAIN != ''
+        run: npx --yes vercel@latest alias set "${{ steps.deploy.outputs.url }}" "$STAGING_DOMAIN" --token="$VERCEL_TOKEN"
+
+      - name: Readiness check
+        if: steps.config.outputs.ready == 'true'
+        run: curl --fail --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors "${{ steps.deploy.outputs.url }}/v1/health/ready"

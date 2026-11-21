@@ -9,6 +9,7 @@ process.env.APP_ENV ??= 'test';
 process.env.BFF_KEY_STOREFRONT ??= `${placeholder}-storefront`;
 process.env.BFF_KEY_ADMIN ??= `${placeholder}-admin`;
 process.env.JOBS_TICK_SECRET ??= `${placeholder}-jobs`;
+process.env.DATABASE_URL ??= 'postgres://openapi:export@localhost:5432/unused';
 process.env.SWAGGER_ENABLED = 'false';
 
 async function main(): Promise<void> {

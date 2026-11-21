@@ -10,10 +10,20 @@ import { DenyAllVerifier } from './common/security/deny-all.verifier';
 import { ACCESS_TOKEN_VERIFIER } from './common/security/principal';
 import { RouteInventory } from './common/security/route-inventory';
 import { ConfigModule } from './config/app-config';
+import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './modules/health/health.module';
+import { JobsModule } from './modules/jobs/jobs.module';
 
 @Module({
-  imports: [ConfigModule, LoggingModule, RateLimitModule, DiscoveryModule, HealthModule],
+  imports: [
+    ConfigModule,
+    LoggingModule,
+    DatabaseModule,
+    RateLimitModule,
+    DiscoveryModule,
+    JobsModule,
+    HealthModule,
+  ],
   providers: [
     RouteInventory,
     { provide: ACCESS_TOKEN_VERIFIER, useClass: DenyAllVerifier },

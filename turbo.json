@@ -21,5 +21,6 @@
       "dependsOn": ["^build"],
       "outputs": []
     }
-  }
+  },
+  "globalPassThroughEnv": ["CI", "TEST_DATABASE_URL"]
 }

@@ -24,6 +24,9 @@ export const envSchema = z
     BFF_KEY_STOREFRONT: secret('BFF_KEY_STOREFRONT'),
     BFF_KEY_ADMIN: secret('BFF_KEY_ADMIN'),
     JOBS_TICK_SECRET: secret('JOBS_TICK_SECRET'),
+    /** App role connection through the Supabase transaction pooler (port 6543). */
+    DATABASE_URL: z.url(),
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(20).default(5),
     UPSTASH_REDIS_REST_URL: z.url().optional(),
     UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
     SWAGGER_ENABLED: booleanString,
