@@ -18,8 +18,8 @@ export interface AdminPrincipal {
 export type Principal = CustomerPrincipal | AdminPrincipal;
 
 /**
- * Verifies bearer tokens and resolves principals. The auth feature provides the real implementation;
- * until then the deny-all verifier keeps every protected route closed (fail closed).
+ * Verifies bearer tokens and resolves principals (implemented by the auth module).
+ * A route whose principal cannot be resolved is refused (fail closed).
  */
 export interface AccessTokenVerifier {
   verifyCustomer(token: string | undefined): Promise<CustomerPrincipal>;

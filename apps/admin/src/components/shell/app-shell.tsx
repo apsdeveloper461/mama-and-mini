@@ -1,11 +1,41 @@
 'use client';
 
+import type { Permission } from '@mm/contracts';
 import { IconButton, Sheet, SheetContent, SheetTrigger, StatusPill, cn } from '@mm/ui';
-import { Ellipsis, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { DropdownMenu } from 'radix-ui';
+import { Ellipsis, LogOut, Menu, PanelLeftClose, PanelLeftOpen, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
+import { signOut } from '@/app/(auth)/actions';
 import { MOBILE_TABS, NAV_GROUPS, NAV_ITEMS, findNavItem, type NavItem } from '@/lib/navigation';
+
+export type ShellUser = {
+  name: string;
+  email: string;
+  roleLabel: string;
+  isOwner: boolean;
+  permissions: readonly Permission[];
+  emailVerificationOnLogin: boolean;
+};
+
+const UserContext = createContext<ShellUser | null>(null);
+
+/** Hides sections the admin's role can't use (UX only — the API enforces every permission). */
+function useVisibleGroups() {
+  const user = useContext(UserContext);
+  return NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !user || user.permissions.includes(item.permission)),
+  })).filter((group) => group.items.length > 0);
+}
 
 const COLLAPSE_KEY = 'mm-admin-sidebar-collapsed';
 const COLLAPSE_EVENT = 'mm-admin-sidebar-change';
@@ -75,9 +105,10 @@ function NavList({
   collapsed?: boolean;
   onNavigate?: () => void;
 }) {
+  const groups = useVisibleGroups();
   return (
     <nav aria-label="Admin" className="flex flex-col gap-5">
-      {NAV_GROUPS.map((group, index) => (
+      {groups.map((group, index) => (
         <div key={group.label ?? index}>
           {group.label ? (
             <p
@@ -128,9 +159,11 @@ function NavList({
 export function AppShell({
   children,
   environment,
+  user,
 }: {
   children: ReactNode;
   environment: { label: string; tone: 'warning' | 'info' } | null;
+  user: ShellUser;
 }) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -146,62 +179,134 @@ export function AppShell({
     collapsed === null ? 'lg:pl-[72px] xl:pl-62' : collapsed ? 'lg:pl-[72px]' : 'lg:pl-62';
 
   return (
-    <div className="min-h-dvh">
-      <aside
-        className={cn(
-          'fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface transition-[width] duration-200 ease-enter lg:flex',
-          sidebarWidth,
-        )}
-      >
-        <div className="flex h-16 items-center justify-between gap-2 border-b border-line px-3">
-          <Wordmark collapsed={collapsed} />
-        </div>
-        <div className="no-scrollbar flex-1 overflow-y-auto px-3 py-4">
-          <SidebarNav pathname={pathname} collapsed={collapsed} />
-        </div>
-        <div className="border-t border-line p-3">
-          <IconButton
-            label={collapsed === false ? 'Collapse sidebar' : 'Expand sidebar'}
-            size="icon-sm"
-            onClick={toggleCollapsed}
-          >
-            {collapsed === false ? <PanelLeftClose /> : <PanelLeftOpen />}
-          </IconButton>
-        </div>
-      </aside>
-
-      <div
-        className={cn(
-          'flex min-h-dvh flex-col pb-20 transition-[padding] duration-200 ease-enter md:pb-0',
-          contentOffset,
-        )}
-      >
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur md:px-6">
-          <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-            <SheetTrigger asChild>
-              <IconButton label="Open navigation" className="hidden md:inline-flex lg:hidden">
-                <Menu />
-              </IconButton>
-            </SheetTrigger>
-            <SheetContent side="left" title="Mama & Mini Admin">
-              <NavList pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
-            </SheetContent>
-          </Sheet>
-          <p className="truncate text-body font-semibold text-ink">{current?.label ?? 'Admin'}</p>
-          <div className="ml-auto flex items-center gap-2">
-            {environment ? (
-              <StatusPill tone={environment.tone}>{environment.label}</StatusPill>
-            ) : null}
+    <UserContext.Provider value={user}>
+      <div className="min-h-dvh">
+        <aside
+          className={cn(
+            'fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface transition-[width] duration-200 ease-enter lg:flex',
+            sidebarWidth,
+          )}
+        >
+          <div className="flex h-16 items-center justify-between gap-2 border-b border-line px-3">
+            <Wordmark collapsed={collapsed} />
           </div>
-        </header>
+          <div className="no-scrollbar flex-1 overflow-y-auto px-3 py-4">
+            <SidebarNav pathname={pathname} collapsed={collapsed} />
+          </div>
+          <div className="border-t border-line p-3">
+            <IconButton
+              label={collapsed === false ? 'Collapse sidebar' : 'Expand sidebar'}
+              size="icon-sm"
+              onClick={toggleCollapsed}
+            >
+              {collapsed === false ? <PanelLeftClose /> : <PanelLeftOpen />}
+            </IconButton>
+          </div>
+        </aside>
 
-        <main id="main" className="flex-1 px-4 py-6 md:px-6 lg:px-8 lg:py-8">
-          {children}
-        </main>
+        <div
+          className={cn(
+            'flex min-h-dvh flex-col pb-20 transition-[padding] duration-200 ease-enter md:pb-0',
+            contentOffset,
+          )}
+        >
+          <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur md:px-6">
+            <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+              <SheetTrigger asChild>
+                <IconButton label="Open navigation" className="hidden md:inline-flex lg:hidden">
+                  <Menu />
+                </IconButton>
+              </SheetTrigger>
+              <SheetContent side="left" title="Mama & Mini Admin">
+                <NavList pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
+              </SheetContent>
+            </Sheet>
+            <p className="truncate text-body font-semibold text-ink">{current?.label ?? 'Admin'}</p>
+            <div className="ml-auto flex items-center gap-2">
+              {environment ? (
+                <StatusPill tone={environment.tone}>{environment.label}</StatusPill>
+              ) : null}
+              <UserMenu user={user} />
+            </div>
+          </header>
+
+          {user.isOwner && !user.emailVerificationOnLogin ? (
+            <div
+              role="status"
+              className="flex items-start gap-2 border-b border-line bg-warning-bg px-4 py-2 text-small text-warning md:px-6"
+            >
+              <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+              Email verification at sign-in is off for this environment (ADMIN_LOGIN_EMAIL_OTP).
+              Turn it back on before launch.
+            </div>
+          ) : null}
+
+          <main id="main" className="flex-1 px-4 py-6 md:px-6 lg:px-8 lg:py-8">
+            {children}
+          </main>
+        </div>
+
+        <MobileTabs pathname={pathname} />
       </div>
+    </UserContext.Provider>
+  );
+}
 
-      <MobileTabs pathname={pathname} />
-    </div>
+function UserMenu({ user }: { user: ShellUser }) {
+  const initial = user.name.trim().charAt(0).toUpperCase() || 'A';
+  const signOutForm = useRef<HTMLFormElement>(null);
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        {/* The visible name and role are part of the accessible name (WCAG 2.5.3 label in name). */}
+        <button
+          type="button"
+          className="flex min-h-11 items-center gap-2 rounded-full pr-1 pl-1 hover:bg-surface-muted md:pr-3"
+        >
+          <span
+            aria-hidden
+            className="grid size-9 place-items-center rounded-full bg-mama text-small font-semibold text-accent"
+          >
+            {initial}
+          </span>
+          <span className="sr-only md:hidden">{user.name}</span>
+          <span className="hidden text-left md:block">
+            <span className="block text-small leading-tight font-semibold text-ink">
+              {user.name}
+            </span>{' '}
+            <span className="block text-caption leading-tight text-ink-muted">
+              {user.roleLabel}
+            </span>
+          </span>
+          <span className="sr-only">, account menu</span>
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content
+          align="end"
+          sideOffset={8}
+          className="z-[60] min-w-56 rounded-lg border border-line bg-surface p-1 shadow-e3 data-[state=open]:animate-scale-in"
+        >
+          <div className="px-3 py-2">
+            <p className="text-small font-semibold text-ink">{user.name}</p>
+            <p className="text-meta text-ink-muted">{user.email}</p>
+            <p className="text-meta text-ink-muted">{user.roleLabel}</p>
+          </div>
+          <DropdownMenu.Separator className="my-1 h-px bg-line" />
+          {/* The menu unmounts its items on select, so submit the (always-mounted) form explicitly. */}
+          <DropdownMenu.Item asChild onSelect={() => signOutForm.current?.requestSubmit()}>
+            <button
+              type="button"
+              className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 text-small text-ink outline-none data-[highlighted]:bg-surface-muted"
+            >
+              <LogOut aria-hidden className="size-4" />
+              Sign out
+            </button>
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+      <form ref={signOutForm} action={signOut} hidden />
+    </DropdownMenu.Root>
   );
 }
 
@@ -223,7 +328,10 @@ function SidebarNav({ pathname, collapsed }: { pathname: string; collapsed: bool
 
 function MobileTabs({ pathname }: { pathname: string }) {
   const [moreOpen, setMoreOpen] = useState(false);
-  const tabs = MOBILE_TABS.map((href) => NAV_ITEMS.find((item) => item.href === href)!);
+  const user = useContext(UserContext);
+  const tabs = MOBILE_TABS.map((href) => NAV_ITEMS.find((item) => item.href === href)!).filter(
+    (tab) => !user || user.permissions.includes(tab.permission),
+  );
   const moreActive = !tabs.some((tab) => isActive(pathname, tab));
 
   return (
@@ -231,7 +339,7 @@ function MobileTabs({ pathname }: { pathname: string }) {
       aria-label="Admin sections"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className="grid grid-cols-4">
+      <ul className="grid auto-cols-fr grid-flow-col">
         {tabs.map((tab) => {
           const active = isActive(pathname, tab);
           const Icon = tab.icon;
