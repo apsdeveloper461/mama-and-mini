@@ -32,9 +32,11 @@ export async function adminApi<T>(
   path: string,
   init: { method?: string; body?: unknown; auth?: boolean } = {},
 ): Promise<T> {
-  const env = serverEnv();
+  // Read the request first: it marks the page as dynamic, so `next build` never prerenders a page
+  // that calls the API (and never needs runtime secrets).
   const incoming = await headers();
   const token = init.auth === false ? undefined : (await cookies()).get(COOKIES.access)?.value;
+  const env = serverEnv();
   const clientIp =
     incoming.get('x-real-ip') ?? incoming.get('x-forwarded-for')?.split(',')[0]?.trim();
 
