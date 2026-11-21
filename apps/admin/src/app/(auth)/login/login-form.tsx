@@ -1,7 +1,7 @@
 'use client';
 
-import { Button, EmailInput, Field, IconButton, Input, OtpInput } from '@mm/ui';
-import { CircleAlert, Eye, EyeOff, Info, MailCheck } from 'lucide-react';
+import { Alert, Button, EmailInput, Field, OtpInput, PasswordInput } from '@mm/ui';
+import { MailCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useActionState, useEffect, useState } from 'react';
 import { submitCredentials, verifyOrResend, type LoginState } from '../actions';
@@ -19,23 +19,6 @@ function useSecondsUntil(iso: string | undefined): number {
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
-function Message({ tone, children }: { tone: 'error' | 'info'; children: string }) {
-  const Icon = tone === 'error' ? CircleAlert : Info;
-  return (
-    <div
-      role={tone === 'error' ? 'alert' : 'status'}
-      className={
-        tone === 'error'
-          ? 'flex gap-2 rounded-md border border-danger bg-danger-bg p-3 text-small text-danger'
-          : 'flex gap-2 rounded-md bg-info-bg p-3 text-small text-info'
-      }
-    >
-      <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
-      <span>{children}</span>
-    </div>
-  );
-}
-
 /** Two-step admin sign-in (docs/PLAN.md §5.5): email + password, then the emailed code when required. */
 export function LoginForm({ next, notice }: { next: string; notice?: string }) {
   const [state, action, pending] = useActionState(
@@ -45,7 +28,6 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
         : verifyOrResend(previous, form),
     { step: 'credentials' } as LoginState,
   );
-  const [showPassword, setShowPassword] = useState(false);
   const expiresIn = useSecondsUntil(state.step === 'verify' ? state.expiresAt : undefined);
   const resendIn = useSecondsUntil(state.step === 'verify' ? state.resendAvailableAt : undefined);
 
@@ -65,8 +47,8 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
               : 'It has expired — start again for a new one.'}
           </p>
         </div>
-        {state.error ? <Message tone="error">{state.error}</Message> : null}
-        {state.notice ? <Message tone="info">{state.notice}</Message> : null}
+        {state.error ? <Alert tone="error">{state.error}</Alert> : null}
+        {state.notice ? <Alert tone="info">{state.notice}</Alert> : null}
         <input type="hidden" name="next" value={next} />
         <Field label="Sign-in code" hint="Paste it or type the 6 digits.">
           <OtpInput name="code" autoFocus required />
@@ -112,29 +94,14 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
         </p>
         <h1 className="mt-2 font-display text-h2 font-semibold text-ink">Sign in to the admin</h1>
       </div>
-      {notice && !state.error ? <Message tone="info">{notice}</Message> : null}
-      {state.error ? <Message tone="error">{state.error}</Message> : null}
+      {notice && !state.error ? <Alert tone="info">{notice}</Alert> : null}
+      {state.error ? <Alert tone="error">{state.error}</Alert> : null}
       <input type="hidden" name="next" value={next} />
       <Field label="Email" error={state.fieldErrors?.email} required>
         <EmailInput name="email" autoComplete="username" defaultValue={state.email} autoFocus />
       </Field>
       <Field label="Password" error={state.fieldErrors?.password} required>
-        <div className="relative">
-          <Input
-            name="password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="current-password"
-            className="pr-14"
-          />
-          <IconButton
-            label={showPassword ? 'Hide password' : 'Show password'}
-            size="icon"
-            className="absolute top-1/2 right-1 -translate-y-1/2"
-            onClick={() => setShowPassword((value) => !value)}
-          >
-            {showPassword ? <EyeOff /> : <Eye />}
-          </IconButton>
-        </div>
+        <PasswordInput name="password" autoComplete="current-password" />
       </Field>
       <Button type="submit" size="lg" fullWidth loading={pending} loadingLabel="Signing in">
         Continue

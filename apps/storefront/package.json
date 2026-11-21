@@ -13,6 +13,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@mm/bff": "workspace:*",
     "@mm/contracts": "workspace:*",
     "@mm/design-tokens": "workspace:*",
     "@mm/ui": "workspace:*",
@@ -28,6 +29,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
     "@mm/eslint-config": "workspace:*",
+    "@mm/test-utils": "workspace:*",
     "@mm/tsconfig": "workspace:*",
     "@playwright/test": "^1.55.0",
     "@tailwindcss/postcss": "^4.3.5",

@@ -1,19 +1,14 @@
-import { generateKeyPairSync } from 'node:crypto';
+import { E2E_BFF_KEYS, e2eDatabaseUrl } from '@mm/test-utils';
 
 /** Shared by the Playwright config (web servers) and the tests (direct API sign-in). */
 export const ADMIN_PORT = 3101;
 export const API_PORT = 4101;
 export const API_URL = `http://localhost:${API_PORT}`;
 export const ADMIN_URL = `http://localhost:${ADMIN_PORT}`;
-export const BFF_KEY_ADMIN = 'e2e-admin-bff-key-0123456789abcdef-xyz';
-export const BFF_KEY_STOREFRONT = 'e2e-storefront-bff-key-0123456789abcdef';
+export const BFF_KEY_ADMIN = E2E_BFF_KEYS.admin;
 
-const serverUrl =
-  process.env.TEST_DATABASE_URL ?? 'postgres://postgres:postgres@localhost:54329/mama_and_mini';
-const e2eUrl = new URL(serverUrl);
-e2eUrl.pathname = '/mm_admin_e2e';
-export const SERVER_DATABASE_URL = serverUrl;
-export const E2E_DATABASE_URL = e2eUrl.toString();
+export const E2E_DATABASE_NAME = 'mm_admin_e2e';
+export const E2E_DATABASE_URL = e2eDatabaseUrl(E2E_DATABASE_NAME);
 
 /**
  * Test-only accounts created by global-setup in the throwaway database.
@@ -57,14 +52,3 @@ export const STORAGE_STATE = {
   owner: 'playwright/.auth/owner.json',
   viewer: 'playwright/.auth/viewer.json',
 } as const;
-
-let keys: { privateKey: string; publicKey: string } | undefined;
-
-/** Fresh signing keys per test run (never committed). */
-export function signingKeys() {
-  keys ??= generateKeyPairSync('ed25519', {
-    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-    publicKeyEncoding: { type: 'spki', format: 'pem' },
-  });
-  return keys;
-}

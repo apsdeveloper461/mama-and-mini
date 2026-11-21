@@ -12,13 +12,14 @@ process.env.BFF_KEY_ADMIN ??= `${placeholder}-admin`;
 process.env.JOBS_TICK_SECRET ??= `${placeholder}-jobs`;
 process.env.DATABASE_URL ??= 'postgres://openapi:export@localhost:5432/unused';
 process.env.OTP_HMAC_SECRET ??= `${placeholder}-otp`;
-if (!process.env.JWT_ADMIN_PRIVATE_KEY) {
+for (const audience of ['ADMIN', 'CUSTOMER']) {
+  if (process.env[`JWT_${audience}_PRIVATE_KEY`]) continue;
   const keys = generateKeyPairSync('ed25519', {
     privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
     publicKeyEncoding: { type: 'spki', format: 'pem' },
   });
-  process.env.JWT_ADMIN_PRIVATE_KEY = keys.privateKey;
-  process.env.JWT_ADMIN_PUBLIC_KEY = keys.publicKey;
+  process.env[`JWT_${audience}_PRIVATE_KEY`] = keys.privateKey;
+  process.env[`JWT_${audience}_PUBLIC_KEY`] = keys.publicKey;
 }
 process.env.SWAGGER_ENABLED = 'false';
 

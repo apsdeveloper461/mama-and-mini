@@ -8,6 +8,7 @@ import {
   FormErrorSummary,
   Input,
   OtpInput,
+  PasswordInput,
   PhoneInputPK,
   QuantityStepper,
   RadioGroup,
@@ -78,6 +79,9 @@ export const PakistanSpecific: StoryObj = {
             onChange={(e) => setEmail(e.target.value)}
             onSuggestionAccept={setEmail}
           />
+        </Field>
+        <Field label="Password" required hint="At least 8 characters. A short phrase works well.">
+          <PasswordInput autoComplete="new-password" />
         </Field>
         <Field label="Verification code" hint="Enter the 6-digit code we emailed you">
           <OtpInput />

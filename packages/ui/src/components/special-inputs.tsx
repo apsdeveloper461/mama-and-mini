@@ -1,5 +1,5 @@
 import { formatPhonePK, normalizePhonePK, suggestEmailCorrection } from '@mm/utils';
-import { Minus, Plus } from 'lucide-react';
+import { Eye, EyeOff, Minus, Plus } from 'lucide-react';
 import { useState, type ChangeEvent, type FocusEvent } from 'react';
 import { cn } from '../lib/cn';
 import { IconButton } from './button';
@@ -161,6 +161,35 @@ export function QuantityStepper({
         className="disabled:bg-transparent"
       >
         <Plus />
+      </IconButton>
+    </div>
+  );
+}
+
+export type PasswordInputProps = Omit<InputProps, 'type'>;
+
+/**
+ * Password field with a show/hide toggle (docs/PLAN.md §5.4). Paste is always allowed (WCAG 3.3.8);
+ * pass autoComplete="current-password" or "new-password" so password managers fill it correctly.
+ */
+export function PasswordInput({ className, ...props }: PasswordInputProps) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="relative">
+      <Input
+        type={visible ? 'text' : 'password'}
+        spellCheck={false}
+        autoCapitalize="none"
+        className={cn('pr-14', className)}
+        {...props}
+      />
+      <IconButton
+        label={visible ? 'Hide password' : 'Show password'}
+        size="icon"
+        className="absolute top-1/2 right-1 -translate-y-1/2"
+        onClick={() => setVisible((value) => !value)}
+      >
+        {visible ? <EyeOff /> : <Eye />}
       </IconButton>
     </div>
   );

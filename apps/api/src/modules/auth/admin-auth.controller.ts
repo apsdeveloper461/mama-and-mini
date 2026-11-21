@@ -25,6 +25,7 @@ import {
 } from '@mm/contracts';
 import { createZodDto } from 'nestjs-zod';
 import type { AppRequest } from '../../common/http/app-request';
+import { byIpAndBodyEmail } from '../../common/rate-limit/keys';
 import { RateLimit } from '../../common/rate-limit/rate-limit';
 import { AdminAuth, Public } from '../../common/security/auth.decorators';
 import type { AdminPrincipal } from '../../common/security/principal';
@@ -43,10 +44,6 @@ class SessionTokensDto extends createZodDto(sessionTokensSchema) {}
 class AcceptInviteDto extends createZodDto(acceptInviteRequestSchema) {}
 class AdminMeDto extends createZodDto(adminMeSchema) {}
 
-const bodyEmail = (req: AppRequest) => {
-  const email = (req.body as { email?: unknown } | undefined)?.email;
-  return typeof email === 'string' ? `${req.clientIp}:${email.trim().toLowerCase()}` : req.clientIp;
-};
 const bodyChallenge = (req: AppRequest) => {
   const id = (req.body as { challengeId?: unknown } | undefined)?.challengeId;
   return typeof id === 'string' ? id : null;
@@ -67,7 +64,7 @@ export class AdminAuthController {
   @Public()
   @RateLimit(
     { name: 'admin-login-ip', limit: 20, windowSeconds: 900 },
-    { name: 'admin-login-account', limit: 5, windowSeconds: 900, key: bodyEmail },
+    { name: 'admin-login-account', limit: 5, windowSeconds: 900, key: byIpAndBodyEmail },
   )
   @ApiOperation({ summary: 'Email + password; returns a session or an email-code challenge' })
   @ApiOkResponse({

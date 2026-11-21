@@ -1,0 +1,99 @@
+import type { CustomerMe } from '@mm/contracts';
+import { Alert, Button } from '@mm/ui';
+import { EmptyState, buttonVariants } from '@mm/ui/server';
+import { formatPhonePK } from '@mm/utils';
+import { LogOut } from 'lucide-react';
+import Link from 'next/link';
+import { HeartDoodle } from '@/components/decor/doodles';
+import { ConfirmEmailReminder } from '@/features/account/components/resend-verification';
+import { param, type SearchParams } from '@/features/account/search-params';
+import { signOut } from '@/features/account/server/actions';
+import { storeApiOrSignIn } from '@/lib/api/server';
+
+export const metadata = { title: 'Your account' };
+
+const NOTICES = {
+  welcome: 'Welcome to Mama & Mini! Your account is ready.',
+  reset: 'Your new password is saved, and you are signed out on your other devices.',
+} as const;
+
+export default async function AccountPage({ searchParams }: { searchParams: SearchParams }) {
+  const [me, params] = await Promise.all([storeApiOrSignIn<CustomerMe>('/v1/me'), searchParams]);
+  const notice = (Object.keys(NOTICES) as Array<keyof typeof NOTICES>).find((key) =>
+    param(params, key),
+  );
+  const firstName = me.name.split(/\s+/)[0] ?? me.name;
+
+  return (
+    <div className="container-page py-8 md:py-12">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-small text-ink-muted">Your account</p>
+          <h1 className="font-display text-h1 font-semibold text-ink">Hi, {firstName}</h1>
+        </div>
+        <form action={signOut}>
+          <Button type="submit" variant="secondary" leadingIcon={<LogOut />}>
+            Sign out
+          </Button>
+        </form>
+      </div>
+
+      <div className="mt-6 grid gap-3 md:max-w-2xl">
+        {notice ? <Alert tone="success">{NOTICES[notice]}</Alert> : null}
+        {me.emailVerified ? null : <ConfirmEmailReminder email={me.email} />}
+      </div>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <section
+          aria-labelledby="orders-heading"
+          className="rounded-xl border border-line bg-surface p-6"
+        >
+          <h2 id="orders-heading" className="text-h3 font-semibold text-ink">
+            Your orders
+          </h2>
+          <EmptyState
+            illustration={<HeartDoodle className="size-12" />}
+            title="No orders yet"
+            description="When you place an order, you can follow every step of its journey here."
+            action={
+              <Link href="/" className={buttonVariants({ size: 'lg' })}>
+                Start shopping
+              </Link>
+            }
+          />
+        </section>
+
+        <section
+          aria-labelledby="details-heading"
+          className="rounded-xl border border-line bg-surface p-6"
+        >
+          <h2 id="details-heading" className="text-h3 font-semibold text-ink">
+            Your details
+          </h2>
+          <dl className="mt-4 grid gap-4 text-small">
+            <div>
+              <dt className="text-ink-muted">Name</dt>
+              <dd className="font-medium text-ink">{me.name}</dd>
+            </div>
+            <div>
+              <dt className="text-ink-muted">Email</dt>
+              <dd className="text-ink">
+                {/* Long addresses may wrap anywhere; the status note wraps only between words. */}
+                <span className="font-medium wrap-anywhere">{me.email}</span>{' '}
+                <span className="whitespace-nowrap text-ink-muted">
+                  ({me.emailVerified ? 'confirmed' : 'not confirmed yet'})
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-ink-muted">Mobile</dt>
+              <dd className="font-medium text-ink">
+                {me.phone ? formatPhonePK(me.phone) : 'Not added'}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  );
+}

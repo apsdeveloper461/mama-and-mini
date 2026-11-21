@@ -7,6 +7,7 @@ import {
   type AdminLoginResponse,
   type SessionTokens,
 } from '@mm/contracts';
+import { safeNextPath } from '@mm/bff';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { ApiError, adminApi } from '@/lib/api';
@@ -29,12 +30,6 @@ export type LoginState =
       error?: string;
       notice?: string;
     };
-
-/** Only same-app paths are allowed after sign-in (no open redirects). */
-function safeNext(value: FormDataEntryValue | null): string {
-  const next = typeof value === 'string' ? value : '/';
-  return next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/';
-}
 
 export async function submitCredentials(
   _previous: LoginState,
@@ -71,7 +66,7 @@ export async function submitCredentials(
   const store = await cookies();
   if (result.step === 'session') {
     writeSession(store, result.tokens);
-    redirect(safeNext(form.get('next')));
+    redirect(safeNextPath(form.get('next')));
   }
   // The binding token stays server-side in an httpOnly cookie; only this browser can use the code.
   store.set(COOKIES.challenge, result.bindingToken, {
@@ -118,7 +113,7 @@ export async function submitCode(previous: LoginState, form: FormData): Promise<
   }
   expireCookie(store, COOKIES.challenge);
   writeSession(store, tokens);
-  redirect(safeNext(form.get('next')));
+  redirect(safeNextPath(form.get('next')));
 }
 
 export async function resendCode(previous: LoginState): Promise<LoginState> {

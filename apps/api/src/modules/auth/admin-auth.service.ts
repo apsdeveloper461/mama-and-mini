@@ -223,7 +223,7 @@ export class AdminAuthService {
     const session = await this.sessions.revokeByRefreshToken(refreshToken, 'logout');
     if (session) {
       await this.audit.record({
-        actor: { type: 'admin', id: session.adminUserId, display: 'admin' },
+        actor: { type: 'admin', id: session.ownerId, display: 'admin' },
         action: 'auth.logout',
         entityType: 'admin_session',
         entityId: session.id,

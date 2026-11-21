@@ -41,10 +41,14 @@ export const envSchema = z
     JWT_ADMIN_PRIVATE_KEY: pem('JWT_ADMIN_PRIVATE_KEY'),
     JWT_ADMIN_PUBLIC_KEY: pem('JWT_ADMIN_PUBLIC_KEY'),
     JWT_ADMIN_KID: z.string().min(1).default('admin-1'),
+    JWT_CUSTOMER_PRIVATE_KEY: pem('JWT_CUSTOMER_PRIVATE_KEY'),
+    JWT_CUSTOMER_PUBLIC_KEY: pem('JWT_CUSTOMER_PUBLIC_KEY'),
+    JWT_CUSTOMER_KID: z.string().min(1).default('customer-1'),
     /** Per-login email verification for admins (docs/PLAN.md §10.2). */
     ADMIN_LOGIN_EMAIL_OTP: z.enum(['enabled', 'disabled']).default('enabled'),
     OTP_HMAC_SECRET: secret('OTP_HMAC_SECRET'),
     ADMIN_APP_URL: z.url().default('http://localhost:3001'),
+    STOREFRONT_APP_URL: z.url().default('http://localhost:3000'),
     RESEND_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM_SECURITY: z.string().default('Mama & Mini Security <security@mamaandmini.pk>'),
     EMAIL_FROM_ORDERS: z.string().default('Mama & Mini <orders@mamaandmini.pk>'),
@@ -68,6 +72,13 @@ export const envSchema = z
         code: 'custom',
         path: ['RESEND_API_KEY'],
         message: 'Resend is required in staging and production (login codes and order emails).',
+      });
+    }
+    if (env.JWT_CUSTOMER_PUBLIC_KEY === env.JWT_ADMIN_PUBLIC_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['JWT_CUSTOMER_PUBLIC_KEY'],
+        message: 'Customer and admin JWT key pairs must differ.',
       });
     }
     if (env.BFF_KEY_STOREFRONT === env.BFF_KEY_ADMIN) {

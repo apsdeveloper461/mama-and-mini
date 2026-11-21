@@ -13,6 +13,7 @@ import { uuidv7 } from '../../database/ids';
 import { AppError } from '../../common/errors/app-error';
 
 export const ADMIN_ACCESS_TTL_SECONDS = 10 * 60;
+export const CUSTOMER_ACCESS_TTL_SECONDS = 15 * 60;
 const ALGORITHM = 'EdDSA';
 
 export interface AccessClaims {
@@ -20,33 +21,44 @@ export interface AccessClaims {
   sid: string;
 }
 
+interface SignerSettings {
+  audience: 'admin' | 'storefront';
+  ttlSeconds: number;
+  privateKeyPem: string;
+  publicKeyPem: string;
+  kid: string;
+  issuer: string;
+}
+
 /**
- * Signs and verifies admin access tokens (Ed25519). Customer tokens will use a separate key pair, so a
- * customer token can never pass admin verification even if an audience check were wrong (PLAN §9.3).
+ * Signs and verifies access tokens (Ed25519). Admin and customer tokens use separate key pairs and
+ * audiences, so a customer token can never pass admin verification even if an audience check were
+ * wrong (docs/PLAN.md §9.3, §10.3).
  */
-@Injectable()
-export class AdminTokenSigner {
+abstract class AccessTokenSigner {
   private keys: Promise<{ privateKey: CryptoKey; publicKey: CryptoKey }> | undefined;
 
-  constructor(private readonly config: AppConfig) {}
+  protected abstract settings(): SignerSettings;
 
   private loadKeys() {
+    const { privateKeyPem, publicKeyPem } = this.settings();
     this.keys ??= Promise.all([
-      importPKCS8(this.config.env.JWT_ADMIN_PRIVATE_KEY, ALGORITHM),
-      importSPKI(this.config.env.JWT_ADMIN_PUBLIC_KEY, ALGORITHM),
+      importPKCS8(privateKeyPem, ALGORITHM),
+      importSPKI(publicKeyPem, ALGORITHM),
     ]).then(([privateKey, publicKey]) => ({ privateKey, publicKey }));
     return this.keys;
   }
 
   async sign(claims: AccessClaims): Promise<{ token: string; expiresAt: Date }> {
+    const { audience, ttlSeconds, kid, issuer } = this.settings();
     const { privateKey } = await this.loadKeys();
     const now = Math.floor(Date.now() / 1000);
-    const expiresAt = new Date((now + ADMIN_ACCESS_TTL_SECONDS) * 1000);
+    const expiresAt = new Date((now + ttlSeconds) * 1000);
     const token = await new SignJWT({ sid: claims.sid })
-      .setProtectedHeader({ alg: ALGORITHM, kid: this.config.env.JWT_ADMIN_KID, typ: 'JWT' })
+      .setProtectedHeader({ alg: ALGORITHM, kid, typ: 'JWT' })
       .setSubject(claims.sub)
-      .setIssuer(this.config.env.JWT_ISSUER)
-      .setAudience('admin')
+      .setIssuer(issuer)
+      .setAudience(audience)
       .setIssuedAt(now)
       .setExpirationTime(Math.floor(expiresAt.getTime() / 1000))
       .setJti(uuidv7())
@@ -55,13 +67,14 @@ export class AdminTokenSigner {
   }
 
   async verify(token: string): Promise<AccessClaims> {
+    const { audience, issuer } = this.settings();
     const { publicKey } = await this.loadKeys();
     let payload: JWTPayload;
     try {
       ({ payload } = await jwtVerify(token, publicKey, {
         algorithms: [ALGORITHM],
-        issuer: this.config.env.JWT_ISSUER,
-        audience: 'admin',
+        issuer,
+        audience,
         requiredClaims: ['sub', 'sid', 'exp', 'iat'],
       }));
     } catch (error) {
@@ -73,5 +86,43 @@ export class AdminTokenSigner {
       throw new AppError('TOKEN_INVALID', 'Sign in again to continue.');
     }
     return { sub: payload.sub, sid: payload.sid };
+  }
+}
+
+@Injectable()
+export class AdminTokenSigner extends AccessTokenSigner {
+  constructor(private readonly config: AppConfig) {
+    super();
+  }
+
+  protected settings(): SignerSettings {
+    const env = this.config.env;
+    return {
+      audience: 'admin',
+      ttlSeconds: ADMIN_ACCESS_TTL_SECONDS,
+      privateKeyPem: env.JWT_ADMIN_PRIVATE_KEY,
+      publicKeyPem: env.JWT_ADMIN_PUBLIC_KEY,
+      kid: env.JWT_ADMIN_KID,
+      issuer: env.JWT_ISSUER,
+    };
+  }
+}
+
+@Injectable()
+export class CustomerTokenSigner extends AccessTokenSigner {
+  constructor(private readonly config: AppConfig) {
+    super();
+  }
+
+  protected settings(): SignerSettings {
+    const env = this.config.env;
+    return {
+      audience: 'storefront',
+      ttlSeconds: CUSTOMER_ACCESS_TTL_SECONDS,
+      privateKeyPem: env.JWT_CUSTOMER_PRIVATE_KEY,
+      publicKeyPem: env.JWT_CUSTOMER_PUBLIC_KEY,
+      kid: env.JWT_CUSTOMER_KID,
+      issuer: env.JWT_ISSUER,
+    };
   }
 }

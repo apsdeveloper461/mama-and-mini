@@ -1,28 +1,12 @@
-import { palette } from '@mm/design-tokens';
 import { formatDateTimePK } from '@mm/utils';
+import {
+  emailButton,
+  emailLayout as layout,
+  escapeHtml as escape,
+  type Email,
+} from '../email/email-layout';
 
-/**
- * Security emails for staff. Kept plain and short; branded order emails arrive with the
- * notifications feature (React Email templates).
- */
-type Email = { subject: string; text: string; html: string };
-
-const escape = (value: string) =>
-  value.replace(
-    /[&<>"']/g,
-    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!,
-  );
-
-function layout(title: string, body: string): string {
-  return `<!doctype html><html><body style="margin:0;background:${palette.cream};font-family:Arial,Helvetica,sans-serif;color:${palette['plum-900']}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" style="max-width:480px;background:${palette.white};border-radius:16px;padding:32px">
-<tr><td style="font-size:20px;font-weight:bold;color:${palette['rose-700']}">Mama &amp; Mini</td></tr>
-<tr><td style="padding-top:16px;font-size:18px;font-weight:bold">${escape(title)}</td></tr>
-<tr><td style="padding-top:12px;font-size:15px;line-height:1.6">${body}</td></tr>
-</table></td></tr></table></body></html>`;
-}
-
+/** Security emails for staff. */
 export function loginCodeEmail(input: {
   name: string;
   code: string;
@@ -55,7 +39,7 @@ export function inviteEmail(input: {
     html: layout(
       "You're invited",
       `Hi ${escape(input.name)},<br><br>${escape(input.invitedBy)} invited you to the Mama &amp; Mini admin.<br><br>
-<a href="${escape(input.link)}" style="display:inline-block;background:${palette['rose-600']};color:${palette.white};padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Set your password</a><br><br>
+${emailButton('Set your password', input.link)}<br><br>
 This link works once and expires ${escape(formatDateTimePK(input.expiresAt))}.`,
     ),
   };

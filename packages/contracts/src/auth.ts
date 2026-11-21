@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { normalizePhonePK } from '@mm/utils';
 import { ADMIN_ROLES, PERMISSIONS } from './permissions';
 
 export const ADMIN_PASSWORD_MIN = 12;
@@ -101,3 +102,79 @@ export const adminMeSchema = z.object({
   emailVerificationOnLogin: z.boolean(),
 });
 export type AdminMe = z.infer<typeof adminMeSchema>;
+
+// ── Customers (docs/PLAN.md §10.1) ─────────────────────────────────────────
+
+export const CUSTOMER_PASSWORD_MIN = 8;
+
+export const customerPasswordSchema = z
+  .string()
+  .min(CUSTOMER_PASSWORD_MIN, `Use at least ${CUSTOMER_PASSWORD_MIN} characters`)
+  .max(PASSWORD_MAX, `Use at most ${PASSWORD_MAX} characters`);
+
+export const personNameSchema = z
+  .string()
+  .trim()
+  .min(2, 'Enter your full name')
+  .max(80, 'Use at most 80 characters');
+
+/** Any common way of typing a Pakistani mobile number; parses to E.164 (+923XXXXXXXXX). */
+export const pkMobileSchema = z
+  .string()
+  .trim()
+  .max(20, 'Enter a mobile number like 0300 1234567')
+  .transform((value, ctx) => {
+    const normalised = normalizePhonePK(value);
+    if (!normalised) {
+      ctx.addIssue({ code: 'custom', message: 'Enter a mobile number like 0300 1234567' });
+      return z.NEVER;
+    }
+    return normalised;
+  });
+
+export const customerRegisterRequestSchema = z
+  .object({
+    name: personNameSchema,
+    email: emailSchema,
+    phone: pkMobileSchema,
+    password: customerPasswordSchema,
+    marketingOptIn: z.boolean().default(false),
+  })
+  .strict();
+export type CustomerRegisterRequest = z.input<typeof customerRegisterRequestSchema>;
+
+export const customerLoginRequestSchema = z
+  .object({
+    email: emailSchema,
+    password: z.string().min(1, 'Enter your password').max(PASSWORD_MAX),
+  })
+  .strict();
+export type CustomerLoginRequest = z.infer<typeof customerLoginRequestSchema>;
+
+export const customerMeSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  email: z.string(),
+  emailVerified: z.boolean(),
+  /** E.164; null for accounts created before a phone was required. */
+  phone: z.string().nullable(),
+});
+export type CustomerMe = z.infer<typeof customerMeSchema>;
+
+/** Register, sign-in and reset all end signed in. */
+export const customerSessionResponseSchema = z.object({
+  tokens: sessionTokensSchema,
+  customer: customerMeSchema,
+});
+export type CustomerSessionResponse = z.infer<typeof customerSessionResponseSchema>;
+
+export const verifyEmailRequestSchema = z.object({ token: opaqueToken }).strict();
+export type VerifyEmailRequest = z.infer<typeof verifyEmailRequestSchema>;
+
+export const forgotPasswordRequestSchema = z.object({ email: emailSchema }).strict();
+export type ForgotPasswordRequest = z.infer<typeof forgotPasswordRequestSchema>;
+
+export const resetPasswordRequestSchema = z
+  .object({ token: opaqueToken, password: customerPasswordSchema })
+  .strict();
+export type ResetPasswordRequest = z.infer<typeof resetPasswordRequestSchema>;

@@ -13,21 +13,23 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@mm/bff": "workspace:*",
     "@mm/contracts": "workspace:*",
     "@mm/design-tokens": "workspace:*",
     "@mm/ui": "workspace:*",
     "@mm/utils": "workspace:*",
     "lucide-react": "^1.77.0",
     "next": "^16.4.6",
+    "radix-ui": "^1.8.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "server-only": "^0.0.1",
-    "zod": "^4.1.0",
-    "radix-ui": "^1.8.1"
+    "zod": "^4.1.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
     "@mm/eslint-config": "workspace:*",
+    "@mm/test-utils": "workspace:*",
     "@mm/tsconfig": "workspace:*",
     "@playwright/test": "^1.55.0",
     "@tailwindcss/postcss": "^4.3.5",

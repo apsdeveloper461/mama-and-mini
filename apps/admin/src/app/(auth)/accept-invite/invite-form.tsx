@@ -1,8 +1,7 @@
 'use client';
 
 import { ADMIN_PASSWORD_MIN } from '@mm/contracts';
-import { Button, Field, Input } from '@mm/ui';
-import { CircleAlert } from 'lucide-react';
+import { Alert, Button, Field, PasswordInput } from '@mm/ui';
 import { useActionState } from 'react';
 import { acceptInvite, type InviteState } from '../actions';
 
@@ -20,15 +19,9 @@ export function InviteForm({ token }: { token: string }) {
         </p>
       </div>
       {state.error || !token ? (
-        <div
-          role="alert"
-          className="flex gap-2 rounded-md border border-danger bg-danger-bg p-3 text-small text-danger"
-        >
-          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>
-            {state.error ?? 'This invite link is incomplete. Open it again from your email.'}
-          </span>
-        </div>
+        <Alert tone="error">
+          {state.error ?? 'This invite link is incomplete. Open it again from your email.'}
+        </Alert>
       ) : null}
       <input type="hidden" name="token" value={token} />
       <Field
@@ -37,10 +30,10 @@ export function InviteForm({ token }: { token: string }) {
         error={state.fieldErrors?.password}
         required
       >
-        <Input name="password" type="password" autoComplete="new-password" autoFocus />
+        <PasswordInput name="password" autoComplete="new-password" autoFocus />
       </Field>
       <Field label="Confirm password" error={state.fieldErrors?.confirm} required>
-        <Input name="confirm" type="password" autoComplete="new-password" />
+        <PasswordInput name="confirm" autoComplete="new-password" />
       </Field>
       <Button
         type="submit"

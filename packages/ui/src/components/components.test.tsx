@@ -3,10 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  Alert,
   Button,
   Field,
   FormErrorSummary,
   Input,
+  PasswordInput,
   PhoneInputPK,
   Price,
   QuantityStepper,
@@ -62,6 +64,34 @@ describe('PhoneInputPK', () => {
     expect(onValueChange).toHaveBeenLastCalledWith('+923001234567', '03001234567');
     await userEvent.tab();
     expect(input).toHaveValue('0300 1234567');
+  });
+});
+
+describe('PasswordInput', () => {
+  it('stays labelled by its field and toggles visibility', async () => {
+    render(
+      <Field label="Password">
+        <PasswordInput autoComplete="current-password" />
+      </Field>,
+    );
+    const input = screen.getByLabelText('Password');
+    expect(input).toHaveAttribute('type', 'password');
+    await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(input).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: 'Hide password' })).toBeInTheDocument();
+  });
+});
+
+describe('Alert', () => {
+  it('announces errors assertively and other messages politely', () => {
+    render(
+      <>
+        <Alert tone="error">Wrong password</Alert>
+        <Alert tone="success">Saved</Alert>
+      </>,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Wrong password');
+    expect(screen.getByRole('status')).toHaveTextContent('Saved');
   });
 });
 
