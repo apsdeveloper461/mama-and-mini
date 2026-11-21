@@ -232,6 +232,63 @@ export const productStatusChangeSchema = z
   .object({ expectedVersion: z.number().int().min(1) })
   .strict();
 
+// ── Product images ─────────────────────────────────────────────────────────
+
+export const PRODUCT_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+export const PRODUCT_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+export const PRODUCT_IMAGES_MAX = 12;
+
+const altTextSchema = z
+  .string()
+  .trim()
+  .min(3, 'Describe the photo in a few words')
+  .max(160, 'Use at most 160 characters');
+
+export const imageUploadRequestSchema = z
+  .object({
+    contentType: z.enum(PRODUCT_IMAGE_TYPES, { error: 'Use a JPEG, PNG or WebP photo' }),
+    size: z.number().int().positive().max(PRODUCT_IMAGE_MAX_BYTES, 'Photos can be up to 10 MB'),
+  })
+  .strict();
+export type ImageUploadRequest = z.infer<typeof imageUploadRequestSchema>;
+
+/** Where the browser sends the file directly, then the token to finish with. */
+export const imageUploadTargetSchema = z.object({
+  uploadUrl: z.url(),
+  method: z.literal('PUT'),
+  headers: z.record(z.string(), z.string()),
+  uploadToken: z.string(),
+  expiresAt: z.iso.datetime(),
+});
+export type ImageUploadTarget = z.infer<typeof imageUploadTargetSchema>;
+
+export const productImageCreateSchema = z
+  .object({ uploadToken: z.string().min(20).max(1_000), altText: altTextSchema })
+  .strict();
+export type ProductImageCreate = z.infer<typeof productImageCreateSchema>;
+
+export const productImageUpdateSchema = z.object({ altText: altTextSchema }).strict();
+export type ProductImageUpdate = z.infer<typeof productImageUpdateSchema>;
+
+export const productImageOrderSchema = z
+  .object({ imageIds: z.array(z.uuid()).min(1).max(PRODUCT_IMAGES_MAX) })
+  .strict();
+export type ProductImageOrder = z.infer<typeof productImageOrderSchema>;
+
+export const productImageSchema = z.object({
+  id: z.uuid(),
+  altText: z.string(),
+  position: z.number().int(),
+  width: z.number().int(),
+  height: z.number().int(),
+  /** Largest rendition, for previews. */
+  url: z.url(),
+  /** Smallest rendition, for thumbnails. */
+  thumbnailUrl: z.url(),
+  renditions: z.array(z.object({ width: z.number().int(), url: z.url() })),
+});
+export type ProductImage = z.infer<typeof productImageSchema>;
+
 export const adminVariantSchema = z.object({
   id: z.uuid(),
   sku: z.string(),
@@ -268,6 +325,8 @@ export const adminProductSchema = z.object({
   seoDescription: z.string().nullable(),
   options: z.array(productOptionSchema),
   variants: z.array(adminVariantSchema),
+  /** In display order; the first is the main photo. */
+  images: z.array(productImageSchema),
   publishedAt: z.iso.datetime().nullable(),
   version: z.number().int(),
   createdAt: z.iso.datetime(),
@@ -291,6 +350,8 @@ export const adminProductListItemSchema = z.object({
   title: z.string(),
   slug: z.string(),
   status: z.enum(PRODUCT_STATUSES),
+  /** Thumbnail of the main photo. */
+  imageUrl: z.url().nullable(),
   primaryCategory: z.object({ id: z.uuid(), name: z.string(), path: z.string() }).nullable(),
   variantCount: z.number().int(),
   /** First SKU, for scanning lists. */

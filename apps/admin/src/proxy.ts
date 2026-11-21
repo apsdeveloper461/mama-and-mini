@@ -11,17 +11,36 @@ const REFRESH_WITHIN_SECONDS = 60;
  * Strict admin CSP with a per-request nonce (docs/PLAN.md §10.6): no third-party scripts at all.
  * Next.js reads the nonce from the request's CSP header and applies it to its own scripts.
  */
+/**
+ * Where product photos are uploaded to and shown from (Supabase Storage, or the API locally), from
+ * MEDIA_ORIGINS. Only well-formed origins are used, so the setting can't add other CSP directives.
+ */
+function mediaOrigins(): string[] {
+  return (process.env.MEDIA_ORIGINS ?? '')
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .flatMap((value) => {
+      try {
+        const { origin, protocol } = new URL(value);
+        return protocol === 'https:' || protocol === 'http:' ? [origin] : [];
+      } catch {
+        return [];
+      }
+    });
+}
+
 function contentSecurityPolicy(nonce: string): string {
   const isDev = process.env.NODE_ENV !== 'production';
+  const media = mediaOrigins().join(' ');
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
     // Scripts are nonce-only. Styles allow inline: Radix sets style attributes and the toast library
     // injects a <style> tag at runtime, neither of which can carry a nonce; CSS cannot execute script.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://*.supabase.co",
+    `img-src 'self' data: blob: https://*.supabase.co ${media}`.trim(),
     "font-src 'self'",
-    `connect-src 'self'${isDev ? ' ws:' : ''}`,
+    `connect-src 'self'${isDev ? ' ws:' : ''} ${media}`.trim(),
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

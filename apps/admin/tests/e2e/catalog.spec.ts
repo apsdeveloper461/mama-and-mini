@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { requireFromApi } from '@mm/test-utils';
 import { expect, test, type Page } from '@playwright/test';
 import { STORAGE_STATE } from './support/env';
 
@@ -74,6 +75,69 @@ test.describe('catalog (owner)', () => {
     await expect(row).toContainText(`${sku}-BLUSH`);
     await expect(row).toContainText('Rs 650');
     await expect(row).toContainText('Live');
+  });
+
+  test('adds, describes and reorders product photos', async ({ page }) => {
+    // Uploads and image processing take a few seconds, more on CI runners.
+    test.slow();
+    type Sharp = (options: object) => { png(): { toBuffer(): Promise<Buffer> } };
+    const sharp = requireFromApi<Sharp>('sharp');
+    const photo = (r: number, g: number, b: number) =>
+      sharp({ create: { width: 800, height: 600, channels: 3, background: { r, g, b } } })
+        .png()
+        .toBuffer();
+    const sku = `PHOTO${Date.now().toString(36).toUpperCase()}`;
+
+    await page.goto('/products/new');
+    await page.getByLabel('Name', { exact: true }).fill('E2E Photo Bib');
+    await page.getByLabel('Category').selectOption({ label: '— Baby Care' });
+    await page.getByLabel('SKU').fill(sku);
+    await page.getByLabel('Price (Rs)', { exact: true }).fill('450');
+    await expect(page.getByText('Save the draft first, then add photos here.')).toBeVisible();
+    await page.getByRole('button', { name: 'Save draft' }).click();
+    await expect(page).toHaveURL(/\/products\/[0-9a-f-]{36}$/);
+
+    await page.getByLabel('Add product photos').setInputFiles([
+      { name: 'blush.png', mimeType: 'image/png', buffer: await photo(239, 86, 117) },
+      { name: 'mint.png', mimeType: 'image/png', buffer: await photo(99, 197, 174) },
+    ]);
+    const photos = page.getByRole('img', { name: 'E2E Photo Bib' });
+    await expect(photos).toHaveCount(2, { timeout: 15_000 });
+    await expect(page.getByText('Main photo')).toBeVisible();
+
+    const second = page.getByLabel('Description for screen readers').nth(1);
+    await second.fill('Mint bib laid flat');
+    await second.press('Enter');
+    await expect(page.getByRole('img', { name: 'Mint bib laid flat' })).toBeVisible();
+    await page.getByRole('button', { name: 'Make main' }).click();
+    await expect(page.getByLabel('Description for screen readers').first()).toHaveValue(
+      'Mint bib laid flat',
+    );
+    await expect(page.getByText('Saving changes…')).toBeHidden();
+
+    // After a reload the order holds and the images really load (storage CSP and CORS work).
+    await page.reload();
+    const main = page.getByRole('img', { name: 'Mint bib laid flat' });
+    await expect(main).toBeVisible();
+    await expect
+      .poll(() => main.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+      .toBeGreaterThan(0);
+    await expect(page.getByLabel('Description for screen readers').first()).toHaveValue(
+      'Mint bib laid flat',
+    );
+
+    await page.getByLabel('Add product photos').setInputFiles({
+      name: 'not-a-photo.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from('definitely not an image'),
+    });
+    await expect(page.getByText("This file isn't a photo we can read")).toBeVisible({
+      timeout: 15_000,
+    });
+
+    await page.goto(`/products?q=${sku}`);
+    const thumbnail = page.getByRole('row', { name: /E2E Photo Bib/ }).locator('img');
+    await expect(thumbnail).toBeVisible();
   });
 
   for (const path of ['/products', '/products/new', '/categories']) {

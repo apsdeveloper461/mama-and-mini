@@ -41,7 +41,7 @@ export default defineConfig({
     apiWebServer({
       port: API_PORT,
       databaseUrl: E2E_DATABASE_URL,
-      env: { ADMIN_LOGIN_EMAIL_OTP: 'disabled' },
+      env: { ADMIN_LOGIN_EMAIL_OTP: 'disabled', ADMIN_APP_URL: ADMIN_URL },
     }),
     {
       command: `node node_modules/next/dist/bin/next start --port ${ADMIN_PORT}`,
@@ -49,7 +49,7 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 120_000,
       gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
-      env: { API_URL, BFF_KEY_ADMIN },
+      env: { API_URL, BFF_KEY_ADMIN, MEDIA_ORIGINS: API_URL },
     },
   ],
 });

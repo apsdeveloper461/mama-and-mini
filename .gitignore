@@ -47,3 +47,6 @@ supabase/.temp/
 
 # Playwright saved sessions (test-only)
 **/playwright/.auth/
+
+# Product images kept on disk by the API in local development
+.local-storage/

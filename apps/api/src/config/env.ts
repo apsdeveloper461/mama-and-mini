@@ -49,6 +49,15 @@ export const envSchema = z
     OTP_HMAC_SECRET: secret('OTP_HMAC_SECRET'),
     ADMIN_APP_URL: z.url().default('http://localhost:3001'),
     STOREFRONT_APP_URL: z.url().default('http://localhost:3000'),
+    /** Where product images live: Supabase Storage when deployed, the local disk in development. */
+    STORAGE_DRIVER: z.enum(['supabase', 'local']).optional(),
+    SUPABASE_URL: z.url().optional(),
+    SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
+    /** Optional CDN in front of the public media bucket (no trailing slash). */
+    MEDIA_PUBLIC_BASE_URL: z.url().optional(),
+    /** Local driver only: this API's address as the browser reaches it, and where files are kept. */
+    API_PUBLIC_URL: z.url().default('http://localhost:4000'),
+    LOCAL_STORAGE_DIR: z.string().min(1).default('.local-storage'),
     RESEND_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM_SECURITY: z.string().default('Mama & Mini Security <security@mamaandmini.pk>'),
     EMAIL_FROM_ORDERS: z.string().default('Mama & Mini <orders@mamaandmini.pk>'),
@@ -74,6 +83,21 @@ export const envSchema = z
         message: 'Resend is required in staging and production (login codes and order emails).',
       });
     }
+    const driver = env.STORAGE_DRIVER ?? (deployed ? 'supabase' : 'local');
+    if (deployed && driver !== 'supabase') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['STORAGE_DRIVER'],
+        message: 'Staging and production store images in Supabase Storage.',
+      });
+    }
+    if (driver === 'supabase' && (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SUPABASE_URL'],
+        message: 'SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are needed for Supabase Storage.',
+      });
+    }
     if (env.JWT_CUSTOMER_PUBLIC_KEY === env.JWT_ADMIN_PUBLIC_KEY) {
       ctx.addIssue({
         code: 'custom',
@@ -92,6 +116,9 @@ export const envSchema = z
   .transform((env) => ({
     ...env,
     SWAGGER_ENABLED: env.SWAGGER_ENABLED ?? env.APP_ENV !== 'production',
+    STORAGE_DRIVER:
+      env.STORAGE_DRIVER ??
+      (env.APP_ENV === 'staging' || env.APP_ENV === 'production' ? 'supabase' : 'local'),
   }));
 
 export type Env = z.infer<typeof envSchema>;

@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
   Req,
 } from '@nestjs/common';
@@ -27,6 +28,12 @@ import {
   categoryCreateSchema,
   categoryMoveSchema,
   categoryUpdateSchema,
+  imageUploadRequestSchema,
+  imageUploadTargetSchema,
+  productImageCreateSchema,
+  productImageOrderSchema,
+  productImageSchema,
+  productImageUpdateSchema,
   productInputSchema,
   productStatusChangeSchema,
   productUpdateSchema,
@@ -34,6 +41,8 @@ import {
   type AdminCategoryList,
   type AdminProduct,
   type AdminProductList,
+  type ImageUploadTarget,
+  type ProductImage,
 } from '@mm/contracts';
 import { createZodDto } from 'nestjs-zod';
 import type { AppRequest } from '../../common/http/app-request';
@@ -41,6 +50,7 @@ import { AdminAuth } from '../../common/security/auth.decorators';
 import { CurrentAdmin } from '../../common/security/current-principal';
 import type { AdminPrincipal } from '../../common/security/principal';
 import { CategoriesService } from './categories.service';
+import { ProductImagesService } from './product-images.service';
 import { ProductsService } from './products.service';
 
 class CategoryDto extends createZodDto(adminCategorySchema) {}
@@ -54,6 +64,12 @@ class ProductListQueryDto extends createZodDto(adminProductListQuerySchema) {}
 class ProductCreateDto extends createZodDto(productInputSchema) {}
 class ProductUpdateDto extends createZodDto(productUpdateSchema) {}
 class ProductStatusDto extends createZodDto(productStatusChangeSchema) {}
+class ImageUploadRequestDto extends createZodDto(imageUploadRequestSchema) {}
+class ImageUploadTargetDto extends createZodDto(imageUploadTargetSchema) {}
+class ProductImageCreateDto extends createZodDto(productImageCreateSchema) {}
+class ProductImageUpdateDto extends createZodDto(productImageUpdateSchema) {}
+class ProductImageOrderDto extends createZodDto(productImageOrderSchema) {}
+class ProductImageDto extends createZodDto(productImageSchema) {}
 
 const uuid = new ParseUUIDPipe({ version: '7' });
 
@@ -128,7 +144,10 @@ export class AdminCategoriesController {
 @ApiTags('Admin products')
 @Controller('admin/products')
 export class AdminProductsController {
-  constructor(private readonly products: ProductsService) {}
+  constructor(
+    private readonly products: ProductsService,
+    private readonly images: ProductImagesService,
+  ) {}
 
   @Get()
   @AdminAuth(['product:read'])
@@ -211,5 +230,73 @@ export class AdminProductsController {
     @Req() req: AppRequest,
   ): Promise<AdminProduct> {
     return this.products.changeStatus(id, 'restore', body.expectedVersion, admin, req);
+  }
+
+  @Post(':id/images/uploads')
+  @HttpCode(200)
+  @AdminAuth(['product:write'])
+  @ApiOperation({ summary: 'A short-lived URL to upload one photo directly to storage' })
+  @ApiOkResponse({ type: ImageUploadTargetDto })
+  createUpload(
+    @Param('id', uuid) id: string,
+    @Body() body: ImageUploadRequestDto,
+  ): Promise<ImageUploadTarget> {
+    return this.images.createUpload(id, body);
+  }
+
+  @Post(':id/images')
+  @AdminAuth(['product:write'])
+  @ApiOperation({
+    summary: 'Check an uploaded photo, strip its metadata and add it to the product',
+  })
+  @ApiCreatedResponse({ type: ProductImageDto })
+  addImage(
+    @Param('id', uuid) id: string,
+    @Body() body: ProductImageCreateDto,
+    @CurrentAdmin() admin: AdminPrincipal,
+    @Req() req: AppRequest,
+  ): Promise<ProductImage> {
+    return this.images.add(id, body.uploadToken, body.altText, admin, req);
+  }
+
+  @Put(':id/images/order')
+  @AdminAuth(['product:write'])
+  @ApiOperation({ summary: 'Set the photo order; the first is the main photo' })
+  @ApiOkResponse({ type: ProductImageDto, isArray: true })
+  reorderImages(
+    @Param('id', uuid) id: string,
+    @Body() body: ProductImageOrderDto,
+    @CurrentAdmin() admin: AdminPrincipal,
+    @Req() req: AppRequest,
+  ): Promise<ProductImage[]> {
+    return this.images.reorder(id, body.imageIds, admin, req);
+  }
+
+  @Patch(':id/images/:imageId')
+  @AdminAuth(['product:write'])
+  @ApiOperation({ summary: 'Change a photo’s description (alt text)' })
+  @ApiOkResponse({ type: ProductImageDto })
+  updateImage(
+    @Param('id', uuid) id: string,
+    @Param('imageId', uuid) imageId: string,
+    @Body() body: ProductImageUpdateDto,
+    @CurrentAdmin() admin: AdminPrincipal,
+    @Req() req: AppRequest,
+  ): Promise<ProductImage> {
+    return this.images.updateAlt(id, imageId, body.altText, admin, req);
+  }
+
+  @Delete(':id/images/:imageId')
+  @HttpCode(204)
+  @AdminAuth(['product:write'])
+  @ApiOperation({ summary: 'Remove a photo' })
+  @ApiNoContentResponse()
+  async removeImage(
+    @Param('id', uuid) id: string,
+    @Param('imageId', uuid) imageId: string,
+    @CurrentAdmin() admin: AdminPrincipal,
+    @Req() req: AppRequest,
+  ): Promise<void> {
+    await this.images.remove(id, imageId, admin, req);
   }
 }

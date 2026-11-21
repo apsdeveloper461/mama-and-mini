@@ -41,6 +41,7 @@ import {
   type VariantDraft,
 } from '../product-draft';
 import { changeProductStatus, saveProduct } from '../server/product-actions';
+import { PhotosSection } from './photos-section';
 import { VariantCard } from './variant-card';
 
 const FIELD_LABELS: Record<string, string> = {
@@ -340,6 +341,24 @@ export function ProductEditor({
                 density="compact"
               />
             </Field>
+          </Section>
+
+          <Section
+            title="Photos"
+            description="Clear photos on a plain background sell best. Each needs a short description for customers using screen readers."
+          >
+            {saved ? (
+              <PhotosSection
+                productId={saved.id}
+                productTitle={saved.title}
+                initialImages={saved.images}
+                canWrite={canWrite}
+              />
+            ) : (
+              <p className="text-small text-ink-muted">
+                Save the draft first, then add photos here.
+              </p>
+            )}
           </Section>
 
           <Section
