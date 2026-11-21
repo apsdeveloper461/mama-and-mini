@@ -8,6 +8,11 @@ export type FormErrorSummaryProps = {
   errors: FormError[];
   title?: string;
   className?: string;
+  /**
+   * Pass something that changes on every submit attempt (a counter, the action state). The summary
+   * takes focus when errors first appear and on each new attempt — never while someone is typing.
+   */
+  focusKey?: unknown;
 };
 
 /**
@@ -18,12 +23,14 @@ export function FormErrorSummary({
   errors,
   title = 'Please check the following',
   className,
+  focusKey,
 }: FormErrorSummaryProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const hasErrors = errors.length > 0;
 
   useEffect(() => {
-    if (errors.length > 0) ref.current?.focus();
-  }, [errors]);
+    if (hasErrors) ref.current?.focus();
+  }, [hasErrors, focusKey]);
 
   if (errors.length === 0) return null;
 

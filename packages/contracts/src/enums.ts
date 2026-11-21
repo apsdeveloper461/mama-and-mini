@@ -69,6 +69,24 @@ export const AGE_GROUP_LABELS: Record<AgeGroup, { label: string; range: string; 
 export const PRODUCT_STATUSES = ['draft', 'active', 'archived'] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 
+export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
+  draft: 'Draft',
+  active: 'Live',
+  archived: 'Archived',
+};
+
+export const PRODUCT_STATUS_TONES: Record<ProductStatus, StatusTone> = {
+  draft: 'warning',
+  active: 'success',
+  archived: 'neutral',
+};
+
 /** Which sub-identity a category belongs to; drives blush/mint/cream surfaces in the storefront. */
 export const AUDIENCES = ['mama', 'mini', 'home'] as const;
 export type Audience = (typeof AUDIENCES)[number];
+
+export const AUDIENCE_LABELS: Record<Audience, string> = {
+  mama: 'Mama (blush)',
+  mini: 'Mini (mint)',
+  home: 'Home (cream)',
+};

@@ -126,6 +126,33 @@ describe('FormErrorSummary', () => {
     expect(screen.getByRole('link', { name: 'Choose your city' })).toHaveAttribute('href', '#city');
   });
 
+  it('keeps focus where the person is typing, and refocuses only on a new attempt', () => {
+    const errors = () => [{ fieldId: 'name', message: 'Enter your name' }];
+    const { rerender } = render(
+      <>
+        <input aria-label="Name" id="name" />
+        <FormErrorSummary errors={errors()} focusKey={1} />
+      </>,
+    );
+    const input = screen.getByLabelText('Name');
+    input.focus();
+    // A re-render (new array, same attempt) must not steal focus from the field.
+    rerender(
+      <>
+        <input aria-label="Name" id="name" />
+        <FormErrorSummary errors={errors()} focusKey={1} />
+      </>,
+    );
+    expect(input).toHaveFocus();
+    rerender(
+      <>
+        <input aria-label="Name" id="name" />
+        <FormErrorSummary errors={errors()} focusKey={2} />
+      </>,
+    );
+    expect(screen.getByRole('alert')).toHaveFocus();
+  });
+
   it('renders nothing without errors', () => {
     const { container } = render(<FormErrorSummary errors={[]} />);
     expect(container).toBeEmptyDOMElement();
