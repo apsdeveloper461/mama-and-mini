@@ -34,7 +34,7 @@ export function MobileNav({
             name="q"
             type="search"
             placeholder="Search toys, baby care, gifts…"
-            className="h-12 w-full rounded-full border border-line-input bg-surface pr-4 pl-11 text-body text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
+            className="h-12 w-full rounded-full border border-line-input bg-surface pr-4 pl-11 text-body text-ink placeholder:text-ink-muted focus:border-ink focus:outline-none"
           />
           <Search
             aria-hidden

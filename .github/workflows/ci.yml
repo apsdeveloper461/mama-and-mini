@@ -82,3 +82,14 @@ jobs:
           name: storefront-playwright-report
           path: apps/storefront/playwright-report
           retention-days: 7
+
+      - name: Admin end-to-end (responsive, accessibility, security headers)
+        run: pnpm --filter @mm/admin test:e2e
+
+      - name: Upload admin Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-playwright-report
+          path: apps/admin/playwright-report
+          retention-days: 7
