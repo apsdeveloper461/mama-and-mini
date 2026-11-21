@@ -44,3 +44,6 @@ supabase/.temp/
 
 # local tool config
 .claude/
+
+# Playwright saved sessions (test-only)
+**/playwright/.auth/

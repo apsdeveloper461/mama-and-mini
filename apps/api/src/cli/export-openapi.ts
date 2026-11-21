@@ -1,4 +1,5 @@
 /* Writes openapi/store.json and openapi/admin.json for the generated API client and CI drift check. */
+import { generateKeyPairSync } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createApp } from '../bootstrap';
@@ -10,6 +11,15 @@ process.env.BFF_KEY_STOREFRONT ??= `${placeholder}-storefront`;
 process.env.BFF_KEY_ADMIN ??= `${placeholder}-admin`;
 process.env.JOBS_TICK_SECRET ??= `${placeholder}-jobs`;
 process.env.DATABASE_URL ??= 'postgres://openapi:export@localhost:5432/unused';
+process.env.OTP_HMAC_SECRET ??= `${placeholder}-otp`;
+if (!process.env.JWT_ADMIN_PRIVATE_KEY) {
+  const keys = generateKeyPairSync('ed25519', {
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+  });
+  process.env.JWT_ADMIN_PRIVATE_KEY = keys.privateKey;
+  process.env.JWT_ADMIN_PUBLIC_KEY = keys.publicKey;
+}
 process.env.SWAGGER_ENABLED = 'false';
 
 async function main(): Promise<void> {

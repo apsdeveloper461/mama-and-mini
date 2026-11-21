@@ -1,9 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { STORAGE_STATE } from './support/env';
 
 const WIDTHS = [320, 390, 768, 1024, 1280, 1440, 1920];
 
 test.describe('admin shell', () => {
+  test.use({ storageState: STORAGE_STATE.owner });
+
   for (const width of WIDTHS) {
     test(`has no horizontal overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -75,8 +78,8 @@ test.describe('admin security headers', () => {
   test('sends a strict, per-request nonce CSP and refuses framing and indexing', async ({
     request,
   }) => {
-    const first = await request.get('/');
-    const second = await request.get('/');
+    const first = await request.get('/login');
+    const second = await request.get('/login');
     const csp = first.headers()['content-security-policy'] ?? '';
     expect(csp).toMatch(/script-src 'self' 'nonce-[A-Za-z0-9+/=]+' 'strict-dynamic'/);
     expect(csp).toContain("frame-ancestors 'none'");
@@ -89,7 +92,7 @@ test.describe('admin security headers', () => {
   });
 
   test('page scripts carry the nonce from the CSP header', async ({ page }) => {
-    const response = await page.goto('/');
+    const response = await page.goto('/login');
     const nonce = /'nonce-([^']+)'/.exec(response?.headers()['content-security-policy'] ?? '')?.[1];
     expect(nonce).toBeTruthy();
     const scriptNonces = await page.$$eval('script[src]', (scripts) =>

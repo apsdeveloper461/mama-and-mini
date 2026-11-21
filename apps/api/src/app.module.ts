@@ -6,11 +6,12 @@ import { RequestContextMiddleware } from './common/http/request-context.middlewa
 import { LoggingModule } from './common/logging/logging.module';
 import { RateLimitGuard, RateLimitModule } from './common/rate-limit/rate-limit';
 import { AuthGuard } from './common/security/auth.guard';
-import { DenyAllVerifier } from './common/security/deny-all.verifier';
-import { ACCESS_TOKEN_VERIFIER } from './common/security/principal';
 import { RouteInventory } from './common/security/route-inventory';
 import { ConfigModule } from './config/app-config';
 import { DatabaseModule } from './database/database.module';
+import { AuditModule } from './modules/audit/audit.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { EmailModule } from './modules/email/email.module';
 import { HealthModule } from './modules/health/health.module';
 import { JobsModule } from './modules/jobs/jobs.module';
 
@@ -21,12 +22,14 @@ import { JobsModule } from './modules/jobs/jobs.module';
     DatabaseModule,
     RateLimitModule,
     DiscoveryModule,
+    EmailModule,
+    AuditModule,
     JobsModule,
+    AuthModule,
     HealthModule,
   ],
   providers: [
     RouteInventory,
-    { provide: ACCESS_TOKEN_VERIFIER, useClass: DenyAllVerifier },
     { provide: APP_PIPE, useClass: ZodValidationPipe },
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },
     // Order matters: throttle first (cheap), then authenticate/authorize.

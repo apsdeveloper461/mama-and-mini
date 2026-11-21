@@ -5,6 +5,16 @@ const secret = (name: string) =>
     .string()
     .min(32, `${name} must be at least 32 characters (generate with: openssl rand -hex 32)`);
 
+/** PEM keys may arrive with literal \n sequences from env dashboards. */
+const pem = (name: string) =>
+  z
+    .string()
+    .transform((value) => value.replace(/\\n/g, '\n').trim())
+    .refine(
+      (value) => value.includes('-----BEGIN '),
+      `${name} must be a PEM key (pnpm --filter @mm/api keys:generate)`,
+    );
+
 const booleanString = z
   .enum(['true', 'false'])
   .transform((value) => value === 'true')
@@ -27,6 +37,18 @@ export const envSchema = z
     /** App role connection through the Supabase transaction pooler (port 6543). */
     DATABASE_URL: z.url(),
     DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(20).default(5),
+    JWT_ISSUER: z.string().min(3).default('mama-and-mini-api'),
+    JWT_ADMIN_PRIVATE_KEY: pem('JWT_ADMIN_PRIVATE_KEY'),
+    JWT_ADMIN_PUBLIC_KEY: pem('JWT_ADMIN_PUBLIC_KEY'),
+    JWT_ADMIN_KID: z.string().min(1).default('admin-1'),
+    /** Per-login email verification for admins (docs/PLAN.md §10.2). */
+    ADMIN_LOGIN_EMAIL_OTP: z.enum(['enabled', 'disabled']).default('enabled'),
+    OTP_HMAC_SECRET: secret('OTP_HMAC_SECRET'),
+    ADMIN_APP_URL: z.url().default('http://localhost:3001'),
+    RESEND_API_KEY: z.string().min(1).optional(),
+    EMAIL_FROM_SECURITY: z.string().default('Mama & Mini Security <security@mamaandmini.pk>'),
+    EMAIL_FROM_ORDERS: z.string().default('Mama & Mini <orders@mamaandmini.pk>'),
+    EMAIL_REPLY_TO: z.email().optional(),
     UPSTASH_REDIS_REST_URL: z.url().optional(),
     UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
     SWAGGER_ENABLED: booleanString,
@@ -39,6 +61,13 @@ export const envSchema = z
         path: ['UPSTASH_REDIS_REST_URL'],
         message:
           'Upstash Redis is required in staging and production (rate limits must be shared).',
+      });
+    }
+    if (deployed && !env.RESEND_API_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['RESEND_API_KEY'],
+        message: 'Resend is required in staging and production (login codes and order emails).',
       });
     }
     if (env.BFF_KEY_STOREFRONT === env.BFF_KEY_ADMIN) {

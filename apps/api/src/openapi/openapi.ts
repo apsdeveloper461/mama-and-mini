@@ -14,9 +14,47 @@ function baseConfig(title: string, description: string) {
     .build();
 }
 
+const SCHEMA_REF = '#/components/schemas/';
+
+/** Every component schema name referenced (directly or through other schemas) from `root`. */
+function referencedSchemas(root: unknown, schemas: Record<string, unknown>): Set<string> {
+  const found = new Set<string>();
+  const visit = (node: unknown): void => {
+    if (Array.isArray(node)) {
+      node.forEach(visit);
+      return;
+    }
+    if (!node || typeof node !== 'object') return;
+    for (const [key, value] of Object.entries(node)) {
+      if (key === '$ref' && typeof value === 'string' && value.startsWith(SCHEMA_REF)) {
+        const name = value.slice(SCHEMA_REF.length);
+        if (!found.has(name)) {
+          found.add(name);
+          visit(schemas[name]);
+        }
+      } else {
+        visit(value);
+      }
+    }
+  };
+  visit(root);
+  return found;
+}
+
+/** Keeps the matching paths and only the component schemas those paths use. */
 function filterPaths(document: OpenAPIObject, keep: (path: string) => boolean): OpenAPIObject {
   const paths = Object.fromEntries(Object.entries(document.paths).filter(([path]) => keep(path)));
-  return { ...document, paths };
+  const allSchemas = (document.components?.schemas ?? {}) as Record<string, unknown>;
+  const used = referencedSchemas(paths, allSchemas);
+  const schemas = Object.fromEntries(Object.entries(allSchemas).filter(([name]) => used.has(name)));
+  return {
+    ...document,
+    paths,
+    components: {
+      ...document.components,
+      schemas: schemas as NonNullable<OpenAPIObject['components']>['schemas'],
+    },
+  };
 }
 
 /**
