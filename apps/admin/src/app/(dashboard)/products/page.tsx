@@ -26,6 +26,30 @@ function priceLabel(item: AdminProductListItem): string {
     : min;
 }
 
+function Thumbnail({ item, size }: { item: AdminProductListItem; size: number }) {
+  return item.imageUrl ? (
+    // Already a small WebP rendition chosen by the API.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={item.imageUrl}
+      alt=""
+      width={size}
+      height={size}
+      loading="lazy"
+      className="shrink-0 rounded-md bg-surface-muted object-cover"
+      style={{ width: size, height: size }}
+    />
+  ) : (
+    <span
+      aria-hidden
+      className="grid shrink-0 place-items-center rounded-md bg-surface-muted text-ink-subtle"
+      style={{ width: size, height: size }}
+    >
+      <Package className="size-5" strokeWidth={1.5} />
+    </span>
+  );
+}
+
 function StockLabel({ item }: { item: AdminProductListItem }) {
   if (item.stockTotal === 0) return <span className="font-medium text-danger">Out of stock</span>;
   return (
@@ -195,16 +219,21 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                     className="border-b border-line last:border-0 hover:bg-surface-muted/60"
                   >
                     <td className="px-4 py-3">
-                      <Link
-                        href={`/products/${item.id}`}
-                        className="font-medium text-ink underline-offset-4 hover:underline"
-                      >
-                        {item.title}
-                      </Link>
-                      <p className="text-caption text-ink-muted">
-                        {item.sku ?? 'No SKU'}
-                        {item.variantCount > 1 ? ` · ${item.variantCount} variants` : ''}
-                      </p>
+                      <div className="flex items-center gap-3">
+                        <Thumbnail item={item} size={44} />
+                        <div className="min-w-0">
+                          <Link
+                            href={`/products/${item.id}`}
+                            className="font-medium text-ink underline-offset-4 hover:underline"
+                          >
+                            {item.title}
+                          </Link>
+                          <p className="text-caption text-ink-muted">
+                            {item.sku ?? 'No SKU'}
+                            {item.variantCount > 1 ? ` · ${item.variantCount} variants` : ''}
+                          </p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-ink-muted">
                       {item.primaryCategory?.name ?? '—'}
@@ -235,7 +264,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                   className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 hover:border-line-strong"
                 >
                   <span className="flex items-start justify-between gap-3">
-                    <span className="font-medium text-ink">{item.title}</span>
+                    <span className="flex min-w-0 items-center gap-3">
+                      <Thumbnail item={item} size={48} />
+                      <span className="font-medium text-ink">{item.title}</span>
+                    </span>
                     <StatusPill tone={PRODUCT_STATUS_TONES[item.status]}>
                       {PRODUCT_STATUS_LABELS[item.status]}
                     </StatusPill>

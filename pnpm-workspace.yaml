@@ -5,6 +5,7 @@ allowBuilds:
   '@scarf/scarf': false
   '@swc/core': true
   esbuild: true
+  sharp: true
 minimumReleaseAgeExclude:
   - '@storybook/addon-a11y@10.6.8'
   - '@storybook/addon-docs@10.6.8'

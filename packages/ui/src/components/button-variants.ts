@@ -40,6 +40,11 @@ export const buttonVariants = cva(
           'h-auto px-0 disabled:bg-transparent disabled:no-underline aria-disabled:bg-transparent',
       },
       {
+        // A quiet button stays quiet when unavailable: no grey disc, just a dimmed label/icon.
+        variant: 'ghost',
+        className: 'disabled:bg-transparent aria-disabled:bg-transparent',
+      },
+      {
         variant: 'primary',
         loading: true,
         className: 'disabled:bg-action disabled:text-action-ink',

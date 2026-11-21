@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';
+import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -108,6 +109,10 @@ export function apiWebServer(options: {
       JOBS_TICK_SECRET: 'e2e-jobs-tick-secret-0123456789abcdef',
       OTP_HMAC_SECRET: 'e2e-otp-hmac-secret-0123456789abcdef-xyz',
       SWAGGER_ENABLED: 'false',
+      // Product photos: kept on disk and served by this API, at the address the browser uses.
+      STORAGE_DRIVER: 'local',
+      API_PUBLIC_URL: `http://localhost:${options.port}`,
+      LOCAL_STORAGE_DIR: resolve(tmpdir(), `mm-e2e-media-${options.port}`),
       ...e2eSigningKeys(),
       ...options.env,
     },

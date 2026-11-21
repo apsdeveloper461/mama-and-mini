@@ -15,6 +15,7 @@ import { CatalogModule } from './modules/catalog/catalog.module';
 import { EmailModule } from './modules/email/email.module';
 import { HealthModule } from './modules/health/health.module';
 import { JobsModule } from './modules/jobs/jobs.module';
+import { MediaModule } from './modules/media/media.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { JobsModule } from './modules/jobs/jobs.module';
     EmailModule,
     AuditModule,
     JobsModule,
+    MediaModule,
     AuthModule,
     CatalogModule,
     HealthModule,

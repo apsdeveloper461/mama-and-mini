@@ -27,6 +27,7 @@ import { AuditService } from '../audit/audit.module';
 import { InventoryService } from '../inventory/inventory.module';
 import { fieldProblem, uniqueViolation } from './catalog-errors';
 import { renderDescription } from './description';
+import { ProductImagesService } from './product-images.service';
 
 type ProductInput = z.output<typeof productInputSchema>;
 type ListQuery = z.output<typeof adminProductListQuerySchema>;
@@ -59,6 +60,7 @@ export class ProductsService {
     @Inject(DATABASE) private readonly db: Database,
     private readonly audit: AuditService,
     private readonly inventory: InventoryService,
+    private readonly images: ProductImagesService,
   ) {}
 
   async list(query: ListQuery): Promise<AdminProductList> {
@@ -180,6 +182,7 @@ export class ProductsService {
         .where(where),
     ]);
     const total = counted[0]?.total ?? 0;
+    const thumbnails = await this.images.thumbnails(rows.map((row) => row.product.id));
 
     return {
       data: rows.map(({ product, stats, category }) => ({
@@ -187,6 +190,7 @@ export class ProductsService {
         title: product.title,
         slug: product.slug,
         status: product.status,
+        imageUrl: thumbnails.get(product.id) ?? null,
         primaryCategory: category?.id
           ? { id: category.id, name: category.name!, path: category.path! }
           : null,
@@ -209,7 +213,7 @@ export class ProductsService {
   async get(id: string, tx: DbOrTx = this.db): Promise<AdminProduct> {
     const [product] = await tx.select().from(products).where(eq(products.id, id)).limit(1);
     if (!product) throw AppError.notFound('Product not found.');
-    const [links, options, variants] = await Promise.all([
+    const [links, options, variants, images] = await Promise.all([
       tx.select().from(productCategories).where(eq(productCategories.productId, id)),
       tx
         .select()
@@ -221,6 +225,7 @@ export class ProductsService {
         .from(productVariants)
         .where(eq(productVariants.productId, id))
         .orderBy(asc(productVariants.position), asc(productVariants.createdAt)),
+      this.images.list(id, tx),
     ]);
     return {
       id: product.id,
@@ -255,6 +260,7 @@ export class ProductsService {
         barcode: v.barcode,
         isActive: v.isActive,
       })),
+      images,
       publishedAt: product.publishedAt?.toISOString() ?? null,
       version: product.version,
       createdAt: product.createdAt.toISOString(),

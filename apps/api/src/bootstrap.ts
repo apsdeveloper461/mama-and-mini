@@ -21,13 +21,30 @@ export function configureApp(app: NestExpressApplication): void {
   app.disable('x-powered-by');
   app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'none'"] } } }));
   app.useBodyParser('json', { limit: '1mb' });
-  app.enableCors({
+  const publicReads = {
     // Browsers may read the public catalog directly; everything authenticated goes through the BFFs.
     origin: [config.env.STOREFRONT_ORIGIN],
     methods: ['GET', 'HEAD'],
     credentials: false,
     maxAge: 600,
-  });
+  };
+  // Local image storage stands in for Supabase, which the admin uploads to from the browser.
+  const localUploads = {
+    origin: [new URL(config.env.ADMIN_APP_URL).origin, config.env.STOREFRONT_ORIGIN],
+    methods: ['GET', 'HEAD', 'PUT'],
+    allowedHeaders: ['content-type'],
+    credentials: false,
+    maxAge: 600,
+  };
+  app.enableCors((req: { url?: string }, callback) =>
+    callback(
+      null,
+      config.env.STORAGE_DRIVER === 'local' &&
+        req.url?.startsWith(`/${GLOBAL_PREFIX}/local-storage/`)
+        ? localUploads
+        : publicReads,
+    ),
+  );
 
   if (config.env.SWAGGER_ENABLED) {
     const { store, admin } = buildOpenApiDocuments(app);
