@@ -19,7 +19,9 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `pnpm exec next start --port ${PORT}`,
+    // Run Next.js directly: `pnpm exec` doesn't forward the stop signal on Linux, so teardown hangs.
+    command: `node node_modules/next/dist/bin/next start --port ${PORT}`,
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
