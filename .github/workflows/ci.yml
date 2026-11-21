@@ -72,7 +72,7 @@ jobs:
       - name: Install Playwright browser
         run: pnpm --filter @mm/storefront exec playwright install --with-deps chromium
 
-      - name: Storefront end-to-end (responsive, accessibility, navigation)
+      - name: Storefront end-to-end (responsive, accessibility, navigation, accounts)
         run: pnpm --filter @mm/storefront test:e2e
 
       - name: Upload Playwright report

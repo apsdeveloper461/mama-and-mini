@@ -13,13 +13,15 @@ process.env.OTP_HMAC_SECRET = 'test-otp-hmac-secret-0123456789abcdef-xyz';
 process.env.ADMIN_LOGIN_EMAIL_OTP ??= 'enabled';
 delete process.env.RESEND_API_KEY;
 
-// Fresh signing keys per run; nothing in the repo can mint admin tokens.
-const admin = generateKeyPairSync('ed25519', {
-  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-  publicKeyEncoding: { type: 'spki', format: 'pem' },
-});
-process.env.JWT_ADMIN_PRIVATE_KEY = admin.privateKey;
-process.env.JWT_ADMIN_PUBLIC_KEY = admin.publicKey;
+// Fresh signing keys per run; nothing in the repo can mint admin or customer tokens.
+for (const audience of ['ADMIN', 'CUSTOMER']) {
+  const pair = generateKeyPairSync('ed25519', {
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+  });
+  process.env[`JWT_${audience}_PRIVATE_KEY`] = pair.privateKey;
+  process.env[`JWT_${audience}_PUBLIC_KEY`] = pair.publicKey;
+}
 
 delete process.env.UPSTASH_REDIS_REST_URL;
 delete process.env.UPSTASH_REDIS_REST_TOKEN;

@@ -1,0 +1,8 @@
+{
+  "extends": "@mm/tsconfig/library.json",
+  "compilerOptions": {
+    // Runs in Next.js servers and the edge proxy: web-standard fetch, Headers and atob.
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src", "tsup.config.ts"]
+}

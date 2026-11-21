@@ -1,4 +1,4 @@
-import type { RefreshResponse } from '@mm/contracts';
+import { refreshTokens } from '@mm/bff';
 import { NextResponse, type NextRequest } from 'next/server';
 import { serverEnv } from './lib/server-env';
 import { COOKIES, clearSession, secondsUntilExpiry, writeSession } from './lib/session';
@@ -28,31 +28,6 @@ function contentSecurityPolicy(nonce: string): string {
     "object-src 'none'",
     ...(isDev ? [] : ['upgrade-insecure-requests']),
   ].join('; ');
-}
-
-async function refreshSession(
-  refreshToken: string,
-  request: NextRequest,
-): Promise<RefreshResponse | null> {
-  const env = serverEnv();
-  const clientIp =
-    request.headers.get('x-real-ip') ??
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  try {
-    const response = await fetch(new URL('/v1/admin/auth/refresh', env.API_URL), {
-      method: 'POST',
-      cache: 'no-store',
-      headers: {
-        'content-type': 'application/json',
-        'x-mm-bff-key': env.BFF_KEY_ADMIN,
-        ...(clientIp ? { 'x-mm-client-ip': clientIp } : {}),
-      },
-      body: JSON.stringify({ refreshToken }),
-    });
-    return response.ok ? ((await response.json()) as RefreshResponse) : null;
-  } catch {
-    return null;
-  }
 }
 
 /**
@@ -87,7 +62,13 @@ export async function proxy(request: NextRequest) {
   if (!isPublic) {
     if (!refreshToken) return toLogin();
     if (secondsUntilExpiry(accessToken) < REFRESH_WITHIN_SECONDS) {
-      const refreshed = await refreshSession(refreshToken, request);
+      const env = serverEnv();
+      const refreshed = await refreshTokens(
+        { apiUrl: env.API_URL, bffKey: env.BFF_KEY_ADMIN },
+        '/v1/admin/auth/refresh',
+        refreshToken,
+        request.headers,
+      );
       if (!refreshed) return toLogin('expired');
       // Let this request's server components see the new access token, and store it for the next.
       request.cookies.set(COOKIES.access, refreshed.accessToken);

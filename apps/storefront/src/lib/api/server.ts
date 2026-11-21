@@ -1,74 +1,57 @@
 import 'server-only';
-import { problemDetailsSchema, type ProblemDetails } from '@mm/contracts';
-import { headers } from 'next/headers';
+import { ApiError, callApi, type BffTarget } from '@mm/bff';
+import { cookies, headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { serverEnv } from '../server-env';
+import { SESSION_COOKIES } from '../session/cookies';
 
-/** A problem-details error from the API, carried through to UI code that maps `code` to copy. */
-export class ApiError extends Error {
-  constructor(readonly problem: ProblemDetails) {
-    super(problem.detail ?? problem.title);
-    this.name = 'ApiError';
+export { ApiError };
+
+function target(): BffTarget {
+  const env = serverEnv();
+  return { apiUrl: env.API_URL, bffKey: env.BFF_KEY_STOREFRONT };
+}
+
+/**
+ * Per-visitor call from this BFF to the API (docs/PLAN.md D5): forwards the customer's IP and user
+ * agent, sends the access token from the httpOnly cookie when there is one, and is never cached.
+ */
+export async function storeApi<T>(
+  path: string,
+  init: { method?: string; body?: unknown; auth?: boolean } = {},
+): Promise<T> {
+  // Reading the request first also marks the page as dynamic, so builds never prerender it.
+  const incoming = await headers();
+  const accessToken =
+    init.auth === false ? undefined : (await cookies()).get(SESSION_COOKIES.access)?.value;
+  return callApi<T>(target(), path, {
+    method: init.method,
+    body: init.body,
+    accessToken,
+    incoming,
+    cache: 'no-store',
+  });
+}
+
+/** For signed-in pages: an ended session sends the customer back to sign in. */
+export async function storeApiOrSignIn<T>(path: string): Promise<T> {
+  try {
+    return await storeApi<T>(path);
+  } catch (error) {
+    if (error instanceof ApiError && error.problem.status === 401) {
+      redirect('/account/session-ended');
+    }
+    throw error;
   }
 }
 
-async function parseProblem(response: Response): Promise<ProblemDetails> {
-  const body: unknown = await response.json().catch(() => null);
-  const parsed = problemDetailsSchema.safeParse(body);
-  if (parsed.success) return parsed.data;
-  return {
-    type: 'about:blank',
-    title: 'Something went wrong',
-    status: response.status,
-    code: response.status >= 500 ? 'INTERNAL' : 'CONFLICT',
-  };
-}
-
-type FetchOptions = Omit<RequestInit, 'headers'> & {
-  accessToken?: string;
-  next?: { revalidate?: number | false; tags?: string[] };
-};
-
 /**
- * Server-to-server call from this BFF to the API (docs/PLAN.md D5). Adds the storefront BFF key,
- * the customer's IP and the request id. Tokens come from httpOnly cookies and never reach the browser.
- */
-export async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T> {
-  const { accessToken, ...init } = options;
-  const env = serverEnv();
-  const incoming = await headers();
-  const clientIp =
-    incoming.get('x-real-ip') ?? incoming.get('x-forwarded-for')?.split(',')[0]?.trim() ?? '';
-
-  const response = await fetch(new URL(path, env.API_URL), {
-    ...init,
-    headers: {
-      accept: 'application/json',
-      ...(init.body ? { 'content-type': 'application/json' } : {}),
-      'x-mm-bff-key': env.BFF_KEY_STOREFRONT,
-      ...(clientIp ? { 'x-mm-client-ip': clientIp } : {}),
-      ...(incoming.get('x-request-id') ? { 'x-request-id': incoming.get('x-request-id')! } : {}),
-      ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
-    },
-  });
-
-  if (!response.ok) throw new ApiError(await parseProblem(response));
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
-}
-
-/**
- * Cacheable public reads (catalog, home content): no per-request headers, so Next.js can cache the
+ * Cacheable public reads (catalog, home content): no per-visitor headers, so Next.js can cache the
  * result and revalidate it by tag when the admin publishes changes.
  */
-export async function publicApiFetch<T>(
+export function publicApiFetch<T>(
   path: string,
   cache: { revalidate?: number; tags?: string[] } = { revalidate: 300 },
 ): Promise<T> {
-  const env = serverEnv();
-  const response = await fetch(new URL(path, env.API_URL), {
-    headers: { accept: 'application/json' },
-    next: cache,
-  });
-  if (!response.ok) throw new ApiError(await parseProblem(response));
-  return (await response.json()) as T;
+  return callApi<T>(target(), path, { next: cache });
 }

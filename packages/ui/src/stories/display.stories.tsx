@@ -3,6 +3,7 @@ import { Heart, ShoppingBag } from 'lucide-react';
 import {
   Accordion,
   AccordionItem,
+  Alert,
   Badge,
   Breadcrumb,
   Button,
@@ -56,6 +57,18 @@ export const BadgesAndStatus: StoryObj = {
         <StatusPill tone="danger">Delivery failed</StatusPill>
         <StatusPill tone="neutral">Cancelled</StatusPill>
       </div>
+    </div>
+  ),
+};
+
+export const Alerts: StoryObj = {
+  render: () => (
+    <div className="grid max-w-md gap-3">
+      <Alert tone="error">That email and password don&apos;t match.</Alert>
+      <Alert tone="success" title="Email confirmed">
+        Thanks! Order updates will reach you here.
+      </Alert>
+      <Alert tone="info">If an account exists for that email, we&apos;ve sent a reset link.</Alert>
     </div>
   ),
 };

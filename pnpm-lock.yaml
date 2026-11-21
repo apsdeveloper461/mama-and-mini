@@ -178,6 +178,9 @@ importers:
 
   apps/admin:
     dependencies:
+      '@mm/bff':
+        specifier: workspace:*
+        version: link:../../packages/bff
       '@mm/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -218,6 +221,9 @@ importers:
       '@mm/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
+      '@mm/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@mm/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
@@ -372,6 +378,9 @@ importers:
 
   apps/storefront:
     dependencies:
+      '@mm/bff':
+        specifier: workspace:*
+        version: link:../../packages/bff
       '@mm/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -412,6 +421,9 @@ importers:
       '@mm/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
+      '@mm/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@mm/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
@@ -446,8 +458,36 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@26.1.0(supports-color@7.2.0))(lightningcss@1.33.0)(supports-color@7.2.0)(terser@5.51.2)(tsx@4.23.15)
 
+  packages/bff:
+    dependencies:
+      '@mm/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+    devDependencies:
+      '@mm/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@mm/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      eslint:
+        specifier: ^9.39.0
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(@swc/core@1.16.22)(jiti@2.7.0)(postcss@8.5.33)(supports-color@7.2.0)(tsx@4.23.15)(typescript@5.9.3)
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/node@24.19.2)(jiti@2.7.0)(jsdom@26.1.0(supports-color@7.2.0))(lightningcss@1.33.0)(supports-color@7.2.0)(terser@5.51.2)(tsx@4.23.15)
+
   packages/contracts:
     dependencies:
+      '@mm/utils':
+        specifier: workspace:*
+        version: link:../utils
       zod:
         specifier: ^4.1.0
         version: 4.6.7
@@ -509,6 +549,27 @@ importers:
       typescript-eslint:
         specifier: ^8.73.0
         version: 8.73.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+
+  packages/test-utils:
+    devDependencies:
+      '@mm/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@mm/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.2
+      eslint:
+        specifier: ^9.39.0
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(@swc/core@1.16.22)(jiti@2.7.0)(postcss@8.5.33)(supports-color@7.2.0)(tsx@4.23.15)(typescript@5.9.3)
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
 
   packages/tsconfig: {}
 
