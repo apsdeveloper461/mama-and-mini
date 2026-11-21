@@ -17,7 +17,7 @@ jobs:
   checks:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:17-alpine
@@ -68,3 +68,17 @@ jobs:
         run: |
           pnpm --filter @mm/api openapi:export
           git diff --exit-code -- apps/api/openapi || (echo "::error::OpenAPI documents are stale. Run 'pnpm --filter @mm/api build && pnpm --filter @mm/api openapi:export' and commit the result." && exit 1)
+
+      - name: Install Playwright browser
+        run: pnpm --filter @mm/storefront exec playwright install --with-deps chromium
+
+      - name: Storefront end-to-end (responsive, accessibility, navigation)
+        run: pnpm --filter @mm/storefront test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: storefront-playwright-report
+          path: apps/storefront/playwright-report
+          retention-days: 7

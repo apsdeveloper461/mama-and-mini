@@ -1,0 +1,102 @@
+@import 'tailwindcss';
+@import '@mm/design-tokens/theme.css';
+@import '@mm/design-tokens/base.css';
+@import '@mm/ui/styles.css';
+
+/* Page containers (docs/PLAN.md §5.1): content 1280px, wide 1440px, 16px → 32px side gutters. */
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility container-wide {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 90rem;
+  padding-inline: 1rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * Scroll reveals (docs/PLAN.md §5.3). Content is visible by default; the `js` class (set by a tiny
+ * inline script before first paint) opts into the effect, and a failsafe animation reveals anything
+ * still hidden after 2.5s if scripts fail.
+ */
+.reveal {
+  transition:
+    opacity 500ms var(--ease-enter),
+    transform 500ms var(--ease-enter),
+    clip-path 700ms var(--ease-enter);
+}
+
+html.js .reveal:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: mm-reveal-failsafe 0s 2.5s forwards;
+}
+
+html.js .reveal.reveal-wipe:not(.is-visible) {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 100% round var(--radius-xl));
+}
+
+.reveal.reveal-wipe.is-visible {
+  clip-path: inset(0 0 0 0 round var(--radius-xl));
+}
+
+@keyframes mm-reveal-failsafe {
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+}
+
+/* Hero headline: line-level rise, once. */
+.hero-line {
+  display: block;
+  animation: mm-line-up 600ms var(--ease-enter) both;
+}
+.hero-line:nth-child(2) {
+  animation-delay: 90ms;
+}
+.hero-line:nth-child(3) {
+  animation-delay: 180ms;
+}
+
+@keyframes mm-line-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .reveal:not(.is-visible),
+  html.js .reveal.reveal-wipe:not(.is-visible) {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+}
+
+/* Anchored sections land below the sticky header. */
+:target,
+[id] {
+  scroll-margin-top: 7rem;
+}

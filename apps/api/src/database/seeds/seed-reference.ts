@@ -12,8 +12,8 @@ import {
   shippingZones,
   storeSettings,
 } from '../schema';
+import { CATEGORY_TREE } from '@mm/contracts';
 import {
-  CATEGORY_TREE,
   CITIES,
   COLLECTIONS,
   DEFAULT_SETTINGS,
