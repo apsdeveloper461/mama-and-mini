@@ -40,7 +40,7 @@ export function ErrorState({
         ) : null}
         {extraAction}
       </div>
-      {reference ? <p className="text-caption text-ink-subtle">Reference: {reference}</p> : null}
+      {reference ? <p className="text-caption text-ink-muted">Reference: {reference}</p> : null}
     </div>
   );
 }

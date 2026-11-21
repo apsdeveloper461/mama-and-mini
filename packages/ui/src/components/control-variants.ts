@@ -2,7 +2,7 @@ import { cva } from 'class-variance-authority';
 
 export const controlVariants = cva(
   [
-    'w-full rounded-md border border-line-input bg-surface text-ink placeholder:text-ink-subtle',
+    'w-full rounded-md border border-line-input bg-surface text-ink placeholder:text-ink-muted',
     'transition-[border-color,box-shadow] duration-150',
     'hover:border-ink focus:border-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus',
     'aria-invalid:border-danger aria-invalid:hover:border-danger',

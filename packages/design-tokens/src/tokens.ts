@@ -58,6 +58,7 @@ export const semanticColors = {
   deal: 'sun-50',
   ink: 'plum-900',
   'ink-muted': 'plum-600',
+  /** Non-text only (icons, decorative marks): ~4:1 on white is below the 4.5:1 text minimum. */
   'ink-subtle': 'plum-500',
   inverse: 'cream',
   action: 'rose-600',
@@ -165,6 +166,7 @@ export const contrastPairs: ReadonlyArray<{
   { fg: 'info', bg: 'info-bg', min: 4.5, use: 'info banners' },
   { fg: 'inverse', bg: 'ink', min: 4.5, use: 'footer text' },
   { fg: 'brand', bg: 'canvas', min: 3, use: 'display headings ≥24px only' },
+  { fg: 'ink-subtle', bg: 'surface', min: 3, use: 'icons and other non-text only — never text' },
   { fg: 'line-input', bg: 'surface', min: 3, use: 'form control borders' },
   { fg: 'line-input', bg: 'canvas', min: 3, use: 'form control borders on cream' },
   { fg: 'focus', bg: 'canvas', min: 3, use: 'focus ring' },
