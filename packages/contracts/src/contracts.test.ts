@@ -4,7 +4,10 @@ import {
   PERMISSIONS,
   ROLE_PERMISSIONS,
   adminPageQuerySchema,
+  categoryCreateSchema,
   pageMeta,
+  pkMobileSchema,
+  productInputSchema,
   problemType,
   roleHasPermission,
   sortSchema,
@@ -67,5 +70,82 @@ describe('problem types', () => {
     expect(problemType('PROMO_MIN_SUBTOTAL')).toBe(
       'https://api.mamaandmini.pk/problems/promo-min-subtotal',
     );
+  });
+});
+
+describe('catalog contracts (PLAN §8.2)', () => {
+  const base = {
+    title: 'Wooden stacking rainbow',
+    primaryCategoryId: '0190a0d0-0000-7000-8000-000000000001',
+    variants: [{ sku: 'toy-001', priceMinor: 249_900 }],
+  };
+
+  it('accepts a simple product and normalises SKUs and blank text', () => {
+    const parsed = productInputSchema.parse({ ...base, shortDescription: '  ' });
+    expect(parsed.variants[0]?.sku).toBe('TOY-001');
+    expect(parsed.shortDescription).toBeNull();
+    expect(parsed.options).toEqual([]);
+  });
+
+  it('requires every variant to pick one value per option, uniquely', () => {
+    const options = [{ name: 'Size', values: ['S', 'M'] }];
+    const ok = productInputSchema.safeParse({
+      ...base,
+      options,
+      variants: [
+        { sku: 'A-S', priceMinor: 100_00, optionValues: { Size: 'S' } },
+        { sku: 'A-M', priceMinor: 100_00, optionValues: { Size: 'M' } },
+      ],
+    });
+    expect(ok.success).toBe(true);
+
+    const result = productInputSchema.safeParse({
+      ...base,
+      options,
+      variants: [
+        { sku: 'A-S', priceMinor: 100_00, optionValues: { Size: 'S' } },
+        { sku: 'A-S', priceMinor: 100_00, optionValues: { Size: 'S' } },
+        { sku: 'A-L', priceMinor: 100_00, optionValues: { Size: 'L' } },
+      ],
+    });
+    const messages = result.error?.issues.map((i) => `${i.path.join('.')}: ${i.message}`);
+    expect(messages).toEqual(
+      expect.arrayContaining([
+        'variants.1.sku: Each variant needs its own SKU',
+        'variants.1.optionValues: Two variants have the same options',
+        'variants.2.optionValues: Pick one value for every option',
+      ]),
+    );
+  });
+
+  it('keeps sale prices below the price and sale windows in order', () => {
+    const result = productInputSchema.safeParse({
+      ...base,
+      variants: [
+        {
+          sku: 'X-1',
+          priceMinor: 100_00,
+          salePriceMinor: 120_00,
+          saleStartsAt: '2026-12-10T00:00:00.000Z',
+          saleEndsAt: '2026-12-01T00:00:00.000Z',
+        },
+      ],
+    });
+    expect(result.error?.issues.map((i) => i.path.join('.'))).toEqual([
+      'variants.0.salePriceMinor',
+      'variants.0.saleEndsAt',
+    ]);
+  });
+
+  it('rejects unknown fields so prices or statuses cannot be mass-assigned', () => {
+    expect(productInputSchema.safeParse({ ...base, status: 'active' }).success).toBe(false);
+    expect(categoryCreateSchema.safeParse({ parentId: null, name: 'Toys', depth: 1 }).success).toBe(
+      false,
+    );
+  });
+
+  it('parses Pakistani mobile numbers to E.164', () => {
+    expect(pkMobileSchema.parse('0300 1234567')).toBe('+923001234567');
+    expect(pkMobileSchema.safeParse('12345').success).toBe(false);
   });
 });

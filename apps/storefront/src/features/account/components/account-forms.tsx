@@ -64,7 +64,7 @@ export function RegisterForm({ next }: { next?: string }) {
   });
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
-      <FormErrorSummary errors={summary} />
+      <FormErrorSummary errors={summary} focusKey={state} />
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <Field id="register-name" label="Full name" error={state.fieldErrors?.name} required>

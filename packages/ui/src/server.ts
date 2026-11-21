@@ -4,6 +4,8 @@ export { cn } from './lib/cn';
 export { buttonVariants } from './components/button-variants';
 export { controlVariants } from './components/control-variants';
 export { paginationRange } from './components/pagination-range';
+export { Breadcrumb, Pagination } from './components/link-navigation';
+export type { BreadcrumbItem, LinkComponent, PaginationProps } from './components/link-navigation';
 export { VisuallyHidden } from './components/a11y';
 export { Badge, badgeVariants, EmptyState, Skeleton, StatusPill } from './components/feedback';
 export type {

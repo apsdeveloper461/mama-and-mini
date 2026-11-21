@@ -33,7 +33,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${playfair.variable} ${poppins.variable}`}>
       <body className="min-h-dvh">
         {children}
-        <Toaster position="bottom-right" />
+        {/* On phones, clear the bottom tab bar (and any sticky save bar). */}
+        <Toaster position="bottom-right" mobileOffset={{ bottom: 136 }} />
       </body>
     </html>
   );

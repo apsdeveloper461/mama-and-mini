@@ -9,6 +9,8 @@ export interface CustomerPrincipal {
 export interface AdminPrincipal {
   kind: 'admin';
   adminId: string;
+  /** Display name, for audit entries and timelines. */
+  name: string;
   sessionId: string;
   role: AdminRole;
   /** Loaded from the database on every request — never taken from token claims. */

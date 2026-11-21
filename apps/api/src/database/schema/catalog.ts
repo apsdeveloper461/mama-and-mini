@@ -56,7 +56,9 @@ export const products = pgTable(
     slug: text('slug').notNull().unique(),
     brand: text('brand'),
     shortDescription: text('short_description'),
-    /** Sanitised server-side with an allowlist before storage. */
+    /** What the editor typed (plain text: paragraphs and "- " bullets). */
+    descriptionText: text('description_text').notNull().default(''),
+    /** Rendered from descriptionText by the API (every value escaped); the storefront shows this. */
     descriptionHtml: text('description_html'),
     status: productStatusEnum('status').notNull().default('draft'),
     isFeatured: boolean('is_featured').notNull().default(false),

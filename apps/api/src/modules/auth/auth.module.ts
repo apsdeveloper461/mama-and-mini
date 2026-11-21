@@ -41,6 +41,7 @@ export class TokenVerifier implements AccessTokenVerifier {
     return {
       kind: 'admin',
       adminId: active.admin.id,
+      name: active.admin.name,
       sessionId: active.sessionId,
       role: active.admin.role,
       permissions: ROLE_PERMISSIONS[active.admin.role],

@@ -76,6 +76,7 @@ const fakeVerifier: AccessTokenVerifier = {
       return {
         kind: 'admin',
         adminId: 'a1',
+        name: 'Agent',
         sessionId: 's1',
         role: 'order_agent',
         permissions: ['order:read'],
@@ -85,6 +86,7 @@ const fakeVerifier: AccessTokenVerifier = {
       return {
         kind: 'admin',
         adminId: 'a2',
+        name: 'Catalog',
         sessionId: 's2',
         role: 'catalog_manager',
         permissions: ['product:read'],
