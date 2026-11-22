@@ -86,6 +86,31 @@ html.js .reveal.reveal-wipe:not(.is-visible) {
   }
 }
 
+/* Order placed: one small celebration (docs/PLAN.md §5.3), never repeated or looped. */
+.celebrate {
+  animation: mm-celebrate 600ms var(--ease-enter) both;
+}
+
+@keyframes mm-celebrate {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-8deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebrate {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.js .reveal:not(.is-visible),
   html.js .reveal.reveal-wipe:not(.is-visible) {

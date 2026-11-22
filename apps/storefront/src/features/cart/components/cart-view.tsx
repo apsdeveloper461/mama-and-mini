@@ -149,12 +149,22 @@ export function CartView({
               <dd className="text-ink">Worked out at checkout</dd>
             </div>
           </dl>
-          <Button size="lg" fullWidth className="mt-5" disabled aria-describedby="checkout-note">
-            Checkout · {formatPKR(cart.subtotalMinor)}
+          {cart.hasIssues ? (
+            <p id="checkout-note" className="mt-4 text-meta text-ink-muted">
+              Please update the marked items first: an order can only include what&apos;s in stock.
+            </p>
+          ) : null}
+          <Button
+            asChild
+            size="lg"
+            fullWidth
+            className="mt-5"
+            aria-describedby={cart.hasIssues ? 'checkout-note' : undefined}
+          >
+            <Link href="/checkout">Checkout · {formatPKR(cart.subtotalMinor)}</Link>
           </Button>
-          <p id="checkout-note" className="mt-2 text-meta text-ink-muted">
-            Online checkout opens very soon
-            {whatsapp ? '. Until then, send us your order on WhatsApp.' : '.'}
+          <p className="mt-2 text-center text-meta text-ink-muted">
+            Cash on delivery. Delivery fee added at checkout.
           </p>
           {whatsapp ? (
             <Button
@@ -170,7 +180,7 @@ export function CartView({
                 target={whatsapp.startsWith('http') ? '_blank' : undefined}
                 rel="noopener"
               >
-                Order these on WhatsApp
+                Prefer WhatsApp? Order there
               </a>
             </Button>
           ) : null}

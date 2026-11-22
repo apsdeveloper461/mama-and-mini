@@ -11,6 +11,11 @@ export function renditionUrls(
     .map((r) => ({ width: r.width, url: storage.publicUrl(MEDIA_BUCKET, r.key) }));
 }
 
+/** The smallest rendition's storage key (what an order keeps to show its items later). */
+export function thumbnailKey(renditions: ImageRendition[]): string | null {
+  return [...renditions].sort((a, b) => a.width - b.width)[0]?.key ?? null;
+}
+
 /** The smallest rendition: what lists and tables show. */
 export function thumbnailUrl(storage: ObjectStorage, renditions: ImageRendition[]): string | null {
   return renditionUrls(storage, renditions)[0]?.url ?? null;
