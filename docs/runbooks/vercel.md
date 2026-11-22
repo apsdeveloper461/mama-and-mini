@@ -1,8 +1,8 @@
 # Vercel deployment runbook
 
-Three Vercel projects (team `mehboob-alams-projects`, functions in `bom1` Mumbai, Node 24) deploy
-from this repository. `main` is production and `dev` is staging. Each has its own domains and its own
-variables (docs/PLAN.md §14.1).
+Three Vercel projects deploy from this repository: team `mehboob-alams-projects`, functions in `bom1`
+(Mumbai), on the newest Node version the root `package.json` `engines` allows. `main` is production
+and `dev` is staging. Each has its own domains and its own variables (docs/PLAN.md §14.1).
 
 | App        | Vercel project        | Root directory    | main (Production)                    | dev (Preview)                            |
 | ---------- | --------------------- | ----------------- | ------------------------------------ | ---------------------------------------- |

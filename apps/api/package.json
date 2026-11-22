@@ -15,7 +15,8 @@
     "db:migrate": "node dist/cli/migrate.js --seed",
     "db:studio": "drizzle-kit studio",
     "keys:generate": "node dist/cli/generate-keys.js",
-    "bootstrap-owner": "node dist/cli/bootstrap-owner.js"
+    "bootstrap-owner": "node dist/cli/bootstrap-owner.js",
+    "check:function": "node --no-experimental-require-module -e \"require('./api/index.js')\""
   },
   "dependencies": {
     "@mm/contracts": "workspace:*",

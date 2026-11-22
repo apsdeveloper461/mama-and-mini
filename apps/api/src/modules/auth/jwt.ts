@@ -1,13 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  errors,
-  importPKCS8,
-  importSPKI,
-  jwtVerify,
-  SignJWT,
-  type CryptoKey,
-  type JWTPayload,
-} from 'jose';
+import type { CryptoKey, JWTPayload } from 'jose';
 import { AppConfig } from '../../config/app-config';
 import { uuidv7 } from '../../database/ids';
 import { AppError } from '../../common/errors/app-error';
@@ -15,6 +7,13 @@ import { AppError } from '../../common/errors/app-error';
 export const ADMIN_ACCESS_TTL_SECONDS = 10 * 60;
 export const CUSTOMER_ACCESS_TTL_SECONDS = 15 * 60;
 const ALGORITHM = 'EdDSA';
+
+/**
+ * jose is ESM-only and this API compiles to CommonJS. Loading it with import() instead of require()
+ * works on every Node runtime, including Vercel's function loader, which rejects require() of ESM.
+ */
+let jose: Promise<typeof import('jose')> | undefined;
+const loadJose = () => (jose ??= import('jose'));
 
 export interface AccessClaims {
   sub: string;
@@ -42,16 +41,17 @@ abstract class AccessTokenSigner {
 
   private loadKeys() {
     const { privateKeyPem, publicKeyPem } = this.settings();
-    this.keys ??= Promise.all([
-      importPKCS8(privateKeyPem, ALGORITHM),
-      importSPKI(publicKeyPem, ALGORITHM),
-    ]).then(([privateKey, publicKey]) => ({ privateKey, publicKey }));
+    this.keys ??= loadJose()
+      .then(({ importPKCS8, importSPKI }) =>
+        Promise.all([importPKCS8(privateKeyPem, ALGORITHM), importSPKI(publicKeyPem, ALGORITHM)]),
+      )
+      .then(([privateKey, publicKey]) => ({ privateKey, publicKey }));
     return this.keys;
   }
 
   async sign(claims: AccessClaims): Promise<{ token: string; expiresAt: Date }> {
     const { audience, ttlSeconds, kid, issuer } = this.settings();
-    const { privateKey } = await this.loadKeys();
+    const [{ SignJWT }, { privateKey }] = await Promise.all([loadJose(), this.loadKeys()]);
     const now = Math.floor(Date.now() / 1000);
     const expiresAt = new Date((now + ttlSeconds) * 1000);
     const token = await new SignJWT({ sid: claims.sid })
@@ -68,7 +68,7 @@ abstract class AccessTokenSigner {
 
   async verify(token: string): Promise<AccessClaims> {
     const { audience, issuer } = this.settings();
-    const { publicKey } = await this.loadKeys();
+    const [{ errors, jwtVerify }, { publicKey }] = await Promise.all([loadJose(), this.loadKeys()]);
     let payload: JWTPayload;
     try {
       ({ payload } = await jwtVerify(token, publicKey, {
