@@ -22,7 +22,7 @@ pnpm --filter @mm/api dev
 
 ## Deploying to Vercel
 
-Create a Vercel project with **Root Directory** `apps/api` (framework preset "Other"); `vercel.json` sets the install/build commands and rewrites every path to the function. Set the function region next to the Supabase project (see docs/PLAN.md D13) and add the variables from `.env.example` (with real secrets) plus the Upstash Redis credentials.
+Project `mama-and-mini-api` (Root Directory `apps/api`, region `bom1`). `vercel.json` sets the install/build commands and rewrites every path to the function. Deploys run through `.github/workflows/deploy-api.yml` (migrate, then deploy). Domains, variables and the manual fallback are in [docs/runbooks/vercel.md](../../docs/runbooks/vercel.md).
 
 ## OpenAPI
 
