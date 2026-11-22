@@ -41,3 +41,12 @@ Thumbs.db
 # supabase local
 supabase/.branches/
 supabase/.temp/
+
+# local tool config
+.claude/
+
+# Playwright saved sessions (test-only)
+**/playwright/.auth/
+
+# Product images kept on disk by the API in local development
+.local-storage/

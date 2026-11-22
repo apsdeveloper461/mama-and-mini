@@ -1,0 +1,18 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+allowBuilds:
+  '@scarf/scarf': false
+  '@swc/core': true
+  esbuild: true
+  sharp: true
+minimumReleaseAgeExclude:
+  - '@storybook/addon-a11y@10.6.8'
+  - '@storybook/addon-docs@10.6.8'
+  - '@storybook/builder-vite@10.6.8'
+  - '@storybook/react-dom-shim@10.6.8'
+  - '@storybook/react-vite@10.6.8'
+  - '@storybook/react@10.6.8'
+  - lucide-react@1.77.0
+  - storybook@10.6.8
+  - tailwind-merge@3.7.1

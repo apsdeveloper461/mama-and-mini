@@ -1,0 +1,26 @@
+# Local development services. Start with: docker compose up -d
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: mm-postgres
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mama_and_mini
+    ports:
+      - '54329:5432'
+    volumes:
+      - mm-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: mm-mailpit
+    ports:
+      - '8025:8025' # web UI
+      - '1025:1025' # SMTP
+
+volumes:
+  mm-postgres-data:

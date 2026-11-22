@@ -1,0 +1,8 @@
+/*
+ * Import in each app's global stylesheet, after `@import "tailwindcss"`:
+ *   @import "@mm/design-tokens/theme.css";
+ *   @import "@mm/design-tokens/base.css";
+ *   @import "@mm/ui/styles.css";
+ * The @source line lets Tailwind see the class names used inside the built UI package.
+ */
+@source "./";

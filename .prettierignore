@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+dist
+.next
+coverage
+storybook-static
+docs/brand
+**/migrations/meta
+packages/api-client/src/generated
+apps/api/openapi
+**/next-env.d.ts

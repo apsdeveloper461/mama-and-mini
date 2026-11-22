@@ -1,0 +1,40 @@
+{
+  "name": "@mm/design-tokens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Mama & Mini design tokens: TypeScript source, Tailwind v4 theme and shared base CSS.",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./theme.css": "./dist/theme.css",
+    "./base.css": "./dist/base.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup && node scripts/generate-css.mjs",
+    "dev": "tsup --watch --onSuccess \"node scripts/generate-css.mjs\"",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@mm/eslint-config": "workspace:*",
+    "@mm/tsconfig": "workspace:*",
+    "eslint": "^9.39.0",
+    "tsup": "^8.5.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

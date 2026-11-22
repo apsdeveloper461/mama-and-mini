@@ -1,0 +1,65 @@
+/* Motion tokens: enter/exit animations for overlays and reveals. Durations follow docs/PLAN.md §5.3. */
+@theme {
+  --animate-fade-in: mm-fade-in 220ms var(--ease-enter) both;
+  --animate-fade-out: mm-fade-out 150ms var(--ease-exit) both;
+  --animate-scale-in: mm-scale-in 220ms var(--ease-enter) both;
+  --animate-sheet-up: mm-sheet-up 320ms var(--ease-enter) both;
+  --animate-sheet-down: mm-sheet-down 220ms var(--ease-exit) both;
+  --animate-slide-in-right: mm-slide-in-right 320ms var(--ease-enter) both;
+  --animate-slide-out-right: mm-slide-out-right 220ms var(--ease-exit) both;
+  --animate-slide-in-left: mm-slide-in-left 320ms var(--ease-enter) both;
+  --animate-slide-out-left: mm-slide-out-left 220ms var(--ease-exit) both;
+  --animate-pop: mm-pop 300ms var(--ease-enter);
+
+  @keyframes mm-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes mm-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes mm-scale-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+  @keyframes mm-sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes mm-sheet-down {
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes mm-slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes mm-slide-out-right {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes mm-slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes mm-slide-out-left {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes mm-pop {
+    50% {
+      transform: scale(1.15);
+    }
+  }
+}

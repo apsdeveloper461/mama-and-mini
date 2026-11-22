@@ -1,0 +1,88 @@
+import { resolveColor } from '@mm/design-tokens';
+import { SkipLink, Toaster } from '@mm/ui';
+import type { Metadata, Viewport } from 'next';
+import { Fredoka, Playfair_Display, Poppins } from 'next/font/google';
+import type { ReactNode } from 'react';
+import { AnnouncementBar } from '@/components/layout/announcement-bar';
+import { CartProvider } from '@/features/cart/components/cart-provider';
+import { SiteFooter } from '@/components/layout/site-footer';
+import { SiteHeader } from '@/components/layout/site-header';
+import { TrustBar } from '@/components/layout/trust-bar';
+import { WhatsAppFab } from '@/components/layout/whatsapp-fab';
+import { previewContent } from '@/lib/env';
+import { site, whatsappHref } from '@/lib/site';
+import { getSite } from '@/lib/store-data';
+import { enabledTrustClaims } from '@/lib/trust';
+import './globals.css';
+
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  variable: '--font-playfair',
+  display: 'swap',
+});
+const fredoka = Fredoka({ subsets: ['latin'], variable: '--font-fredoka', display: 'swap' });
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-poppins',
+  display: 'swap',
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: { default: `${site.name} — ${site.tagline}`, template: `%s | ${site.name}` },
+  description: site.description,
+  applicationName: site.name,
+  openGraph: { type: 'website', siteName: site.name, locale: 'en_PK' },
+  robots: previewContent ? { index: false, follow: false } : undefined,
+};
+
+/** Cached pages also refresh on this timer, in case a refresh request from the API is missed. */
+export const revalidate = 300;
+
+export const viewport: Viewport = {
+  themeColor: resolveColor('canvas'),
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const { categories, announcement, trustClaims } = await getSite();
+  const whatsapp = whatsappHref('Assalam-o-Alaikum! I have a question about Mama & Mini.');
+  return (
+    <html
+      lang="en-PK"
+      className={`${playfair.variable} ${fredoka.variable} ${poppins.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Opts into scroll reveals before first paint; content stays visible without JS. */}
+        <script
+          dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}
+        />
+      </head>
+      <body className="flex min-h-dvh flex-col">
+        <CartProvider>
+          <SkipLink />
+          {announcement ? (
+            <AnnouncementBar text={announcement.text} href={announcement.href} />
+          ) : null}
+          <SiteHeader categories={categories} whatsappHref={whatsapp} />
+          <TrustBar
+            claims={enabledTrustClaims(trustClaims).map(({ key, title, href }) => ({
+              key,
+              title,
+              href,
+            }))}
+          />
+          <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+            {children}
+          </main>
+          <SiteFooter whatsappHref={whatsapp} />
+          {whatsapp ? <WhatsAppFab href={whatsapp} /> : null}
+          <Toaster />
+        </CartProvider>
+      </body>
+    </html>
+  );
+}

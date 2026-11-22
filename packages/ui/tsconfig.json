@@ -1,0 +1,9 @@
+{
+  "extends": "@mm/tsconfig/react-library.json",
+  "compilerOptions": {
+    "types": ["vitest/globals", "@testing-library/jest-dom"]
+  },
+  // vitest.config.ts is validated by Vitest at runtime; type-checking it here depends on how pnpm
+  // resolves Vite's peer types and differs between machines.
+  "include": ["src", ".storybook", "tsup.config.ts"]
+}

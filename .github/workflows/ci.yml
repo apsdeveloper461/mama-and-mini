@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mama_and_mini
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/mama_and_mini
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: API function loads like it does on Vercel (no require() of ES modules)
+        run: pnpm --filter @mm/api check:function
+
+      - name: Storybook build
+        run: pnpm --filter @mm/ui build-storybook --quiet
+
+      - name: OpenAPI drift check
+        run: |
+          pnpm --filter @mm/api openapi:export
+          git diff --exit-code -- apps/api/openapi || (echo "::error::OpenAPI documents are stale. Run 'pnpm --filter @mm/api build && pnpm --filter @mm/api openapi:export' and commit the result." && exit 1)
+
+      - name: Install Playwright browser
+        run: pnpm --filter @mm/storefront exec playwright install --with-deps chromium
+
+      - name: Storefront end-to-end (responsive, accessibility, navigation, accounts)
+        run: pnpm --filter @mm/storefront test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: storefront-playwright-report
+          path: apps/storefront/playwright-report
+          retention-days: 7
+
+      - name: Admin end-to-end (responsive, accessibility, security headers)
+        run: pnpm --filter @mm/admin test:e2e
+
+      - name: Upload admin Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-playwright-report
+          path: apps/admin/playwright-report
+          retention-days: 7

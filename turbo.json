@@ -1,0 +1,33 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "stream",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "env": ["API_URL", "MEDIA_ORIGIN"],
+      "passThroughEnv": [
+        "BFF_KEY_STOREFRONT",
+        "BFF_KEY_ADMIN",
+        "REVALIDATE_SECRET",
+        "MEDIA_ORIGINS"
+      ],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "storybook-static/**"]
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    }
+  },
+  "globalPassThroughEnv": ["CI", "TEST_DATABASE_URL", "ENABLE_EXPERIMENTAL_COREPACK"]
+}
