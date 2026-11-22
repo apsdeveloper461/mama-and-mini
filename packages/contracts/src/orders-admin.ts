@@ -202,6 +202,8 @@ export const adminOrderSchema = z.object({
     phoneE164: z.string(),
     /** Earlier orders from this phone number. */
     previousOrders: z.number().int(),
+    /** Cash on delivery is blocked for this phone number (or the account). */
+    codBlocked: z.boolean(),
   }),
   address: adminOrderAddressSchema,
   customerNote: z.string().nullable(),

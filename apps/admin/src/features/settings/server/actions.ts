@@ -1,6 +1,11 @@
 'use server';
 
-import { trustClaimsSettingSchema, type TrustClaimsSetting } from '@mm/contracts';
+import {
+  orderEmailSettingsSchema,
+  trustClaimsSettingSchema,
+  type OrderEmailSettings,
+  type TrustClaimsSetting,
+} from '@mm/contracts';
 import { revalidatePath } from 'next/cache';
 import { failure, issuesToFieldErrors, type ActionResult } from '@/lib/action-result';
 import { adminApi } from '@/lib/api';
@@ -13,6 +18,24 @@ export async function saveTrustClaims(
   if (!parsed.success) return { ok: false, fieldErrors: issuesToFieldErrors(parsed.error.issues) };
   try {
     const saved = await adminApi<TrustClaimsSetting>('/v1/admin/settings/trust-claims', {
+      method: 'PUT',
+      body: parsed.data,
+    });
+    revalidatePath('/settings');
+    return { ok: true, data: saved };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+/** Owners only (settings:write): which order statuses email the customer. */
+export async function saveOrderEmails(
+  input: OrderEmailSettings,
+): Promise<ActionResult<OrderEmailSettings>> {
+  const parsed = orderEmailSettingsSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, fieldErrors: issuesToFieldErrors(parsed.error.issues) };
+  try {
+    const saved = await adminApi<OrderEmailSettings>('/v1/admin/settings/order-emails', {
       method: 'PUT',
       body: parsed.data,
     });

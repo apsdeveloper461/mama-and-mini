@@ -6,11 +6,13 @@ import {
   orderCourierUpdateSchema,
   orderNoteSchema,
   orderStatusChangeSchema,
+  phoneCodBlockSchema,
   type AdminOrder,
   type OrderAddressUpdate,
   type OrderCorrection,
   type OrderCourierUpdate,
   type OrderStatusChange,
+  type PhoneCodBlock,
   type StoreCityList,
 } from '@mm/contracts';
 import { revalidatePath } from 'next/cache';
@@ -88,4 +90,13 @@ export async function loadDeliveryCities(): Promise<ActionResult<StoreCityList['
   } catch (error) {
     return failure(error);
   }
+}
+
+export async function setPhoneCodBlock(
+  orderNumber: string,
+  input: PhoneCodBlock,
+): Promise<ActionResult<AdminOrder>> {
+  const parsed = phoneCodBlockSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, fieldErrors: issuesToFieldErrors(parsed.error.issues) };
+  return send(orderNumber, 'cod-block', 'POST', parsed.data);
 }

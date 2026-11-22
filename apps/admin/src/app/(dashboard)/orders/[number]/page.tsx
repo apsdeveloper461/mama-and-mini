@@ -16,6 +16,7 @@ import {
   EditAddressButton,
   EditCourierButton,
   NoteForm,
+  PhoneCodBlockButton,
 } from '@/features/orders/components/order-edits';
 import { StatusActions } from '@/features/orders/components/status-actions';
 import { riskFlagLabel, waitingFor, whatsappLink } from '@/features/orders/format';
@@ -348,6 +349,27 @@ export default async function OrderPage({ params }: Props) {
             >
               <MessageCircle aria-hidden className="size-4 text-success" /> WhatsApp the customer
             </a>
+            {order.customer.codBlocked ? (
+              <p className="mt-3 rounded-md bg-danger-bg px-3 py-2 text-small text-danger">
+                Cash on delivery is blocked for this customer.
+              </p>
+            ) : null}
+            {order.customer.id ? (
+              <Link
+                href={`/customers/${order.customer.id}`}
+                className="mt-3 inline-block text-small text-link underline underline-offset-4"
+              >
+                View customer account
+              </Link>
+            ) : can(me, 'customer:manage') ? (
+              <div className="mt-3">
+                <PhoneCodBlockButton
+                  key={String(order.customer.codBlocked)}
+                  orderNumber={order.orderNumber}
+                  blocked={order.customer.codBlocked}
+                />
+              </div>
+            ) : null}
           </Card>
 
           <Card

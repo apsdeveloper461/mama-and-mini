@@ -21,6 +21,7 @@ import {
   type MyCancelReason,
   type OrderStatus,
   type OrderView,
+  type PhoneCodBlock,
 } from '@mm/contracts';
 import { formatDateTimePK, formatPhonePK } from '@mm/utils';
 import {
@@ -45,7 +46,9 @@ import type { AppRequest } from '../../common/http/app-request';
 import type { AdminPrincipal } from '../../common/security/principal';
 import { DATABASE, type Database, type DbOrTx } from '../../database/database.module';
 import {
+  blockedContacts,
   cities,
+  customers,
   inventoryMovements,
   orderEvents,
   orderItems,
@@ -58,6 +61,7 @@ import {
 } from '../../database/schema';
 import { AuditService } from '../audit/audit.module';
 import { fieldProblem } from '../catalog/catalog-errors';
+import { contactHash } from '../checkout/checkout.service';
 import { runAfterResponse } from '../jobs/jobs.module';
 import { JobRunner } from '../jobs/job-runner';
 import { MEDIA_BUCKET, OBJECT_STORAGE, type ObjectStorage } from '../media/storage';
@@ -676,7 +680,78 @@ export class OrdersService {
     return this.get(order.orderNumber, admin);
   }
 
+  /**
+   * Block (or allow again) cash on delivery for the phone number this order came from — the way to
+   * stop a guest who keeps refusing parcels. Numbers are stored only as keyed hashes.
+   */
+  async setPhoneCodBlock(
+    orderNumber: string,
+    input: PhoneCodBlock,
+    admin: AdminPrincipal,
+    request: RequestMeta,
+  ): Promise<AdminOrder> {
+    const order = await this.byNumber(orderNumber);
+    const valueHash = contactHash(order.phoneE164);
+    await this.db.transaction(async (tx) => {
+      if (input.blocked) {
+        await tx
+          .insert(blockedContacts)
+          .values({ type: 'phone', valueHash, reason: input.reason!, createdBy: admin.adminId })
+          .onConflictDoNothing();
+      } else {
+        await tx
+          .delete(blockedContacts)
+          .where(and(eq(blockedContacts.type, 'phone'), eq(blockedContacts.valueHash, valueHash)));
+      }
+      await tx.insert(orderEvents).values({
+        orderId: order.id,
+        type: 'note_added',
+        actorType: 'admin',
+        actorId: admin.adminId,
+        actorDisplay: admin.name,
+        internalNote: input.blocked
+          ? `Cash on delivery blocked for this number: ${input.reason}`
+          : `Cash on delivery allowed again for this number${input.reason ? `: ${input.reason}` : ''}`,
+        requestId: request.id,
+      });
+      await this.audit.record(
+        {
+          actor: { type: 'admin', id: admin.adminId, display: admin.name },
+          action: input.blocked ? 'phone.cod_block' : 'phone.cod_unblock',
+          entityType: 'order',
+          entityId: order.id,
+          changes: { orderNumber: order.orderNumber, blocked: input.blocked },
+          request,
+        },
+        tx,
+      );
+    });
+    return this.get(order.orderNumber, admin);
+  }
+
   // ── internals ────────────────────────────────────────────────────────────
+
+  /** COD is blocked for the order's phone number, or for the account that placed it. */
+  private async codBlocked(order: OrderRow): Promise<boolean> {
+    const [phone] = await this.db
+      .select({ id: blockedContacts.id })
+      .from(blockedContacts)
+      .where(
+        and(
+          eq(blockedContacts.type, 'phone'),
+          eq(blockedContacts.valueHash, contactHash(order.phoneE164)),
+        ),
+      )
+      .limit(1);
+    if (phone) return true;
+    if (!order.customerId) return false;
+    const [account] = await this.db
+      .select({ blockedAt: customers.codBlockedAt })
+      .from(customers)
+      .where(eq(customers.id, order.customerId))
+      .limit(1);
+    return Boolean(account?.blockedAt);
+  }
 
   private async byNumber(orderNumber: string): Promise<OrderRow> {
     const [order] = await this.db
@@ -736,7 +811,7 @@ export class OrdersService {
   }
 
   private async view(order: OrderRow, admin: AdminPrincipal): Promise<AdminOrder> {
-    const [items, events, previous, returnEnd] = await Promise.all([
+    const [items, events, previous, returnEnd, codBlocked] = await Promise.all([
       this.db
         .select()
         .from(orderItems)
@@ -758,6 +833,7 @@ export class OrdersService {
           ),
         ),
       this.returnWindowEnd(order),
+      this.codBlocked(order),
     ]);
 
     const canChange = admin.permissions.includes('order:update_status');
@@ -788,6 +864,7 @@ export class OrdersService {
         email: order.email,
         phoneE164: order.phoneE164,
         previousOrders: previous[0]?.total ?? 0,
+        codBlocked,
       },
       address: {
         fullName: address.fullName,

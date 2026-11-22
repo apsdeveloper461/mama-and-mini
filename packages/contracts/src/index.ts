@@ -16,3 +16,4 @@ export * from './cart';
 export * from './checkout';
 export * from './orders-admin';
 export * from './account';
+export * from './customers-admin';
