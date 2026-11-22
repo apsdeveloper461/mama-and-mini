@@ -163,6 +163,10 @@ export class CartService {
             },
           });
       }
+      // A code the guest entered carries over unless the account cart already has one.
+      if (guest.promoCode && !mine.promoCode) {
+        await tx.update(carts).set({ promoCode: guest.promoCode }).where(eq(carts.id, mine.id));
+      }
       await tx.delete(carts).where(eq(carts.id, guest.id));
       await this.touch(tx, mine.id);
       return this.view(mine.id, tx);

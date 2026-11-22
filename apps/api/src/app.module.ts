@@ -23,6 +23,7 @@ import { ImportsModule } from './modules/imports/imports.module';
 import { JobsModule } from './modules/jobs/jobs.module';
 import { MediaModule } from './modules/media/media.module';
 import { OrdersModule } from './modules/orders/orders.module';
+import { PromotionsModule } from './modules/promotions/promotions.module';
 import { ReviewsModule } from './modules/reviews/reviews.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { ShippingModule } from './modules/shipping/shipping.module';
@@ -51,6 +52,7 @@ import { StorefrontModule } from './modules/storefront/storefront-revalidator';
     CheckoutModule,
     OrdersModule,
     AccountModule,
+    PromotionsModule,
     ReviewsModule,
     CustomersModule,
     DashboardModule,

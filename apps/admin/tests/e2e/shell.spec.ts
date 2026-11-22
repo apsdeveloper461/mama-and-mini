@@ -69,8 +69,8 @@ test.describe('admin shell', () => {
   test('unknown sections are a 404, known ones show their landing state', async ({ page }) => {
     const missing = await page.goto('/not-a-section');
     expect(missing?.status()).toBe(404);
-    await page.goto('/promo-codes');
-    await expect(page.getByRole('heading', { name: 'Promo codes' })).toBeVisible();
+    await page.goto('/team');
+    await expect(page.getByRole('heading', { name: 'Team' })).toBeVisible();
   });
 });
 

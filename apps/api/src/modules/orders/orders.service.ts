@@ -67,6 +67,7 @@ import { JobRunner } from '../jobs/job-runner';
 import { MEDIA_BUCKET, OBJECT_STORAGE, type ObjectStorage } from '../media/storage';
 import { SettingsService } from '../settings/settings.module';
 import { StorefrontRevalidator } from '../storefront/storefront-revalidator';
+import { promoCodeOf } from '../promotions/promo-engine';
 import { OrderNotifications } from './order-notifications';
 
 type ListQuery = z.output<typeof adminOrderListQuerySchema>;
@@ -904,6 +905,7 @@ export class OrdersService {
       })),
       subtotalMinor: order.subtotalMinor,
       discountMinor: order.discountMinor,
+      promoCode: promoCodeOf(order.promoSnapshot),
       shippingMinor: order.shippingMinor,
       totalMinor: order.totalMinor,
       timeline: events.map((event) => ({

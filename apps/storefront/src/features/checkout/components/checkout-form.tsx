@@ -26,6 +26,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useTransition, type FormEvent } from 'react';
 import { useCart } from '@/features/cart/components/cart-provider';
 import { getQuote, placeOrder } from '../server/actions';
+import { PromoField } from './promo-field';
 
 const FORM_ID = 'checkout-form';
 const CITY_KEY = 'mm-city';
@@ -181,6 +182,12 @@ export function CheckoutForm({
       if (result.fieldErrors) {
         setErrors(result.fieldErrors);
         setAttempt((n) => n + 1);
+      }
+      if (result.code.startsWith('PROMO_')) {
+        // The code no longer applies to this order: show why next to it, with the new total.
+        const fresh = await getQuote(cityId || null);
+        if (fresh.ok) setQuote(fresh.quote);
+        return;
       }
       if (result.code === 'PRICE_CHANGED') {
         const fresh = await getQuote(cityId || null);
@@ -460,6 +467,19 @@ export function CheckoutForm({
               Order summary
             </h2>
             <SummaryLines quote={quote} deliveryLine={deliveryLine} />
+            <PromoField
+              quote={quote}
+              cityId={cityId || null}
+              error={errors.promoCode}
+              onQuote={(next) => {
+                setQuote(next);
+                setErrors((current) => {
+                  const next = { ...current };
+                  delete next.promoCode;
+                  return next;
+                });
+              }}
+            />
             <div className="mt-5 hidden lg:block">
               <PlaceButton label={placeLabel} placing={placing} disabled={cantPlace} />
             </div>
@@ -629,6 +649,14 @@ function SummaryLines({ quote, deliveryLine }: { quote: CheckoutQuote; deliveryL
             {deliveryLine}
           </dd>
         </div>
+        {quote.discountMinor > 0 ? (
+          <div className="flex justify-between gap-4">
+            <dt className="text-ink-muted">
+              Discount{quote.promo ? ` (${quote.promo.code})` : ''}
+            </dt>
+            <dd className="text-success tabular-nums">−{formatPKR(quote.discountMinor)}</dd>
+          </div>
+        ) : null}
         <div className="flex justify-between gap-4 border-t border-line pt-2 text-body font-semibold">
           <dt className="text-ink">Total</dt>
           <dd className="text-ink tabular-nums">{formatPKR(quote.totalMinor)}</dd>

@@ -297,7 +297,10 @@ export default async function OrderPage({ params }: Props) {
             <dl className="mt-3 flex flex-col gap-1 border-t border-line pt-3 text-small">
               <Money label="Subtotal" minor={order.subtotalMinor} />
               {order.discountMinor > 0 ? (
-                <Money label="Discount" minor={-order.discountMinor} />
+                <Money
+                  label={order.promoCode ? `Discount (${order.promoCode})` : 'Discount'}
+                  minor={-order.discountMinor}
+                />
               ) : null}
               <Money label="Delivery" minor={order.shippingMinor} />
               <Money label="To collect" minor={order.totalMinor} strong />

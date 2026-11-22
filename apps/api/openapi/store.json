@@ -1365,6 +1365,162 @@
         ]
       }
     },
+    "/v1/store/cart/promo": {
+      "put": {
+        "operationId": "StorePromoController_apply",
+        "parameters": [
+          {
+            "name": "x-mm-cart-token",
+            "in": "header",
+            "description": "The guest's cart token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-mm-cart-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CartPromoInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartPromoDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Put a promo code on a guest's cart (checked against the cart now)",
+        "tags": [
+          "Store"
+        ]
+      },
+      "delete": {
+        "operationId": "StorePromoController_remove",
+        "parameters": [
+          {
+            "name": "x-mm-cart-token",
+            "in": "header",
+            "description": "The guest's cart token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-mm-cart-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartPromoDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Take the promo code off a guest's cart",
+        "tags": [
+          "Store"
+        ]
+      }
+    },
+    "/v1/me/cart/promo": {
+      "put": {
+        "operationId": "MyPromoController_apply",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CartPromoInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartPromoDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Put a promo code on my cart (checked against the cart now)",
+        "tags": [
+          "Me"
+        ]
+      },
+      "delete": {
+        "operationId": "MyPromoController_remove",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartPromoDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Take the promo code off my cart",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
     "/v1/me/orders/{orderNumber}": {
       "get": {
         "operationId": "AccountController_order",
@@ -4317,6 +4473,37 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "promo": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "discountMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "freeDelivery": {
+                "type": "boolean"
+              },
+              "problem": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "code",
+              "summary",
+              "discountMinor",
+              "freeDelivery",
+              "problem"
+            ],
+            "nullable": true
+          },
           "totalMinor": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -4358,6 +4545,7 @@
           "subtotalMinor",
           "delivery",
           "discountMinor",
+          "promo",
           "totalMinor",
           "problems",
           "codMaxOrderMinor"
@@ -4563,6 +4751,10 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "promoCode": {
+            "type": "string",
+            "nullable": true
+          },
           "shippingMinor": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -4692,6 +4884,7 @@
           "lines",
           "subtotalMinor",
           "discountMinor",
+          "promoCode",
           "shippingMinor",
           "totalMinor",
           "delivery",
@@ -4716,6 +4909,32 @@
           "phone"
         ],
         "additionalProperties": false
+      },
+      "CartPromoInputDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "CartPromoDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "code"
+        ]
       },
       "MyOrderListDto": {
         "type": "object",
@@ -4889,6 +5108,10 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "promoCode": {
+            "type": "string",
+            "nullable": true
+          },
           "shippingMinor": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -5021,6 +5244,7 @@
           "lines",
           "subtotalMinor",
           "discountMinor",
+          "promoCode",
           "shippingMinor",
           "totalMinor",
           "delivery",
