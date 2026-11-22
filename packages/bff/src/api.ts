@@ -41,8 +41,15 @@ export interface BffCall {
   next?: { revalidate?: number | false; tags?: string[] };
 }
 
-/** Server-to-server call to the API. Throws ApiError with the API's problem details on failure. */
-export async function callApi<T>(target: BffTarget, path: string, call: BffCall = {}): Promise<T> {
+/**
+ * Server-to-server call to the API, returning the raw response (for downloads such as CSV).
+ * Throws ApiError with the API's problem details when the API answers with an error.
+ */
+export async function callApiRaw(
+  target: BffTarget,
+  path: string,
+  call: BffCall = {},
+): Promise<Response> {
   const incoming = call.incoming;
   const clientIp = incoming ? clientIpFrom(incoming) : undefined;
   const userAgent = incoming?.get('user-agent');
@@ -65,6 +72,12 @@ export async function callApi<T>(target: BffTarget, path: string, call: BffCall 
   };
   const response = await fetch(new URL(path, target.apiUrl), init);
   if (!response.ok) throw new ApiError(await parseProblem(response));
+  return response;
+}
+
+/** Server-to-server call to the API. Throws ApiError with the API's problem details on failure. */
+export async function callApi<T>(target: BffTarget, path: string, call: BffCall = {}): Promise<T> {
+  const response = await callApiRaw(target, path, call);
   if (response.status === 202 || response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }

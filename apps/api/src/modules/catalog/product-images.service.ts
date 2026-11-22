@@ -17,6 +17,7 @@ import { productImages, products, type ImageRendition } from '../../database/sch
 import { AuditService } from '../audit/audit.module';
 import { equalHex, hmac } from '../auth/crypto';
 import { ImageRejectedError, processImage } from '../media/image-processing';
+import { renditionUrls } from '../media/renditions';
 import {
   IMMUTABLE_CACHE,
   MEDIA_BUCKET,
@@ -61,9 +62,7 @@ export class ProductImagesService {
 
   /** Public URLs for a stored image. */
   toImage(row: ImageRow): ProductImage {
-    const renditions = [...row.renditions]
-      .sort((a, b) => a.width - b.width)
-      .map((r) => ({ width: r.width, url: this.storage.publicUrl(MEDIA_BUCKET, r.key) }));
+    const renditions = renditionUrls(this.storage, row.renditions);
     return {
       id: row.id,
       altText: row.altText,

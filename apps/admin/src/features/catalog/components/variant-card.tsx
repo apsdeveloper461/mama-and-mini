@@ -2,6 +2,7 @@
 
 import { Field, Input, Switch } from '@mm/ui';
 import { formatPKR } from '@mm/utils';
+import Link from 'next/link';
 import type { VariantDraft } from '../product-draft';
 
 type Props = {
@@ -94,7 +95,12 @@ export function VariantCard({ variant, index, label, errors, fieldId, onChange }
             <p className="flex min-h-10 items-center text-body text-ink tabular-nums">
               {variant.stockOnHand} on hand
             </p>
-            <p className="text-meta text-ink-muted">Change it in Inventory.</p>
+            <Link
+              href={`/inventory?q=${encodeURIComponent(variant.sku)}`}
+              className="text-meta text-link underline underline-offset-4 hover:text-ink"
+            >
+              Change it in Inventory
+            </Link>
           </div>
         )}
       </div>
