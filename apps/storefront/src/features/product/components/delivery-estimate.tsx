@@ -32,13 +32,18 @@ export function DeliveryEstimate({ cities }: { cities: StoreCity[] }) {
   const [picked, setPicked] = useState<string | null>(null);
   const cityId = picked ?? (cities.some((city) => city.id === stored) ? stored : null);
   const [estimate, setEstimate] = useState<StoreDeliveryEstimate | null>(null);
+  const [failedFor, setFailedFor] = useState<string | null>(null);
 
   useEffect(() => {
     if (!cityId) return;
     let current = true;
-    void deliveryEstimate(cityId).then((result) => {
-      if (current) setEstimate(result);
-    });
+    void deliveryEstimate(cityId)
+      .catch(() => null)
+      .then((result) => {
+        if (!current) return;
+        if (result) setEstimate(result);
+        else setFailedFor(cityId);
+      });
     return () => {
       current = false;
     };
@@ -46,6 +51,7 @@ export function DeliveryEstimate({ cities }: { cities: StoreCity[] }) {
 
   if (cities.length === 0) return null;
   const shown = estimate && estimate.city.id === cityId ? estimate : null;
+  const failed = failedFor === cityId && !shown;
 
   return (
     <section
@@ -83,17 +89,19 @@ export function DeliveryEstimate({ cities }: { cities: StoreCity[] }) {
       <p className="mt-3 text-small text-ink" aria-live="polite">
         {!cityId
           ? 'Choose your city to see delivery time and cost.'
-          : !shown
-            ? 'Checking delivery…'
-            : shown.available
-              ? [
-                  `Delivery to ${shown.city.name}: ${shown.etaMinDays}–${shown.etaMaxDays} days`,
-                  formatPKR(shown.feeMinor ?? 0),
-                  shown.freeOverMinor ? `Free over ${formatPKR(shown.freeOverMinor)}` : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')
-              : `We deliver to ${shown.city.name}. The delivery fee and time are confirmed at checkout.`}
+          : failed
+            ? "We couldn't check delivery just now. The fee and time are shown at checkout."
+            : !shown
+              ? 'Checking delivery…'
+              : shown.available
+                ? [
+                    `Delivery to ${shown.city.name}: ${shown.etaMinDays}–${shown.etaMaxDays} days`,
+                    formatPKR(shown.feeMinor ?? 0),
+                    shown.freeOverMinor ? `Free over ${formatPKR(shown.freeOverMinor)}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                : `We deliver to ${shown.city.name}. The delivery fee and time are confirmed at checkout.`}
       </p>
     </section>
   );

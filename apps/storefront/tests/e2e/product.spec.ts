@@ -69,8 +69,9 @@ test.describe('product page', () => {
     await expect(page.getByRole('heading', { level: 1, name: romperTitle })).toBeVisible();
     // Nothing chosen yet: the lowest price, and a prompt to choose.
     await expect(page.getByText('From', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('Choose a size first.', { exact: false })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Add to cart' })).toBeDisabled();
+    // Adding before choosing asks for the choice instead.
+    await page.getByRole('button', { name: 'Add to cart' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Choose a size first.' })).toBeVisible();
 
     await page.getByText('3-6M').click();
     await expect(page.getByText('Out of stock')).toBeVisible();

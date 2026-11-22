@@ -11,6 +11,7 @@ import { ConfigModule } from './config/app-config';
 import { DatabaseModule } from './database/database.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CartModule } from './modules/cart/cart.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { EmailModule } from './modules/email/email.module';
 import { HealthModule } from './modules/health/health.module';
@@ -40,6 +41,7 @@ import { StorefrontModule } from './modules/storefront/storefront-revalidator';
     SettingsModule,
     StoreModule,
     ShippingModule,
+    CartModule,
     HealthModule,
   ],
   providers: [

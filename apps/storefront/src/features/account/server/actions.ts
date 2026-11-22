@@ -12,6 +12,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { z } from 'zod';
 import { ApiError, storeApi } from '@/lib/api/server';
+import { mergeGuestCart } from '@/features/cart/server/cart-session';
 import { SESSION_COOKIES, customerSession } from '@/lib/session/cookies';
 import { accountErrorMessage } from '../messages';
 
@@ -55,6 +56,8 @@ function fromApiError<Field extends string>(
 
 async function startSession(session: CustomerSessionResponse): Promise<void> {
   customerSession.write(await cookies(), session.tokens);
+  // Whatever they added as a guest comes with them into their account.
+  await mergeGuestCart(session.tokens.accessToken);
 }
 
 type LoginField = keyof z.input<typeof customerLoginRequestSchema>;

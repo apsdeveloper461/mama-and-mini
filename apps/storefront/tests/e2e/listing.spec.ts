@@ -159,7 +159,7 @@ test.describe('listings, filters and search', () => {
     await expect(page.getByRole('link', { name: tray })).toHaveCount(0);
 
     await page.goto(`/search?q=${run}&price=9000000-`);
-    await expect(page.getByText('No matches for these filters')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'No matches for these filters' })).toBeVisible();
     await page.getByRole('link', { name: 'Clear all filters' }).click();
     await expect(page.getByText('3 products')).toBeVisible();
 
