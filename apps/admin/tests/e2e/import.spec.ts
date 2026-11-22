@@ -9,10 +9,12 @@ test.describe('product import (owner)', () => {
   test('maps columns and categories, checks the file and imports drafts', async ({ page }) => {
     test.slow();
     const sku = uniqueSku('IMP');
+    // Unique per run: category choices are saved for future imports (and retries).
+    const section = `Garden ${sku}`;
     const csv = [
       'Item Code,Product Name,Section,MRP,Qty',
       `${sku}-1,E2E Imported Mug,Home & Living,"1,200",6`,
-      `${sku}-2,E2E Imported Trowel,Garden Tools E2E,850,3`,
+      `${sku}-2,E2E Imported Trowel,${section},850,3`,
       `${sku}-3,E2E Broken Row,Home & Living,ask,1`,
     ].join('\n');
 
@@ -27,21 +29,21 @@ test.describe('product import (owner)', () => {
     await expect(page.getByLabel('Price (Rs)', { exact: true })).toHaveValue('MRP');
     await expect(page.getByText('e.g. 1,200')).toBeVisible();
 
-    // The wizard fits a phone screen too.
+    // The wizard fits a phone screen too (polled: the sidebar animates its width on resize).
     await page.setViewportSize({ width: 390, height: 900 });
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
-    ).toBeLessThanOrEqual(0);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
+      .toBeLessThanOrEqual(0);
     await page.setViewportSize({ width: 1280, height: 900 });
 
     // The unknown supplier section gets a store category.
-    await page.getByLabel(/Garden Tools E2E/).selectOption({ label: '— Home Décor' });
+    await page.getByLabel(section).selectOption({ label: '— Home Décor' });
     await page.getByRole('button', { name: 'Save categories' }).click();
     await expect(page.getByText('Categories saved for this and future imports')).toBeVisible();
 
     await page.getByRole('button', { name: 'Check the file' }).click();
-    await expect(page.getByText('new products')).toBeVisible();
     const problems = page.getByRole('region', { name: 'Check' });
+    await expect(problems.getByText('new products')).toBeVisible();
     await expect(problems.getByText(`Row 4 · ${sku}-3`)).toBeVisible();
     await expect(problems.getByText('Price "ask" is not an amount')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Download problems (CSV)' })).toBeVisible();
