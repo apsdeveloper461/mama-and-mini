@@ -14,6 +14,8 @@ import { AuthModule } from './modules/auth/auth.module';
 import { CartModule } from './modules/cart/cart.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { CheckoutModule } from './modules/checkout/checkout.module';
+import { CustomersModule } from './modules/customers/customers.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { EmailModule } from './modules/email/email.module';
 import { HealthModule } from './modules/health/health.module';
 import { ImportsModule } from './modules/imports/imports.module';
@@ -46,6 +48,8 @@ import { StorefrontModule } from './modules/storefront/storefront-revalidator';
     CartModule,
     CheckoutModule,
     OrdersModule,
+    CustomersModule,
+    DashboardModule,
     HealthModule,
   ],
   providers: [

@@ -4,6 +4,7 @@ import type { AdminOrder, StoreCity } from '@mm/contracts';
 import {
   Alert,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -18,11 +19,12 @@ import {
   notify,
 } from '@mm/ui';
 import { formatPhonePK } from '@mm/utils';
-import { Pencil } from 'lucide-react';
+import { Ban, Pencil } from 'lucide-react';
 import { useEffect, useState, useTransition, type FormEvent } from 'react';
 import {
   addOrderNote,
   loadDeliveryCities,
+  setPhoneCodBlock,
   updateOrderAddress,
   updateOrderCourier,
 } from '../server/actions';
@@ -332,6 +334,85 @@ export function EditCourierButton({ order }: { order: AdminOrder }) {
             </form>
           </DialogContent>
         </Dialog>
+      ) : null}
+    </>
+  );
+}
+
+/** Stop (or allow again) cash on delivery for a guest's phone number. */
+export function PhoneCodBlockButton({
+  orderNumber,
+  blocked,
+}: {
+  orderNumber: string;
+  blocked: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const confirm = () => {
+    if (!blocked && reason.trim().length < 3) {
+      setError('Add a short reason for the team');
+      return;
+    }
+    startTransition(async () => {
+      const result = await setPhoneCodBlock(orderNumber, {
+        blocked: !blocked,
+        ...(reason.trim() ? { reason } : {}),
+      });
+      if (result.ok) {
+        notify.success(
+          blocked ? 'Cash on delivery allowed again' : 'Number blocked from cash on delivery',
+        );
+        setOpen(false);
+      } else {
+        setError(result.fieldErrors?.reason ?? result.error ?? 'Something went wrong. Try again.');
+      }
+    });
+  };
+
+  return (
+    <>
+      <Button variant="ghost" size="sm" leadingIcon={<Ban />} onClick={() => setOpen(true)}>
+        {blocked ? 'Allow cash on delivery again' : 'Block this number from COD'}
+      </Button>
+      {open ? (
+        <ConfirmDialog
+          open
+          onOpenChange={setOpen}
+          title={
+            blocked ? 'Allow cash on delivery again?' : 'Block this number from cash on delivery?'
+          }
+          description={
+            blocked
+              ? 'Orders from this phone number will be accepted at checkout again.'
+              : 'Checkout will refuse new orders from this phone number and suggest WhatsApp instead. Orders already placed are not changed.'
+          }
+          confirmLabel={blocked ? 'Allow again' : 'Block number'}
+          tone={blocked ? 'default' : 'danger'}
+          loading={pending}
+          onConfirm={confirm}
+        >
+          <Field
+            id="phone-block-reason"
+            label="Reason (for the team)"
+            required={!blocked}
+            optional={blocked}
+            error={error ?? undefined}
+          >
+            <Textarea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={2}
+              maxLength={300}
+              placeholder={blocked ? undefined : 'e.g. Refused 2 parcels, fake address'}
+              density="compact"
+              className="h-auto py-2"
+            />
+          </Field>
+        </ConfirmDialog>
       ) : null}
     </>
   );
