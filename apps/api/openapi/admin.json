@@ -2053,6 +2053,516 @@
           "Admin shipping"
         ]
       }
+    },
+    "/v1/admin/orders": {
+      "get": {
+        "operationId": "OrdersController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "needs_confirmation",
+                "to_pack",
+                "to_ship",
+                "in_transit",
+                "problems",
+                "returns"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending_confirmation",
+                "confirmed",
+                "packed",
+                "shipped",
+                "delivery_failed",
+                "delivered",
+                "return_requested",
+                "returned",
+                "refunded",
+                "cancelled"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Orders by saved view, status or search, with queue counts",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/export": {
+      "get": {
+        "operationId": "OrdersController_export",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "needs_confirmation",
+                "to_pack",
+                "to_ship",
+                "in_transit",
+                "problems",
+                "returns"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending_confirmation",
+                "confirmed",
+                "packed",
+                "shipped",
+                "delivery_failed",
+                "delivered",
+                "return_requested",
+                "returned",
+                "refunded",
+                "cancelled"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Matching orders as CSV, for courier booking and reconciliation",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/cities": {
+      "get": {
+        "operationId": "OrdersController_cities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreCityListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Cities the store delivers to, for fixing an order address",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/{orderNumber}": {
+      "get": {
+        "operationId": "OrdersController_get",
+        "parameters": [
+          {
+            "name": "orderNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "One order with items, address and its full timeline",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/{orderNumber}/status": {
+      "post": {
+        "operationId": "OrdersController_changeStatus",
+        "parameters": [
+          {
+            "name": "orderNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderStatusChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Move the order to its next status (checked against the status table)",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/{orderNumber}/correction": {
+      "post": {
+        "operationId": "OrdersController_correct",
+        "parameters": [
+          {
+            "name": "orderNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderCorrectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Owner fix for a mistaken status; logged, no stock or email changes",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/{orderNumber}/notes": {
+      "post": {
+        "operationId": "OrdersController_addNote",
+        "parameters": [
+          {
+            "name": "orderNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Add an internal note to the timeline",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/{orderNumber}/address": {
+      "patch": {
+        "operationId": "OrdersController_updateAddress",
+        "parameters": [
+          {
+            "name": "orderNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderAddressUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Fix the delivery address before the parcel is shipped",
+        "tags": [
+          "Admin orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/{orderNumber}/courier": {
+      "patch": {
+        "operationId": "OrdersController_updateCourier",
+        "parameters": [
+          {
+            "name": "orderNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderCourierUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Fix the courier or tracking number after shipping",
+        "tags": [
+          "Admin orders"
+        ]
+      }
     }
   },
   "info": {
@@ -4705,6 +5215,38 @@
         ],
         "additionalProperties": false
       },
+      "StoreCityListDto": {
+        "type": "object",
+        "properties": {
+          "cities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "region": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "region"
+              ]
+            }
+          }
+        },
+        "required": [
+          "cities"
+        ]
+      },
       "AdminShippingDto": {
         "type": "object",
         "properties": {
@@ -5061,6 +5603,805 @@
             "type": "boolean"
           }
         },
+        "additionalProperties": false
+      },
+      "AdminOrderListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "orderNumber": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending_confirmation",
+                    "confirmed",
+                    "packed",
+                    "shipped",
+                    "delivery_failed",
+                    "delivered",
+                    "return_requested",
+                    "returned",
+                    "refunded",
+                    "cancelled"
+                  ]
+                },
+                "placedAt": {
+                  "type": "string"
+                },
+                "customerName": {
+                  "type": "string"
+                },
+                "phoneE164": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "itemCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "totalMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "riskFlags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "overdue": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "orderNumber",
+                "status",
+                "placedAt",
+                "customerName",
+                "phoneE164",
+                "city",
+                "itemCount",
+                "totalMinor",
+                "riskFlags",
+                "overdue"
+              ]
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "pageSize": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "totalPages": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "page",
+              "pageSize",
+              "total",
+              "totalPages"
+            ]
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "required": [
+              "needs_confirmation",
+              "to_pack",
+              "to_ship",
+              "in_transit",
+              "problems",
+              "returns"
+            ]
+          },
+          "overdueCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "counts",
+          "overdueCount"
+        ]
+      },
+      "AdminOrderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending_confirmation",
+              "confirmed",
+              "packed",
+              "shipped",
+              "delivery_failed",
+              "delivered",
+              "return_requested",
+              "returned",
+              "refunded",
+              "cancelled"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "placedAt": {
+            "type": "string"
+          },
+          "customer": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "nullable": true
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phoneE164": {
+                "type": "string"
+              },
+              "previousOrders": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "email",
+              "phoneE164",
+              "previousOrders"
+            ]
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "fullName": {
+                "type": "string"
+              },
+              "phoneE164": {
+                "type": "string"
+              },
+              "region": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "cityId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "nullable": true
+              },
+              "area": {
+                "type": "string"
+              },
+              "line1": {
+                "type": "string"
+              },
+              "landmark": {
+                "type": "string",
+                "nullable": true
+              },
+              "postalCode": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "fullName",
+              "phoneE164",
+              "region",
+              "city",
+              "cityId",
+              "area",
+              "line1",
+              "landmark",
+              "postalCode"
+            ]
+          },
+          "customerNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "courier": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "trackingNumber": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "trackingNumber"
+            ],
+            "nullable": true
+          },
+          "riskFlags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "paymentStatus": {
+            "type": "string",
+            "enum": [
+              "cod_pending",
+              "collected",
+              "refunded",
+              "partially_refunded"
+            ]
+          },
+          "delivery": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "nullable": true
+              },
+              "etaMinDays": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
+              },
+              "etaMaxDays": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
+              }
+            },
+            "required": [
+              "zone",
+              "etaMinDays",
+              "etaMaxDays"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "productId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "nullable": true
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "variantTitle": {
+                  "type": "string"
+                },
+                "imageUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "unitPriceMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "compareAtMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "nullable": true
+                },
+                "lineTotalMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "restockDecision": {
+                  "type": "string",
+                  "enum": [
+                    "restock",
+                    "write_off",
+                    null
+                  ],
+                  "nullable": true
+                }
+              },
+              "required": [
+                "id",
+                "productId",
+                "sku",
+                "title",
+                "variantTitle",
+                "imageUrl",
+                "quantity",
+                "unitPriceMinor",
+                "compareAtMinor",
+                "lineTotalMinor",
+                "restockDecision"
+              ]
+            }
+          },
+          "subtotalMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "discountMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "shippingMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "totalMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "created",
+                    "status_changed",
+                    "note_added",
+                    "address_changed",
+                    "email_queued",
+                    "email_sent",
+                    "email_failed",
+                    "email_bounced",
+                    "correction"
+                  ]
+                },
+                "fromStatus": {
+                  "type": "string",
+                  "enum": [
+                    "pending_confirmation",
+                    "confirmed",
+                    "packed",
+                    "shipped",
+                    "delivery_failed",
+                    "delivered",
+                    "return_requested",
+                    "returned",
+                    "refunded",
+                    "cancelled",
+                    null
+                  ],
+                  "nullable": true
+                },
+                "toStatus": {
+                  "type": "string",
+                  "enum": [
+                    "pending_confirmation",
+                    "confirmed",
+                    "packed",
+                    "shipped",
+                    "delivery_failed",
+                    "delivered",
+                    "return_requested",
+                    "returned",
+                    "refunded",
+                    "cancelled",
+                    null
+                  ],
+                  "nullable": true
+                },
+                "actorType": {
+                  "type": "string",
+                  "enum": [
+                    "admin",
+                    "customer",
+                    "system"
+                  ]
+                },
+                "actorDisplay": {
+                  "type": "string"
+                },
+                "internalNote": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "customerMessage": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "metadata": {
+                  "type": "object",
+                  "additionalProperties": {}
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "fromStatus",
+                "toStatus",
+                "actorType",
+                "actorDisplay",
+                "internalNote",
+                "customerMessage",
+                "metadata",
+                "createdAt"
+              ]
+            }
+          },
+          "nextStatuses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "pending_confirmation",
+                "confirmed",
+                "packed",
+                "shipped",
+                "delivery_failed",
+                "delivered",
+                "return_requested",
+                "returned",
+                "refunded",
+                "cancelled"
+              ]
+            }
+          },
+          "addressEditable": {
+            "type": "boolean"
+          },
+          "returnWindowEndsAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "version",
+          "placedAt",
+          "customer",
+          "address",
+          "customerNote",
+          "courier",
+          "riskFlags",
+          "paymentStatus",
+          "delivery",
+          "items",
+          "subtotalMinor",
+          "discountMinor",
+          "shippingMinor",
+          "totalMinor",
+          "timeline",
+          "nextStatuses",
+          "addressEditable",
+          "returnWindowEndsAt"
+        ]
+      },
+      "OrderStatusChangeDto": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "enum": [
+              "pending_confirmation",
+              "confirmed",
+              "packed",
+              "shipped",
+              "delivery_failed",
+              "delivered",
+              "return_requested",
+              "returned",
+              "refunded",
+              "cancelled"
+            ]
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "note": {
+            "default": "",
+            "type": "string",
+            "maxLength": 1000
+          },
+          "customerMessage": {
+            "default": "",
+            "type": "string",
+            "maxLength": 500
+          },
+          "notifyCustomer": {
+            "default": true,
+            "type": "boolean"
+          },
+          "courierName": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "trackingNumber": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "items": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderItemId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "decision": {
+                  "type": "string",
+                  "enum": [
+                    "restock",
+                    "write_off"
+                  ]
+                }
+              },
+              "required": [
+                "orderItemId",
+                "decision"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refund": {
+            "type": "object",
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "bank_transfer",
+                  "easypaisa",
+                  "jazzcash",
+                  "cash"
+                ]
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100
+              },
+              "amountMinor": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "method",
+              "reference",
+              "amountMinor"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "to",
+          "expectedVersion"
+        ],
+        "additionalProperties": false
+      },
+      "OrderCorrectionDto": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "enum": [
+              "pending_confirmation",
+              "confirmed",
+              "packed",
+              "shipped",
+              "delivery_failed",
+              "delivered",
+              "return_requested",
+              "returned",
+              "refunded",
+              "cancelled"
+            ]
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "note": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "to",
+          "expectedVersion",
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "OrderNoteDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "OrderAddressUpdateDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "cityId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "area": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "line1": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "landmark": {
+            "default": "",
+            "type": "string",
+            "maxLength": 120
+          },
+          "postalCode": {
+            "default": "",
+            "type": "string",
+            "pattern": "^(\\d{5})?$"
+          },
+          "note": {
+            "default": "",
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "fullName",
+          "phone",
+          "cityId",
+          "area",
+          "line1"
+        ],
+        "additionalProperties": false
+      },
+      "OrderCourierUpdateDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "courierName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "trackingNumber": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "courierName",
+          "trackingNumber"
+        ],
         "additionalProperties": false
       }
     }

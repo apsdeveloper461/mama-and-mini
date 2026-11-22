@@ -19,6 +19,7 @@ import { HealthModule } from './modules/health/health.module';
 import { ImportsModule } from './modules/imports/imports.module';
 import { JobsModule } from './modules/jobs/jobs.module';
 import { MediaModule } from './modules/media/media.module';
+import { OrdersModule } from './modules/orders/orders.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { ShippingModule } from './modules/shipping/shipping.module';
 import { StoreModule } from './modules/store/store.module';
@@ -44,6 +45,7 @@ import { StorefrontModule } from './modules/storefront/storefront-revalidator';
     ShippingModule,
     CartModule,
     CheckoutModule,
+    OrdersModule,
     HealthModule,
   ],
   providers: [

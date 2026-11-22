@@ -14,3 +14,4 @@ export * from './store-product';
 export * from './shipping';
 export * from './cart';
 export * from './checkout';
+export * from './orders-admin';
