@@ -78,8 +78,10 @@ export async function callApiRaw(
 /** Server-to-server call to the API. Throws ApiError with the API's problem details on failure. */
 export async function callApi<T>(target: BffTarget, path: string, call: BffCall = {}): Promise<T> {
   const response = await callApiRaw(target, path, call);
-  if (response.status === 202 || response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  if (response.status === 204) return undefined as T;
+  // 202 Accepted may or may not carry a body (an import's progress vs. "email sent").
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 /** Rotates a refresh token; null when the session can't be refreshed (expired, revoked, offline). */

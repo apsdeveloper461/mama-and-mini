@@ -134,6 +134,11 @@ export const importJobs = pgTable('import_jobs', {
     .default('uploaded'),
   fileKey: text('file_key').notNull(),
   fileName: text('file_name').notNull(),
+  /** Column headers in file order (row data is JSON, which doesn't keep key order). */
+  headers: text('headers')
+    .array()
+    .notNull()
+    .default(sql`'{}'`),
   columnMapping: jsonb('column_mapping').$type<Record<string, string>>().notNull().default({}),
   totalRows: integer('total_rows').notNull().default(0),
   validRows: integer('valid_rows').notNull().default(0),

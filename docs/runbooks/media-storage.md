@@ -1,4 +1,4 @@
-# Product photo storage
+# Product photo and import file storage
 
 Product photos are uploaded by the admin's browser straight to storage, then checked and
 re-encoded by the API (docs/PLAN.md §7.1, D14). Nothing in this flow passes the photo through a
@@ -20,6 +20,7 @@ In the Supabase dashboard → Storage, create two buckets:
 | ----------------- | ------ | --------------- | --------------------------------------- |
 | `media-originals` | No     | 10 MB           | `image/jpeg`, `image/png`, `image/webp` |
 | `media`           | Yes    | 10 MB           | `image/webp`                            |
+| `imports`         | No     | 10 MB           | `text/csv`                              |
 
 Then set these API environment variables (Vercel → API project → Settings → Environment Variables,
 per environment):

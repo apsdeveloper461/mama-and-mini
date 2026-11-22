@@ -4,7 +4,6 @@ import {
   PRODUCT_IMAGES_MAX,
   PRODUCT_IMAGE_MAX_BYTES,
   PRODUCT_IMAGE_TYPES,
-  type ImageUploadTarget,
   type ProductImage,
 } from '@mm/contracts';
 import { Alert, Badge, Button, ConfirmDialog, IconButton, Input, notify } from '@mm/ui';
@@ -17,26 +16,11 @@ import {
   requestImageUpload,
   updateProductImage,
 } from '../server/product-actions';
+import { putFile } from '@/lib/upload';
 
 type Upload = { key: string; name: string; progress: number; error?: string };
 
 const ACCEPT = PRODUCT_IMAGE_TYPES.join(',');
-
-/** PUTs the file straight to storage, reporting progress (fetch can't report upload progress). */
-function putFile(target: ImageUploadTarget, file: File, onProgress: (ratio: number) => void) {
-  return new Promise<void>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open(target.method, target.uploadUrl);
-    for (const [name, value] of Object.entries(target.headers)) xhr.setRequestHeader(name, value);
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) onProgress(event.loaded / event.total);
-    };
-    xhr.onload = () =>
-      xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`HTTP ${xhr.status}`));
-    xhr.onerror = () => reject(new Error('network'));
-    xhr.send(file);
-  });
-}
 
 function problemFor(file: File): string | null {
   if (!(PRODUCT_IMAGE_TYPES as readonly string[]).includes(file.type)) {
