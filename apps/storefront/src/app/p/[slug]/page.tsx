@@ -1,6 +1,6 @@
-import { AGE_GROUP_LABELS, type StoreProductDetail } from '@mm/contracts';
+import { AGE_GROUP_LABELS, type StoreProductDetail, type StoreReviewPage } from '@mm/contracts';
 import { Accordion, AccordionItem } from '@mm/ui';
-import { Badge, Breadcrumb } from '@mm/ui/server';
+import { Badge, Breadcrumb, Rating } from '@mm/ui/server';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -12,6 +12,8 @@ import { DeliveryEstimate } from '@/features/product/components/delivery-estimat
 import { ProductGallery } from '@/features/product/components/product-gallery';
 import { ProductProvider } from '@/features/product/components/product-provider';
 import { getCities, getProduct } from '@/features/product/server/product-data';
+import { ProductReviews } from '@/features/reviews/components/product-reviews';
+import { getProductReviews } from '@/features/reviews/server/review-data';
 import { JsonLd, breadcrumbData } from '@/lib/seo';
 import { site, whatsappHref } from '@/lib/site';
 import { getSite } from '@/lib/store-data';
@@ -66,7 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /** schema.org Product with one Offer per price point (docs/PLAN.md §13 SEO). */
-function productData(product: StoreProductDetail, url: string) {
+function productData(product: StoreProductDetail, url: string, reviews: StoreReviewPage) {
   const prices = product.variants.map((variant) => variant.priceMinor / 100);
   const inStock = product.variants.some((variant) => variant.inStock);
   const availability = `https://schema.org/${inStock ? 'InStock' : 'OutOfStock'}`;
@@ -80,6 +82,25 @@ function productData(product: StoreProductDetail, url: string) {
     description: plainDescription(product),
     image: product.images.map((image) => image.url),
     ...(product.brand ? { brand: { '@type': 'Brand', name: product.brand } } : {}),
+    // Only real, approved reviews from delivered orders (Google requires them to be genuine).
+    ...(reviews.summary.count > 0 && reviews.summary.average !== null
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: reviews.summary.average.toFixed(1),
+            reviewCount: reviews.summary.count,
+            bestRating: 5,
+            worstRating: 1,
+          },
+          review: reviews.data.slice(0, 3).map((review) => ({
+            '@type': 'Review',
+            reviewRating: { '@type': 'Rating', ratingValue: review.rating, bestRating: 5 },
+            author: { '@type': 'Person', name: review.displayName },
+            datePublished: review.createdAt.slice(0, 10),
+            reviewBody: review.body,
+          })),
+        }
+      : {}),
     offers:
       low === high
         ? {
@@ -108,7 +129,11 @@ function productData(product: StoreProductDetail, url: string) {
  */
 export default async function ProductPage({ params }: Props) {
   const product = await loadProduct((await params).slug);
-  const [siteData, cities] = await Promise.all([getSite(), getCities()]);
+  const [siteData, cities, reviews] = await Promise.all([
+    getSite(),
+    getCities(),
+    getProductReviews(product.id, product.slug),
+  ]);
   const url = new URL(`/p/${product.slug}`, site.url).toString();
   const claims = enabledTrustClaims(siteData.trustClaims);
   const parent = product.breadcrumb[product.breadcrumb.length - 1];
@@ -116,7 +141,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
-      <JsonLd data={productData(product, url)} />
+      <JsonLd data={productData(product, url, reviews)} />
       {product.breadcrumb.length > 0 ? (
         <JsonLd
           data={breadcrumbData([
@@ -165,6 +190,15 @@ export default async function ProductPage({ params }: Props) {
                 </h1>
                 {product.brand ? (
                   <p className="mt-1 text-small text-ink-muted">by {product.brand}</p>
+                ) : null}
+                {reviews.summary.count > 0 && reviews.summary.average !== null ? (
+                  <a
+                    href="#reviews"
+                    className="mt-2 inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline"
+                  >
+                    <Rating value={reviews.summary.average} count={reviews.summary.count} />
+                    <span className="sr-only">Read the reviews</span>
+                  </a>
                 ) : null}
                 {product.shortDescription ? (
                   <p className="mt-3 text-body text-ink-muted">{product.shortDescription}</p>
@@ -271,6 +305,8 @@ export default async function ProductPage({ params }: Props) {
                 </p>
               </AccordionItem>
             </Accordion>
+
+            <ProductReviews productId={product.id} slug={product.slug} reviews={reviews} />
           </div>
         </div>
       </ProductProvider>

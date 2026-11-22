@@ -17,36 +17,9 @@ import {
 import { refreshTokens } from '@mm/bff';
 import { cookies, headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
-import { ApiError, storeApi } from '@/lib/api/server';
+import { call, issues, type Result } from './api-call';
 import { serverEnv } from '@/lib/server-env';
 import { SESSION_COOKIES, customerSession, secondsUntilExpiry } from '@/lib/session/cookies';
-import { accountErrorMessage } from '../messages';
-
-export type Result<T> =
-  | { ok: true; data: T }
-  | { ok: false; error?: string; fieldErrors?: Record<string, string>; signedOut?: boolean };
-
-function issues(list: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; message: string }>) {
-  const fieldErrors: Record<string, string> = {};
-  for (const issue of list) fieldErrors[issue.path.map(String).join('.')] ??= issue.message;
-  return { ok: false as const, fieldErrors };
-}
-
-async function call<T>(path: string, method: string, body?: unknown): Promise<Result<T>> {
-  try {
-    return { ok: true, data: await storeApi<T>(path, { method, body }) };
-  } catch (error) {
-    if (!(error instanceof ApiError)) throw error;
-    if (error.problem.status === 401) {
-      return { ok: false, signedOut: true, error: 'Your session ended. Sign in again.' };
-    }
-    const fieldErrors: Record<string, string> = {};
-    for (const item of error.problem.errors ?? []) fieldErrors[item.path] ??= item.message;
-    return Object.keys(fieldErrors).length > 0 && error.problem.code === 'VALIDATION_FAILED'
-      ? { ok: false, fieldErrors }
-      : { ok: false, error: accountErrorMessage(error.problem) };
-  }
-}
 
 const orderPath = (n: string) => `/v1/me/orders/${encodeURIComponent(n)}`;
 

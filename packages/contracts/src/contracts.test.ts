@@ -5,6 +5,7 @@ import {
   ROLE_PERMISSIONS,
   adminPageQuerySchema,
   categoryCreateSchema,
+  myReviewCreateSchema,
   pageMeta,
   pkMobileSchema,
   productInputSchema,
@@ -147,5 +148,27 @@ describe('catalog contracts (PLAN §8.2)', () => {
   it('parses Pakistani mobile numbers to E.164', () => {
     expect(pkMobileSchema.parse('0300 1234567')).toBe('+923001234567');
     expect(pkMobileSchema.safeParse('12345').success).toBe(false);
+  });
+});
+
+describe('review form (PLAN §5.4)', () => {
+  const base = {
+    orderItemId: '01a20436-b3ae-72ea-a547-3046a80c0f59',
+    rating: 4,
+    body: 'Smooth wood, bright colours.',
+  };
+
+  it('accepts its own output, as the storefront checks the form and then sends it on', () => {
+    const once = myReviewCreateSchema.parse({ ...base, title: '' });
+    expect(once.title).toBeNull();
+    expect(myReviewCreateSchema.parse(once)).toEqual(once);
+  });
+
+  it('needs consent before showing photos', () => {
+    const photo = 'x'.repeat(40);
+    expect(myReviewCreateSchema.safeParse({ ...base, photoTokens: [photo] }).success).toBe(false);
+    expect(
+      myReviewCreateSchema.safeParse({ ...base, photoTokens: [photo], photoConsent: true }).success,
+    ).toBe(true);
   });
 });

@@ -21,6 +21,7 @@ type CountsRow = {
   low_stock: number;
   out_of_stock: number;
   failed_emails: number;
+  pending_reviews: number;
   has_products: boolean;
   has_rates: boolean;
   team_size: number;
@@ -74,6 +75,7 @@ export class DashboardService {
           (SELECT count(*)::int FROM email_messages
             WHERE status = 'failed' AND recipient_type = 'order'
               AND created_at > now() - interval '7 days') AS failed_emails,
+          (SELECT count(*)::int FROM reviews WHERE status = 'pending') AS pending_reviews,
           EXISTS (SELECT 1 FROM products WHERE status = 'active') AS has_products,
           EXISTS (SELECT 1 FROM shipping_rates WHERE is_active) AS has_rates,
           (SELECT count(*)::int FROM admin_users WHERE status = 'active') AS team_size`),
@@ -98,6 +100,7 @@ export class DashboardService {
       },
       stock: { low: c.low_stock, out: c.out_of_stock },
       failedEmails: c.failed_emails,
+      pendingReviews: c.pending_reviews,
       setup: {
         hasProducts: c.has_products,
         hasDeliveryRates: c.has_rates,

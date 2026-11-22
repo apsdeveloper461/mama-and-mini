@@ -7,7 +7,14 @@ export { paginationRange } from './components/pagination-range';
 export { Breadcrumb, Pagination } from './components/link-navigation';
 export type { BreadcrumbItem, LinkComponent, PaginationProps } from './components/link-navigation';
 export { VisuallyHidden } from './components/a11y';
-export { Badge, badgeVariants, EmptyState, Skeleton, StatusPill } from './components/feedback';
+export {
+  Alert,
+  Badge,
+  badgeVariants,
+  EmptyState,
+  Skeleton,
+  StatusPill,
+} from './components/feedback';
 export type {
   BadgeProps,
   EmptyStateProps,

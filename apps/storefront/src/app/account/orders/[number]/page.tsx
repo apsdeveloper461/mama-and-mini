@@ -1,5 +1,5 @@
 import type { MyOrder } from '@mm/contracts';
-import { Breadcrumb } from '@mm/ui/server';
+import { Breadcrumb, buttonVariants } from '@mm/ui/server';
 import { formatDateTimePK, landmarkLine } from '@mm/utils';
 import { MessageCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -76,6 +76,20 @@ export default async function MyOrderPage({ params }: Props) {
         </div>
 
         <div className="flex flex-col gap-6">
+          {order.status === 'delivered' ? (
+            <section className="rounded-xl border border-line bg-mama p-5">
+              <h2 className="text-h3 font-semibold text-ink">How was it?</h2>
+              <p className="mt-1 text-small text-ink">
+                A short review, with a photo if you like, helps other moms choose.
+              </p>
+              <Link
+                href="/account/reviews"
+                className={buttonVariants({ variant: 'secondary', className: 'mt-3' })}
+              >
+                Review what you bought
+              </Link>
+            </section>
+          ) : null}
           {address ? (
             <section
               aria-labelledby="address-heading"

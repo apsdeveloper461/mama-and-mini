@@ -123,6 +123,8 @@ export const adminDashboardSchema = z.object({
   stock: z.object({ low: z.number().int(), out: z.number().int() }),
   /** Emails to customers that failed for good in the last 7 days. */
   failedEmails: z.number().int(),
+  /** Reviews waiting for a moderator. */
+  pendingReviews: z.number().int(),
   setup: z.object({
     hasProducts: z.boolean(),
     hasDeliveryRates: z.boolean(),
