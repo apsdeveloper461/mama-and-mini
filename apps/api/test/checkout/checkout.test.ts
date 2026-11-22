@@ -269,10 +269,16 @@ describe.runIf(available)('cash-on-delivery checkout (PLAN §6.3, §7.1, §8.3)'
       riskFlags: ['first_order'],
     });
     expect(order!.shippingAddress).toMatchObject({ city: 'Lahore', region: 'Punjab' });
-    const events = await db.select().from(orderEvents).where(eq(orderEvents.orderId, order!.id));
-    expect(events).toEqual([
-      expect.objectContaining({ type: 'created', toStatus: 'pending_confirmation' }),
-    ]);
+    const events = await db
+      .select()
+      .from(orderEvents)
+      .where(eq(orderEvents.orderId, order!.id))
+      .orderBy(orderEvents.createdAt);
+    expect(events[0]).toMatchObject({ type: 'created', toStatus: 'pending_confirmation' });
+    // "We got your order" is queued with the order and sent right after the response.
+    expect(events.map((event) => event.type)).toEqual(
+      expect.arrayContaining(['created', 'email_queued']),
+    );
 
     // The thank-you page needs the token; tracking needs the phone (any way of typing it).
     const confirmation = (

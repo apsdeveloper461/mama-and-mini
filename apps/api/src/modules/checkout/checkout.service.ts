@@ -39,6 +39,9 @@ import { fieldProblem, uniqueViolation } from '../catalog/catalog-errors';
 import { effectivePrice, saleIsActive } from '../catalog/pricing';
 import { thumbnailKey } from '../media/renditions';
 import { MEDIA_BUCKET, OBJECT_STORAGE, type ObjectStorage } from '../media/storage';
+import { JobRunner } from '../jobs/job-runner';
+import { runAfterResponse } from '../jobs/jobs.module';
+import { OrderNotifications } from '../orders/order-notifications';
 import { SettingsService } from '../settings/settings.module';
 import { StorefrontRevalidator } from '../storefront/storefront-revalidator';
 
@@ -90,6 +93,8 @@ export class CheckoutService {
     private readonly settings: SettingsService,
     private readonly carts: CartService,
     private readonly revalidator: StorefrontRevalidator,
+    private readonly notifications: OrderNotifications,
+    private readonly jobs: JobRunner,
   ) {}
 
   async quote(owner: CartOwner | null, cityId?: string): Promise<CheckoutQuote> {
@@ -169,7 +174,14 @@ export class CheckoutService {
     }
     const rate = delivery.rate;
 
-    let placed: { id: string; orderNumber: string; totalMinor: number; variantIds: string[] };
+    const sendPlacedEmail = await this.notifications.enabled('pending_confirmation');
+    let placed: {
+      id: string;
+      orderNumber: string;
+      totalMinor: number;
+      variantIds: string[];
+      emailJob: string | null;
+    };
     try {
       placed = await this.db.transaction(async (tx) => {
         const cartId = await this.carts.cartId(owner, tx);
@@ -320,24 +332,36 @@ export class CheckoutService {
           });
         }
 
-        await tx.insert(orderEvents).values({
-          orderId: order!.id,
-          type: 'created',
-          toStatus: 'pending_confirmation',
-          actorType: customerId ? 'customer' : 'system',
-          actorId: customerId,
-          actorDisplay: customerId ? contact.name : `${contact.name} (guest)`,
-          metadata: { riskFlags, itemCount: priced.length },
-          requestId: request.id,
-        });
+        const [created] = await tx
+          .insert(orderEvents)
+          .values({
+            orderId: order!.id,
+            type: 'created',
+            toStatus: 'pending_confirmation',
+            actorType: customerId ? 'customer' : 'system',
+            actorId: customerId,
+            actorDisplay: customerId ? contact.name : `${contact.name} (guest)`,
+            metadata: { riskFlags, itemCount: priced.length },
+            requestId: request.id,
+          })
+          .returning({ id: orderEvents.id });
         // The cart has become the order.
         await tx.delete(carts).where(eq(carts.id, cartId));
+        // "We got your order" commits with the order, or not at all.
+        const emailJob = sendPlacedEmail
+          ? await this.notifications.queue(tx, {
+              orderId: order!.id,
+              status: 'pending_confirmation',
+              eventId: created!.id,
+            })
+          : null;
 
         return {
           id: order!.id,
           orderNumber: order!.orderNumber,
           totalMinor,
           variantIds: priced.map((line) => line.variantId),
+          emailJob,
         };
       });
     } catch (error) {
@@ -349,6 +373,7 @@ export class CheckoutService {
       throw error;
     }
 
+    runAfterResponse(this.jobs, [placed.emailJob]);
     // Stock changed: product pages and "sold out" badges refresh.
     await this.revalidator.variantsChanged(placed.variantIds);
     return {
@@ -504,12 +529,15 @@ export class CheckoutService {
   ): Promise<string[]> {
     const flags: string[] = [];
     const previous = await tx
-      .select({ id: orders.id, placedAt: orders.placedAt })
+      .select({ id: orders.id, placedAt: orders.placedAt, status: orders.status })
       .from(orders)
       .where(eq(orders.phoneE164, phone))
       .orderBy(desc(orders.placedAt))
       .limit(20);
     if (previous.length === 0) flags.push('first_order');
+    if (previous.some((order) => order.status === 'cancelled' || order.status === 'returned')) {
+      flags.push('prior_cancellations');
+    }
 
     const since = new Date(Date.now() - cod.duplicateWindowMinutes * 60_000);
     const recent = previous.filter((order) => order.placedAt >= since).map((order) => order.id);

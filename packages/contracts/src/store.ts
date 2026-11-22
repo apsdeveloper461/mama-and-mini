@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { codSettingsSchema } from './checkout';
 import { AUDIENCES } from './enums';
+import { orderEmailSettingsSchema } from './orders-admin';
 
 /** Public storefront contracts (docs/PLAN.md §4.1, §5.4) and the settings that shape the home page. */
 
@@ -98,6 +99,7 @@ export const SETTING_SCHEMAS = {
   'trust.claims': trustClaimsSettingSchema,
   'content.announcement': announcementSettingSchema,
   'checkout.cod': codSettingsSchema,
+  'notifications.orderEmails': orderEmailSettingsSchema,
 } as const;
 export type SettingKey = keyof typeof SETTING_SCHEMAS;
 export const SETTING_KEYS = Object.keys(SETTING_SCHEMAS) as SettingKey[];
