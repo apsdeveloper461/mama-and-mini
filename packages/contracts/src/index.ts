@@ -11,3 +11,4 @@ export * from './imports';
 export * from './store';
 export * from './store-listing';
 export * from './store-product';
+export * from './shipping';

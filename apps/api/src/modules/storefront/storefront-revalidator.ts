@@ -75,6 +75,11 @@ export class StorefrontRevalidator implements OnModuleInit {
     return this.request([STORE_CACHE_TAGS.site, STORE_CACHE_TAGS.catalog, STORE_CACHE_TAGS.home]);
   }
 
+  /** Delivery cities, zones and rates (the product page's delivery estimate). */
+  shippingChanged(): Promise<void> {
+    return this.request([STORE_CACHE_TAGS.shipping]);
+  }
+
   /** Announcement bar, trust claims and other site-wide content. */
   siteChanged(): Promise<void> {
     return this.request([STORE_CACHE_TAGS.site, STORE_CACHE_TAGS.home]);
