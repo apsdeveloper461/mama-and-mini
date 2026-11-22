@@ -1,7 +1,7 @@
 'use client';
 
 import { IconButton, cn } from '@mm/ui';
-import { Heart, Search, User } from 'lucide-react';
+import { Heart, MessageCircle, Search, ShieldCheck, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CartLink } from '@/features/cart/components/cart-link';
@@ -26,6 +26,9 @@ export function SiteHeader({
   const pathname = usePathname();
   const pinned = pathname.startsWith('/checkout');
   const hidden = useHideOnScroll() && !pinned;
+
+  // Checkout keeps only what helps finish the order (docs/PLAN.md §5.4 Checkout header).
+  if (pinned) return <CheckoutHeader whatsappHref={whatsappHref} />;
 
   return (
     <header
@@ -69,6 +72,33 @@ export function SiteHeader({
         </nav>
       </div>
       <MegaMenu categories={categories} />
+    </header>
+  );
+}
+
+function CheckoutHeader({ whatsappHref }: { whatsappHref: string | null }) {
+  return (
+    <header className="sticky top-0 z-40 border-b border-line bg-canvas/95 backdrop-blur supports-[backdrop-filter]:bg-canvas/85">
+      <div className="container-page flex h-16 items-center justify-between gap-3">
+        <Logo />
+        <p className="hidden items-center gap-2 text-small font-medium text-ink sm:flex">
+          <ShieldCheck aria-hidden className="size-5 text-success" />
+          Secure cash-on-delivery checkout
+        </p>
+        {whatsappHref ? (
+          <a
+            href={whatsappHref}
+            target={whatsappHref.startsWith('http') ? '_blank' : undefined}
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-small font-medium text-ink hover:bg-surface-muted"
+          >
+            <MessageCircle aria-hidden className="size-5 text-success" />
+            Need help?
+          </a>
+        ) : (
+          <span />
+        )}
+      </div>
     </header>
   );
 }

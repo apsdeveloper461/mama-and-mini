@@ -106,13 +106,15 @@ test.describe('product page', () => {
     await page.goto(`/p/${romper}`);
     const city = page.getByLabel('Deliver to');
     await city.selectOption({ label: 'Lahore' });
-    // Rates aren't confirmed in this test store, so no fee is guessed.
-    await expect(
-      page.getByText('We deliver to Lahore. The delivery fee and time are confirmed at checkout.'),
-    ).toBeVisible();
+    // Either the real fee (once the checkout tests switch Lahore's zone on) or, before that, the
+    // honest "confirmed at checkout": never a guessed fee.
+    const answer = page.getByText(
+      /^(Delivery to Lahore: 2–4 days · Rs 200|We deliver to Lahore. The delivery fee and time are confirmed at checkout.)/,
+    );
+    await expect(answer).toBeVisible();
     await page.reload();
     await expect(page.getByLabel('Deliver to')).toHaveValue(/.+/);
-    await expect(page.getByText(/We deliver to Lahore/)).toBeVisible();
+    await expect(answer).toBeVisible();
   });
 
   test('is usable on phones and passes accessibility checks', async ({ page }) => {

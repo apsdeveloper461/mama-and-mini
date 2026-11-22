@@ -1071,6 +1071,249 @@
         ]
       }
     },
+    "/v1/store/checkout/quote": {
+      "post": {
+        "operationId": "StoreCheckoutController_quote",
+        "parameters": [
+          {
+            "name": "x-mm-cart-token",
+            "required": false,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutQuoteRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutQuoteDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Price a guest's cart for checkout, with delivery for a city",
+        "tags": [
+          "Store"
+        ]
+      }
+    },
+    "/v1/store/orders": {
+      "post": {
+        "operationId": "StoreCheckoutController_place",
+        "parameters": [
+          {
+            "name": "x-mm-cart-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceOrderRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacedOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Place a guest's cash-on-delivery order from their cart",
+        "tags": [
+          "Store"
+        ]
+      }
+    },
+    "/v1/store/orders/confirmation": {
+      "post": {
+        "operationId": "StoreCheckoutController_confirmation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderConfirmationRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The order confirmation page (needs the link from placing it)",
+        "tags": [
+          "Store"
+        ]
+      }
+    },
+    "/v1/store/orders/lookup": {
+      "post": {
+        "operationId": "StoreCheckoutController_lookup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderLookupRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Track an order by its number and the phone it was placed with",
+        "tags": [
+          "Store"
+        ]
+      }
+    },
+    "/v1/me/checkout/quote": {
+      "post": {
+        "operationId": "MeCheckoutController_quote",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutQuoteRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutQuoteDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Price my cart for checkout, with delivery for a city",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/orders": {
+      "post": {
+        "operationId": "MeCheckoutController_place",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceOrderRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacedOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Place a cash-on-delivery order from my cart",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
     "/v1/health": {
       "get": {
         "operationId": "HealthController_live",
@@ -3120,6 +3363,565 @@
         },
         "required": [
           "token"
+        ],
+        "additionalProperties": false
+      },
+      "CheckoutQuoteRequestDto": {
+        "type": "object",
+        "properties": {
+          "cityId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CheckoutQuoteDto": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "variantId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "productId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "variantTitle": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "imageUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "unitPriceMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "compareAtMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "nullable": true
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "available": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "reduced",
+                    "unavailable"
+                  ]
+                },
+                "lineTotalMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "variantId",
+                "productId",
+                "slug",
+                "title",
+                "variantTitle",
+                "imageUrl",
+                "unitPriceMinor",
+                "compareAtMinor",
+                "quantity",
+                "available",
+                "status",
+                "lineTotalMinor"
+              ]
+            }
+          },
+          "itemCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "subtotalMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "delivery": {
+            "type": "object",
+            "properties": {
+              "cityId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "cityName": {
+                "type": "string"
+              },
+              "available": {
+                "type": "boolean"
+              },
+              "feeMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
+              },
+              "freeOverMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
+              },
+              "etaMinDays": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
+              },
+              "etaMaxDays": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
+              }
+            },
+            "required": [
+              "cityId",
+              "cityName",
+              "available",
+              "feeMinor",
+              "freeOverMinor",
+              "etaMinDays",
+              "etaMaxDays"
+            ],
+            "nullable": true
+          },
+          "discountMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "totalMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "CART_EMPTY",
+                    "OUT_OF_STOCK",
+                    "SHIPPING_UNAVAILABLE",
+                    "COD_LIMIT_EXCEEDED"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ]
+            }
+          },
+          "codMaxOrderMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "lines",
+          "itemCount",
+          "subtotalMinor",
+          "delivery",
+          "discountMinor",
+          "totalMinor",
+          "problems",
+          "codMaxOrderMinor"
+        ]
+      },
+      "PlaceOrderRequestDto": {
+        "type": "object",
+        "properties": {
+          "contact": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 80
+              },
+              "phone": {
+                "type": "string",
+                "maxLength": 20
+              },
+              "email": {
+                "type": "string",
+                "maxLength": 254
+              }
+            },
+            "required": [
+              "name",
+              "phone",
+              "email"
+            ],
+            "additionalProperties": false
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "cityId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "area": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 120
+              },
+              "line1": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 200
+              },
+              "landmark": {
+                "default": "",
+                "type": "string",
+                "maxLength": 120
+              },
+              "postalCode": {
+                "default": "",
+                "type": "string",
+                "pattern": "^(\\d{5})?$"
+              }
+            },
+            "required": [
+              "cityId",
+              "area",
+              "line1"
+            ],
+            "additionalProperties": false
+          },
+          "note": {
+            "default": "",
+            "type": "string",
+            "maxLength": 300
+          },
+          "expectedTotalMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "contact",
+          "address",
+          "expectedTotalMinor"
+        ],
+        "additionalProperties": false
+      },
+      "PlacedOrderDto": {
+        "type": "object",
+        "properties": {
+          "orderNumber": {
+            "type": "string"
+          },
+          "confirmationToken": {
+            "type": "string"
+          },
+          "totalMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "orderNumber",
+          "confirmationToken",
+          "totalMinor"
+        ]
+      },
+      "OrderConfirmationRequestDto": {
+        "type": "object",
+        "properties": {
+          "orderNumber": {
+            "type": "string",
+            "pattern": "^MM-\\d{4,10}$"
+          },
+          "token": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "orderNumber",
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "StoreOrderDto": {
+        "type": "object",
+        "properties": {
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending_confirmation",
+              "confirmed",
+              "packed",
+              "shipped",
+              "delivery_failed",
+              "delivered",
+              "return_requested",
+              "returned",
+              "refunded",
+              "cancelled"
+            ]
+          },
+          "placedAt": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "variantTitle": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "imageUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "unitPriceMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "lineTotalMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "title",
+                "variantTitle",
+                "imageUrl",
+                "quantity",
+                "unitPriceMinor",
+                "lineTotalMinor"
+              ]
+            }
+          },
+          "subtotalMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "discountMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "shippingMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "totalMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "delivery": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "etaMinDays": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
+              },
+              "etaMaxDays": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
+              },
+              "address": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "area": {
+                    "type": "string"
+                  },
+                  "line1": {
+                    "type": "string"
+                  },
+                  "landmark": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "postalCode": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "region": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fullName",
+                  "phone",
+                  "area",
+                  "line1",
+                  "landmark",
+                  "postalCode",
+                  "region"
+                ],
+                "nullable": true
+              }
+            },
+            "required": [
+              "city",
+              "etaMinDays",
+              "etaMaxDays",
+              "address"
+            ]
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending_confirmation",
+                    "confirmed",
+                    "packed",
+                    "shipped",
+                    "delivery_failed",
+                    "delivered",
+                    "return_requested",
+                    "returned",
+                    "refunded",
+                    "cancelled"
+                  ]
+                },
+                "at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "status",
+                "at"
+              ]
+            }
+          },
+          "courier": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "trackingNumber": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "trackingNumber"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "orderNumber",
+          "status",
+          "placedAt",
+          "customerName",
+          "lines",
+          "subtotalMinor",
+          "discountMinor",
+          "shippingMinor",
+          "totalMinor",
+          "delivery",
+          "timeline",
+          "courier"
+        ]
+      },
+      "OrderLookupRequestDto": {
+        "type": "object",
+        "properties": {
+          "orderNumber": {
+            "type": "string",
+            "pattern": "^MM-\\d{4,10}$"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "orderNumber",
+          "phone"
         ],
         "additionalProperties": false
       }

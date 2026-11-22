@@ -29,6 +29,11 @@ export const TEST_CUSTOMERS = {
     name: 'Hira Shopper',
     password: 'e2e shopper password',
   },
+  buyer: {
+    email: 'buyer.e2e@example.test',
+    name: 'Mehwish Buyer',
+    password: 'e2e buyer password',
+  },
   verifier: {
     email: 'verifier.e2e@example.test',
     name: 'Amna Verify',

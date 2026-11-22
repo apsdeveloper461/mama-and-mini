@@ -43,22 +43,33 @@ export async function readCart(): Promise<StoreCart | null> {
  * A cart change from a server action. Signed-in customers whose access token has lapsed are
  * refreshed and retried once; if their session has ended they carry on as a guest.
  */
-export async function cartAction<T>(suffix: string, call: CartCall = {}): Promise<T> {
+export function cartAction<T>(suffix: string, call: CartCall = {}): Promise<T> {
+  return shopperApi<T>({ me: `/v1/me/cart${suffix}`, guest: `/v1/store/cart${suffix}` }, call);
+}
+
+/**
+ * A call made on behalf of whoever is shopping: the customer's own endpoint when signed in (with
+ * one refresh of a lapsed access token), otherwise the guest endpoint with the cart token.
+ */
+export async function shopperApi<T>(
+  paths: { me: string; guest: string },
+  call: CartCall & { headers?: Record<string, string> } = {},
+): Promise<T> {
   const store = await cookies();
   if (store.get(SESSION_COOKIES.refresh)?.value) {
     try {
-      return await storeApi<T>(`/v1/me/cart${suffix}`, call);
+      return await storeApi<T>(paths.me, call);
     } catch (error) {
       if (!(error instanceof ApiError) || error.problem.status !== 401) throw error;
       const accessToken = await refreshSession();
-      if (accessToken) return storeApi<T>(`/v1/me/cart${suffix}`, { ...call, accessToken });
+      if (accessToken) return storeApi<T>(paths.me, { ...call, accessToken });
     }
   }
   const token = store.get(SESSION_COOKIES.cart)?.value;
-  const result = await storeApi<T & { token?: string }>(`/v1/store/cart${suffix}`, {
+  const result = await storeApi<T & { token?: string }>(paths.guest, {
     ...call,
     auth: false,
-    headers: token ? { [CART_TOKEN_HEADER]: token } : undefined,
+    headers: { ...call.headers, ...(token ? { [CART_TOKEN_HEADER]: token } : {}) },
   });
   if (result && typeof result === 'object' && 'token' in result && result.token) {
     rememberGuestCart(store, result.token);

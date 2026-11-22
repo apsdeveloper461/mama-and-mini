@@ -4,7 +4,7 @@ import { MessageCircle } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
 /** Pages with their own buy bar or full-width form actions, which the floating button would cover. */
-const HIDDEN_ON = ['/p/', '/cart', '/checkout', '/account'];
+const HIDDEN_ON = ['/p/', '/cart', '/checkout', '/order/', '/account'];
 
 /**
  * Floating WhatsApp help button. Hidden where sticky buy/checkout bars live — those pages offer an

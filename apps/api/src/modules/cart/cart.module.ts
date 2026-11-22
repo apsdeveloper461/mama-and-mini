@@ -44,7 +44,8 @@ import { OBJECT_STORAGE, type ObjectStorage } from '../media/storage';
 const CART_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
 
 type CartRow = typeof carts.$inferSelect;
-type Owner = { customerId: string } | { token: string };
+export type CartOwner = { customerId: string } | { token: string };
+type Owner = CartOwner;
 
 /**
  * The cart (docs/PLAN.md §5.4, §9.2). Guests are identified by an opaque token (only its hash is
@@ -169,6 +170,11 @@ export class CartService {
   }
 
   // ── internals ────────────────────────────────────────────────────────────
+
+  /** The owner's live cart id, for checkout. */
+  async cartId(owner: Owner, tx: DbOrTx = this.db): Promise<string | null> {
+    return (await this.find(owner, tx))?.id ?? null;
+  }
 
   private async find(owner: Owner, tx: DbOrTx = this.db): Promise<CartRow | null> {
     const [cart] = await tx
