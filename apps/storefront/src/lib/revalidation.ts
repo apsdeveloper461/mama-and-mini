@@ -10,7 +10,9 @@ export const MAX_BODY_BYTES = 16 * 1024;
 const tagSchema = z
   .string()
   .max(300)
-  .regex(/^(site|home|catalog|product:[a-z0-9-]+|category:[a-z0-9-]+(\/[a-z0-9-]+){0,2})$/);
+  .regex(
+    /^(site|home|catalog|shipping|product:[a-z0-9-]+|category:[a-z0-9-]+(\/[a-z0-9-]+){0,2})$/,
+  );
 const bodySchema = z.object({ tags: z.array(tagSchema).min(1).max(200) }).strict();
 
 /** HMAC-SHA256 (hex) of `${timestamp}.${body}` — the same scheme the API signs with. */

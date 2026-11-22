@@ -176,4 +176,6 @@ export const STORE_CACHE_TAGS = {
   product: (slug: string) => `product:${slug}`,
   category: (path: string) => `category:${path}`,
   catalog: 'catalog',
+  /** Cities, zones and delivery rates. */
+  shipping: 'shipping',
 } as const;

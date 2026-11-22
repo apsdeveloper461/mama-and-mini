@@ -20,7 +20,11 @@
   { "method": "GET", "path": "/v1/store/collections/:slug" },
   { "method": "GET", "path": "/v1/store/home" },
   { "method": "GET", "path": "/v1/store/products" },
+  { "method": "GET", "path": "/v1/store/products/:slug" },
   { "method": "GET", "path": "/v1/store/redirects" },
   { "method": "GET", "path": "/v1/store/search/suggest" },
-  { "method": "GET", "path": "/v1/store/site" }
+  { "method": "GET", "path": "/v1/store/shipping/cities" },
+  { "method": "GET", "path": "/v1/store/shipping/estimate" },
+  { "method": "GET", "path": "/v1/store/site" },
+  { "method": "GET", "path": "/v1/store/sitemap" }
 ]

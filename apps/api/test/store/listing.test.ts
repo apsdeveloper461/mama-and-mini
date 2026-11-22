@@ -1,5 +1,9 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type {
+  StoreCityList,
+  StoreDeliveryEstimate,
+  StoreProductDetail,
+  StoreSitemap,
   AdminProduct,
   StoreCategory,
   StoreProductList,
@@ -9,8 +13,10 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { RATE_LIMITER } from '../../src/common/rate-limit/rate-limiter';
 import type { MemoryRateLimiter } from '../../src/common/rate-limit/rate-limiter';
+import { eq } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../src/database/database.module';
 import { runMigrations } from '../../src/database/migrate';
+import { shippingRates, shippingZones } from '../../src/database/schema';
 import { seedReference } from '../../src/database/seeds/seed-reference';
 import { adminWithToken } from '../helpers/admin-session';
 import { createTempDatabase } from '../helpers/temp-database';
@@ -245,5 +251,105 @@ describe.runIf(available)('store listings and search (PLAN §5.4, §9.2)', () =>
     expect(moved.body).toEqual({ to: '/c/gifts-and-occasions/party-decor' });
     await store('/v1/store/redirects?path=/c/never-existed').expect(404);
     await store('/v1/store/redirects?path=https://elsewhere.example').expect(400);
+  });
+
+  it('serves a product page with honest prices, stock and related products', async () => {
+    const bunny = (await store('/v1/store/products/bunny-soft-toy').expect(200))
+      .body as StoreProductDetail;
+    expect(bunny).toMatchObject({
+      title: 'Bunny soft toy',
+      ageGroups: ['toddler'],
+      category: { path: 'mini-world/toys-and-games/soft-toys', audience: 'mini' },
+      isNew: true,
+      isBestseller: false,
+    });
+    expect(bunny.breadcrumb.map((step) => step.path)).toEqual([
+      'mini-world',
+      'mini-world/toys-and-games',
+      'mini-world/toys-and-games/soft-toys',
+    ]);
+    // Two left with an alert at three: the page may say "Only 2 left".
+    expect(bunny.variants).toEqual([
+      expect.objectContaining({
+        priceMinor: 1_500_00,
+        compareAtMinor: 1_800_00,
+        discountPercent: 17,
+        inStock: true,
+        fewLeft: 2,
+      }),
+    ]);
+    // Its own shelf is thin, so related products come from the rest of Mini World, in stock only.
+    expect(bunny.related.map((card) => card.title)).toEqual(['Wooden rattle']);
+
+    await store('/v1/store/products/draft-rattle').expect(404);
+    await store('/v1/store/products/NOT_A_SLUG').expect(404);
+  });
+
+  it("sends an archived product's address to its category", async () => {
+    const list = (await admin('get', '/v1/admin/products?q=basket').expect(200)).body as {
+      data: Array<{ id: string }>;
+    };
+    const basket = (await admin('get', `/v1/admin/products/${list.data[0]!.id}`).expect(200))
+      .body as AdminProduct;
+    await admin('post', `/v1/admin/products/${basket.id}/archive`)
+      .send({ expectedVersion: basket.version })
+      .expect(200);
+    await store('/v1/store/products/woven-storage-basket').expect(404);
+    const moved = await store('/v1/store/redirects?path=/p/woven-storage-basket').expect(200);
+    expect(moved.body).toEqual({ to: '/c/home-and-living/storage-and-organizers' });
+  });
+
+  it('lists delivery cities and estimates only once a rate is confirmed', async () => {
+    const { cities } = (await store('/v1/store/shipping/cities').expect(200)).body as StoreCityList;
+    const lahore = cities.find((city) => city.name === 'Lahore')!;
+    expect(lahore.region).toBe('Punjab');
+
+    const before = (await store(`/v1/store/shipping/estimate?city=${lahore.id}`).expect(200))
+      .body as StoreDeliveryEstimate;
+    expect(before).toEqual({
+      city: { id: lahore.id, name: 'Lahore' },
+      available: false,
+      feeMinor: null,
+      freeOverMinor: null,
+      etaMinDays: null,
+      etaMaxDays: null,
+    });
+
+    const db = app.get<Database>(DATABASE);
+    const [major] = await db
+      .select({ id: shippingZones.id })
+      .from(shippingZones)
+      .where(eq(shippingZones.name, 'Major cities'));
+    await db
+      .update(shippingRates)
+      .set({ isActive: true, freeOverMinor: 3_000_00 })
+      .where(eq(shippingRates.zoneId, major!.id));
+    const after = (await store(`/v1/store/shipping/estimate?city=${lahore.id}`).expect(200))
+      .body as StoreDeliveryEstimate;
+    expect(after).toMatchObject({
+      available: true,
+      feeMinor: 200_00,
+      freeOverMinor: 3_000_00,
+      etaMinDays: 2,
+      etaMaxDays: 4,
+    });
+
+    await store('/v1/store/shipping/estimate?city=01a1ff64-a726-76f4-bfff-dd1dcbcd0c05').expect(
+      404,
+    );
+    await store('/v1/store/shipping/estimate?city=lahore').expect(400);
+  });
+
+  it('lists live pages for the sitemap', async () => {
+    const sitemap = (await store('/v1/store/sitemap').expect(200)).body as StoreSitemap;
+    const slugs = sitemap.products.map((product) => product.slug);
+    expect(slugs).toContain('bunny-soft-toy');
+    expect(slugs).not.toContain('draft-rattle');
+    expect(slugs).not.toContain('woven-storage-basket'); // archived above
+    const paths = sitemap.categories.map((category) => category.path);
+    expect(paths).toContain('mini-world/toys-and-games');
+    // Baby Care was hidden above, so neither it nor anything under it is listed.
+    expect(paths.some((path) => path.startsWith('mini-world/baby-care'))).toBe(false);
+    expect(sitemap.collections.map((collection) => collection.slug)).toContain('under-rs-999');
   });
 });

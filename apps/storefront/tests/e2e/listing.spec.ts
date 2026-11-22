@@ -6,7 +6,7 @@ import { StoreAdmin } from './support/store-admin';
 const expect = baseExpect.configure({ timeout: 12_000 });
 
 /** A word only this attempt's products contain, so searches see exactly them. */
-const run = `k${Date.now().toString(36)}`;
+const run = `k${Math.random().toString(36).slice(2, 10)}`;
 const spatula = `Silicone spatula ${run}`;
 const tray = `Baking tray ${run}`;
 const lunchBox = `Lunch box ${run}`;

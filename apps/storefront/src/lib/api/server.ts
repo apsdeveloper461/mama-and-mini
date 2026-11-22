@@ -55,3 +55,13 @@ export function publicApiFetch<T>(
 ): Promise<T> {
   return callApi<T>(target(), path, { next: cache });
 }
+
+/** A 404 from the API means "no such page" to the caller; anything else is a real error. */
+export async function nullIfNotFound<T>(load: () => Promise<T>): Promise<T | null> {
+  try {
+    return await load();
+  } catch (error) {
+    if (error instanceof ApiError && error.problem.status === 404) return null;
+    throw error;
+  }
+}
