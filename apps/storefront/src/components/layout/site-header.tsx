@@ -4,6 +4,7 @@ import { IconButton, cn } from '@mm/ui';
 import { Heart, Search, ShoppingBag, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { SearchBox } from '@/features/catalog/components/search-box';
 import { useHideOnScroll } from '@/hooks/use-hide-on-scroll';
 import type { NavCategory } from '@/lib/site';
 import { Logo } from './logo';
@@ -42,26 +43,7 @@ export function SiteHeader({
         <Logo className="sm:hidden" />
         <Logo tagline className="hidden lg:inline-flex" />
 
-        <form
-          action="/search"
-          role="search"
-          className="relative mx-auto hidden w-full max-w-xl md:block"
-        >
-          <label htmlFor="header-search" className="sr-only">
-            Search products
-          </label>
-          <input
-            id="header-search"
-            name="q"
-            type="search"
-            placeholder="Search toys, baby care, kitchen helpers…"
-            className="h-12 w-full rounded-full border border-line-input bg-surface pr-4 pl-12 text-body text-ink placeholder:text-ink-muted hover:border-ink focus:border-ink focus:outline-none"
-          />
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-muted"
-          />
-        </form>
+        <SearchBox id="header-search" className="mx-auto hidden w-full max-w-xl md:flex" />
 
         <nav
           aria-label="Your account"

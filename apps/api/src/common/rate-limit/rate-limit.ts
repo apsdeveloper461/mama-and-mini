@@ -36,6 +36,17 @@ export const DEFAULT_PUBLIC_RULE: RateLimitRule = {
   windowSeconds: 60,
 };
 
+/**
+ * Cacheable reads a Next.js server makes for every shopper at once (menus, listings) all come from
+ * that server's address, so they share one generous bucket per BFF instead of the per-IP default.
+ * Anything shopper-specific is sent with the shopper's IP and keeps the per-IP limits.
+ */
+export const BFF_SERVER_RULE: RateLimitRule = {
+  name: 'bff-server',
+  limit: 6000,
+  windowSeconds: 60,
+};
+
 @Injectable()
 export class RateLimitGuard implements CanActivate {
   constructor(
@@ -52,7 +63,10 @@ export class RateLimitGuard implements CanActivate {
         context.getClass(),
       ]) ?? [];
 
-    const all: RateLimitOptions[] = [DEFAULT_PUBLIC_RULE, ...rules];
+    const base: RateLimitOptions = req.serverCall
+      ? { ...BFF_SERVER_RULE, key: () => `bff:${req.bffClient}` }
+      : DEFAULT_PUBLIC_RULE;
+    const all: RateLimitOptions[] = [base, ...rules];
     for (const rule of all) {
       const key = rule.key ? rule.key(req) : req.clientIp;
       if (key === null) continue;
