@@ -34,6 +34,13 @@ export interface StockActor {
   id: string | null;
 }
 
+/** What a stock change came from, recorded on the ledger row. */
+export interface StockSource {
+  reason: 'initial_stock' | 'import';
+  referenceType?: string;
+  referenceId?: string;
+}
+
 type ListQuery = z.output<typeof inventoryListQuerySchema>;
 type Adjustment = z.output<typeof inventoryAdjustmentSchema>;
 type MovementRow = typeof inventoryMovements.$inferSelect;
@@ -62,6 +69,7 @@ export class InventoryService {
     variantId: string,
     quantity: number,
     actor: StockActor,
+    source: StockSource = { reason: 'initial_stock' },
   ): Promise<void> {
     if (quantity <= 0) return;
     const [updated] = await tx
@@ -73,11 +81,50 @@ export class InventoryService {
     await tx.insert(inventoryMovements).values({
       variantId,
       delta: quantity,
-      reason: 'initial_stock',
+      reason: source.reason,
+      referenceType: source.referenceType ?? null,
+      referenceId: source.referenceId ?? null,
       stockAfter: updated.stockOnHand,
       actorType: actor.type,
       actorId: actor.id,
     });
+  }
+
+  /**
+   * Sets stock to a counted figure from a supplier file, writing the difference to the ledger.
+   * Returns the change (0 when it already matched).
+   */
+  async setFromImport(
+    tx: DbOrTx,
+    variantId: string,
+    target: number,
+    actor: StockActor,
+    importJobId: string,
+  ): Promise<number> {
+    const [current] = await tx
+      .select({ stockOnHand: productVariants.stockOnHand })
+      .from(productVariants)
+      .where(eq(productVariants.id, variantId))
+      .limit(1)
+      .for('update');
+    if (!current) throw new Error(`Variant ${variantId} not found for import`);
+    const delta = target - current.stockOnHand;
+    if (delta === 0) return 0;
+    await tx
+      .update(productVariants)
+      .set({ stockOnHand: target })
+      .where(eq(productVariants.id, variantId));
+    await tx.insert(inventoryMovements).values({
+      variantId,
+      delta,
+      reason: 'import',
+      referenceType: 'import_job',
+      referenceId: importJobId,
+      stockAfter: target,
+      actorType: actor.type,
+      actorId: actor.id,
+    });
+    return delta;
   }
 
   async list(query: ListQuery): Promise<InventoryList> {

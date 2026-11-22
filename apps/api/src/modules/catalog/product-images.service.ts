@@ -15,9 +15,9 @@ import { DATABASE, type Database, type DbOrTx } from '../../database/database.mo
 import { uuidv7 } from '../../database/ids';
 import { productImages, products, type ImageRendition } from '../../database/schema';
 import { AuditService } from '../audit/audit.module';
-import { equalHex, hmac } from '../auth/crypto';
 import { ImageRejectedError, processImage } from '../media/image-processing';
 import { renditionUrls } from '../media/renditions';
+import { signClaim, verifyClaim } from '../media/signed-claims';
 import {
   IMMUTABLE_CACHE,
   MEDIA_BUCKET,
@@ -255,28 +255,22 @@ export class ProductImagesService {
   // ── internals ────────────────────────────────────────────────────────────
 
   private signClaim(claim: UploadClaim): string {
-    const payload = Buffer.from(JSON.stringify(claim)).toString('base64url');
-    return `${payload}.${hmac(this.config.env.OTP_HMAC_SECRET, `product-image:${payload}`)}`;
+    return signClaim(this.config.env.OTP_HMAC_SECRET, 'product-image', claim);
   }
 
   /** The upload token names the product and object; it can't be pointed at anything else. */
   private verifyClaim(token: string, productId: string): UploadClaim {
-    const [payload, signature] = token.split('.');
-    const expected = payload
-      ? hmac(this.config.env.OTP_HMAC_SECRET, `product-image:${payload}`)
-      : '';
-    if (!payload || !signature || !equalHex(expected, signature)) {
-      throw new AppError(
-        'TOKEN_INVALID',
-        'This upload is not valid. Try uploading the photo again.',
-      );
-    }
-    const claim = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as UploadClaim;
+    const claim = verifyClaim<UploadClaim>(
+      this.config.env.OTP_HMAC_SECRET,
+      'product-image',
+      token,
+      {
+        invalid: 'This upload is not valid. Try uploading the photo again.',
+        expired: 'This upload expired. Try uploading the photo again.',
+      },
+    );
     if (claim.productId !== productId) {
       throw new AppError('TOKEN_INVALID', 'This upload belongs to another product.');
-    }
-    if (claim.exp < Date.now()) {
-      throw new AppError('TOKEN_INVALID', 'This upload expired. Try uploading the photo again.');
     }
     return claim;
   }

@@ -24,7 +24,7 @@ import {
   slugRedirects,
 } from '../../database/schema';
 import { AuditService } from '../audit/audit.module';
-import { InventoryService } from '../inventory/inventory.module';
+import { InventoryService, type StockSource } from '../inventory/inventory.module';
 import { fieldProblem, uniqueViolation } from './catalog-errors';
 import { renderDescription } from './description';
 import { ProductImagesService } from './product-images.service';
@@ -268,7 +268,13 @@ export class ProductsService {
     };
   }
 
-  async create(input: ProductInput, admin: AdminPrincipal, request: RequestMeta) {
+  /** `stockSource` lets imports record opening stock as "import" with a reference to the file. */
+  async create(
+    input: ProductInput,
+    admin: AdminPrincipal,
+    request: RequestMeta,
+    stockSource?: StockSource,
+  ) {
     return this.write(async (tx) => {
       await this.assertCategories(input, tx);
       await this.assertSkusFree(input, null, tx);
@@ -278,7 +284,7 @@ export class ProductsService {
         .values({ ...this.productFields(input), slug, status: 'draft' })
         .returning();
       await this.replaceStructure(tx, product!.id, input);
-      await this.saveVariants(tx, product!.id, input, admin);
+      await this.saveVariants(tx, product!.id, input, admin, stockSource);
       await this.record(tx, admin, request, 'product.create', product!.id, {
         title: input.title,
         variants: input.variants.length,
@@ -504,6 +510,7 @@ export class ProductsService {
     productId: string,
     input: ProductInput,
     admin: AdminPrincipal,
+    stockSource?: StockSource,
   ) {
     const existing = await tx
       .select({ id: productVariants.id })
@@ -549,10 +556,13 @@ export class ProductsService {
           .insert(productVariants)
           .values({ ...fields, productId, stockOnHand: 0 })
           .returning({ id: productVariants.id });
-        await this.inventory.recordInitialStock(tx, created!.id, variant.initialStock ?? 0, {
-          type: 'admin',
-          id: admin.adminId,
-        });
+        await this.inventory.recordInitialStock(
+          tx,
+          created!.id,
+          variant.initialStock ?? 0,
+          { type: 'admin', id: admin.adminId },
+          stockSource,
+        );
       }
     }
 

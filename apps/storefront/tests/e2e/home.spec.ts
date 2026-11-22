@@ -23,6 +23,16 @@ test.describe('homepage', () => {
       await page.evaluate(() =>
         document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible')),
       );
+      // Contrast is judged on the settled page: wait for the hero's fade-in (and any other finite
+      // animation) to end, or axe can catch text mid-fade and report it as too light.
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+            .map((animation) => animation.finished),
+        ),
+      );
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze();

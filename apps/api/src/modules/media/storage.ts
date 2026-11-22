@@ -2,6 +2,8 @@
 export const MEDIA_BUCKET = 'media';
 /** Private originals exactly as uploaded, kept for re-processing. */
 export const ORIGINALS_BUCKET = 'media-originals';
+/** Private supplier CSV files for product imports, removed after 30 days. */
+export const IMPORTS_BUCKET = 'imports';
 
 export const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
 

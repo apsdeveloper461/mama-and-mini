@@ -7,3 +7,4 @@ export * from './catalog';
 export * from './auth';
 export * from './catalog-admin';
 export * from './inventory';
+export * from './imports';

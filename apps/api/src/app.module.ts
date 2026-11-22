@@ -14,6 +14,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { EmailModule } from './modules/email/email.module';
 import { HealthModule } from './modules/health/health.module';
+import { ImportsModule } from './modules/imports/imports.module';
 import { JobsModule } from './modules/jobs/jobs.module';
 import { MediaModule } from './modules/media/media.module';
 
@@ -30,6 +31,7 @@ import { MediaModule } from './modules/media/media.module';
     MediaModule,
     AuthModule,
     CatalogModule,
+    ImportsModule,
     HealthModule,
   ],
   providers: [
