@@ -123,7 +123,9 @@ export function OrderItems({ order }: { order: StoreOrder }) {
         </div>
         {order.discountMinor > 0 ? (
           <div className="flex justify-between gap-4">
-            <dt className="text-ink-muted">Discount</dt>
+            <dt className="text-ink-muted">
+              Discount{order.promoCode ? ` (${order.promoCode})` : ''}
+            </dt>
             <dd className="text-success tabular-nums">−{formatPKR(order.discountMinor)}</dd>
           </div>
         ) : null}

@@ -2,8 +2,10 @@
 
 import {
   IDEMPOTENCY_HEADER,
+  cartPromoInputSchema,
   orderLookupRequestSchema,
   placeOrderRequestSchema,
+  type CartPromo,
   type CheckoutQuote,
   type ErrorCode,
   type PlacedOrder,
@@ -104,4 +106,46 @@ export async function trackOrder(orderNumber: string, phone: string): Promise<Tr
     }
     return { ok: false, error: error.problem.detail ?? error.problem.title };
   }
+}
+
+export type PromoResult = { ok: true; quote: CheckoutQuote } | { ok: false; error: string };
+
+/**
+ * Puts a promo code on the cart and returns the new quote. The API checks the code against the
+ * cart and limits how many codes can be tried, so codes can't be guessed.
+ */
+export async function applyPromo(code: string, cityId: string | null): Promise<PromoResult> {
+  const parsed = cartPromoInputSchema.safeParse({ code });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Enter a code' };
+  }
+  try {
+    await shopperApi<CartPromo>(
+      { me: '/v1/me/cart/promo', guest: '/v1/store/cart/promo' },
+      { method: 'PUT', body: parsed.data },
+    );
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    if (error.problem.status === 429) {
+      return { ok: false, error: 'Too many codes tried. Please wait a few minutes and try again.' };
+    }
+    return { ok: false, error: error.problem.detail ?? error.problem.title };
+  }
+  const quote = await getQuote(cityId);
+  return quote.ok ? quote : { ok: false, error: quote.error };
+}
+
+/** Takes the code off the cart and returns the new quote. */
+export async function removePromo(cityId: string | null): Promise<PromoResult> {
+  try {
+    await shopperApi<CartPromo>(
+      { me: '/v1/me/cart/promo', guest: '/v1/store/cart/promo' },
+      { method: 'DELETE' },
+    );
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    return { ok: false, error: error.problem.detail ?? error.problem.title };
+  }
+  const quote = await getQuote(cityId);
+  return quote.ok ? quote : { ok: false, error: quote.error };
 }

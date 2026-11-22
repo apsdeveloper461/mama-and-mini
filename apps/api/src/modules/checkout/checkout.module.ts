@@ -26,6 +26,7 @@ import { CurrentCustomer } from '../../common/security/current-principal';
 import type { CustomerPrincipal } from '../../common/security/principal';
 import { CartModule } from '../cart/cart.module';
 import { OrdersModule } from '../orders/orders.module';
+import { PromotionsModule } from '../promotions/promotions.module';
 import { SettingsModule } from '../settings/settings.module';
 import { CheckoutService } from './checkout.service';
 
@@ -149,7 +150,7 @@ export class MeCheckoutController {
 }
 
 @Module({
-  imports: [CartModule, SettingsModule, OrdersModule],
+  imports: [CartModule, SettingsModule, OrdersModule, PromotionsModule],
   controllers: [StoreCheckoutController, MeCheckoutController],
   providers: [CheckoutService],
   exports: [CheckoutService],

@@ -42,6 +42,8 @@ import { MEDIA_BUCKET, OBJECT_STORAGE, type ObjectStorage } from '../media/stora
 import { JobRunner } from '../jobs/job-runner';
 import { runAfterResponse } from '../jobs/jobs.module';
 import { OrderNotifications } from '../orders/order-notifications';
+import { promoCodeOf } from '../promotions/promo-engine';
+import { PromotionsService, promoError } from '../promotions/promotions.service';
 import { SettingsService } from '../settings/settings.module';
 import { StorefrontRevalidator } from '../storefront/storefront-revalidator';
 
@@ -95,6 +97,7 @@ export class CheckoutService {
     private readonly revalidator: StorefrontRevalidator,
     private readonly notifications: OrderNotifications,
     private readonly jobs: JobRunner,
+    private readonly promotions: PromotionsService,
   ) {}
 
   async quote(owner: CartOwner | null, cityId?: string): Promise<CheckoutQuote> {
@@ -107,7 +110,17 @@ export class CheckoutService {
     const subtotalMinor = cart?.subtotalMinor ?? 0;
     const delivery = cityId ? await this.delivery(cityId) : null;
     const feeMinor = delivery?.rate ? feeFor(delivery.rate, subtotalMinor) : null;
-    const totalMinor = subtotalMinor + (feeMinor ?? 0);
+    const promo =
+      cartId && lines.length > 0
+        ? await this.promotions.forQuote(
+            cartId,
+            lines,
+            feeMinor,
+            owner && 'customerId' in owner ? owner.customerId : null,
+          )
+        : null;
+    const discountMinor = promo?.discountMinor ?? 0;
+    const totalMinor = subtotalMinor - discountMinor + (feeMinor ?? 0);
 
     const problems: CheckoutQuote['problems'] = [];
     if (lines.length === 0) {
@@ -144,7 +157,8 @@ export class CheckoutService {
             etaMaxDays: delivery.rate?.etaMaxDays ?? null,
           }
         : null,
-      discountMinor: 0,
+      discountMinor,
+      promo,
       totalMinor,
       problems,
       codMaxOrderMinor: cod.maxOrderMinor,
@@ -242,11 +256,24 @@ export class CheckoutService {
         });
         const subtotalMinor = priced.reduce((sum, line) => sum + line.total, 0);
         const shippingMinor = feeFor(rate, subtotalMinor);
-        const totalMinor = subtotalMinor + shippingMinor;
+        const { applied: promo, problem: promoProblem } = await this.promotions.forOrder(
+          tx,
+          cartId,
+          priced.map((line) => ({
+            productId: line.productId,
+            lineTotalMinor: line.total,
+            onSale: line.compareAt !== null,
+          })),
+          shippingMinor,
+        );
+        const discountMinor = promo?.discountMinor ?? 0;
+        const totalMinor = subtotalMinor - discountMinor + shippingMinor;
         if (totalMinor > cod.maxOrderMinor) {
           throw new AppError('COD_LIMIT_EXCEEDED', codLimitMessage(cod));
         }
         if (totalMinor !== input.expectedTotalMinor) {
+          // The code stopped applying since the shopper last saw the total: say which and why.
+          if (promoProblem) throw promoError(promoProblem);
           throw new AppError(
             'PRICE_CHANGED',
             `Your total is now ${formatPKR(totalMinor)}. Please check your order and place it again.`,
@@ -273,8 +300,11 @@ export class CheckoutService {
             phoneE164: contact.phone,
             customerName: contact.name,
             subtotalMinor,
+            discountMinor,
             shippingMinor,
             totalMinor,
+            promoCodeId: promo?.promo.id ?? null,
+            promoSnapshot: promo?.snapshot ?? null,
             shippingAddress: {
               fullName: contact.name,
               phoneE164: contact.phone,
@@ -297,6 +327,13 @@ export class CheckoutService {
           .update(orders)
           .set({ confirmationTokenHash: sha256(this.confirmationToken(order!.id)) })
           .where(eq(orders.id, order!.id));
+        if (promo) {
+          await this.promotions.redeem(tx, promo, order!.id, {
+            customerId,
+            phone: contact.phone,
+            email: contact.email,
+          });
+        }
 
         await tx.insert(orderItems).values(
           priced.map((line) => ({
@@ -623,6 +660,7 @@ export class CheckoutService {
       })),
       subtotalMinor: order.subtotalMinor,
       discountMinor: order.discountMinor,
+      promoCode: promoCodeOf(order.promoSnapshot),
       shippingMinor: order.shippingMinor,
       totalMinor: order.totalMinor,
       delivery: {

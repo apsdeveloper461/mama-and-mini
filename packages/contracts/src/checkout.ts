@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { emailSchema, personNameSchema, pkMobileSchema } from './auth';
 import { storeCartLineSchema } from './cart';
 import { ORDER_STATUSES } from './enums';
+import { quotePromoSchema } from './promotions';
 
 /**
  * Cash-on-delivery checkout (docs/PLAN.md §3.3, §6.3, §7.1 "Order placement flow"). The API prices
@@ -62,7 +63,9 @@ export const checkoutQuoteSchema = z.object({
     })
     .nullable(),
   discountMinor: z.number().int(),
-  /** Subtotal plus delivery (once a delivering city is chosen). */
+  /** The code on the cart, if any (docs/PLAN.md §6.5). */
+  promo: quotePromoSchema.nullable(),
+  /** Subtotal minus discount, plus delivery (once a delivering city is chosen). */
   totalMinor: z.number().int(),
   /** Why the order can't be placed yet, in words for the shopper. */
   problems: z.array(z.object({ code: z.enum(CHECKOUT_PROBLEMS), message: z.string() })),
@@ -150,6 +153,8 @@ export const storeOrderSchema = z.object({
   ),
   subtotalMinor: z.number().int(),
   discountMinor: z.number().int(),
+  /** The promo code used, if any. */
+  promoCode: z.string().nullable(),
   shippingMinor: z.number().int(),
   totalMinor: z.number().int(),
   delivery: z.object({

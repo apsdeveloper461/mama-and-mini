@@ -4,6 +4,8 @@ import {
   PERMISSIONS,
   ROLE_PERMISSIONS,
   adminPageQuerySchema,
+  adminPromoInputSchema,
+  describePromo,
   categoryCreateSchema,
   myReviewCreateSchema,
   pageMeta,
@@ -170,5 +172,64 @@ describe('review form (PLAN §5.4)', () => {
     expect(
       myReviewCreateSchema.safeParse({ ...base, photoTokens: [photo], photoConsent: true }).success,
     ).toBe(true);
+  });
+});
+
+describe('promo codes', () => {
+  it('normalises the code and checks the discount for its type', () => {
+    expect(
+      adminPromoInputSchema.parse({ code: ' eid-15 ', type: 'fixed', value: 500_00 }).code,
+    ).toBe('EID-15');
+    const paths = (input: Record<string, unknown>) =>
+      adminPromoInputSchema.safeParse(input).error?.issues.map((issue) => issue.path.join('.'));
+    expect(paths({ code: 'X', type: 'free_shipping' })).toEqual(['code']);
+    expect(paths({ code: 'HALF', type: 'percentage', value: 91 })).toEqual(['value']);
+    expect(paths({ code: 'TINY', type: 'fixed', value: 50 })).toEqual(['value']);
+    expect(
+      paths({
+        code: 'BACKWARDS',
+        type: 'free_shipping',
+        startsOn: '2026-12-10',
+        endsOn: '2026-12-01',
+      }),
+    ).toEqual(['endsOn']);
+    expect(
+      adminPromoInputSchema.safeParse({ code: 'FREESHIP', type: 'free_shipping' }).success,
+    ).toBe(true);
+  });
+
+  it('describes a code in one plain sentence', () => {
+    const base = {
+      maxDiscountMinor: null,
+      minSubtotalMinor: 0,
+      endsOn: null,
+      perCustomerLimit: 1,
+      firstOrderOnly: false,
+      excludeSaleItems: false,
+    };
+    expect(
+      describePromo({
+        ...base,
+        type: 'percentage',
+        value: 10,
+        maxDiscountMinor: 500_00,
+        minSubtotalMinor: 2_000_00,
+        endsOn: '2026-12-30',
+      }),
+    ).toBe(
+      '10% off orders over Rs 2,000, up to Rs 500 off, one use per customer, until 30 Dec 2026',
+    );
+    expect(describePromo({ ...base, type: 'free_shipping', value: 0, firstOrderOnly: true })).toBe(
+      'Free delivery on orders, first order only',
+    );
+    expect(
+      describePromo({
+        ...base,
+        type: 'fixed',
+        value: 300_00,
+        excludeSaleItems: true,
+        perCustomerLimit: 3,
+      }),
+    ).toBe('Rs 300 off orders, not on sale items, 3 uses per customer');
   });
 });

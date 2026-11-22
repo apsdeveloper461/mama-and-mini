@@ -232,6 +232,8 @@ export const adminOrderSchema = z.object({
   ),
   subtotalMinor: z.number().int(),
   discountMinor: z.number().int(),
+  /** The promo code used, if any. */
+  promoCode: z.string().nullable(),
   shippingMinor: z.number().int(),
   totalMinor: z.number().int(),
   /** Newest first. */
