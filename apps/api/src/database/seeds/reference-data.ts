@@ -199,6 +199,7 @@ export const DEFAULT_SETTINGS: Record<string, unknown> = {
     cancelled: true,
   },
   'reviews.homepage': { minApprovedPhotoReviews: 6 },
+  'content.announcement': { enabled: false, text: '', href: '' },
   'seo.defaults': {
     titleSuffix: 'Mama & Mini',
     description:

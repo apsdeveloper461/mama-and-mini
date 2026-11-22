@@ -15,6 +15,7 @@ import type { AdminPrincipal } from '../../common/security/principal';
 import { DATABASE, type Database, type DbOrTx } from '../../database/database.module';
 import { categories, productCategories, slugRedirects } from '../../database/schema';
 import { AuditService } from '../audit/audit.module';
+import { StorefrontRevalidator } from '../storefront/storefront-revalidator';
 import { fieldProblem } from './catalog-errors';
 
 type CategoryRow = typeof categories.$inferSelect;
@@ -38,6 +39,7 @@ export class CategoriesService {
   constructor(
     @Inject(DATABASE) private readonly db: Database,
     private readonly audit: AuditService,
+    private readonly revalidator: StorefrontRevalidator,
   ) {}
 
   async list(): Promise<AdminCategory[]> {
@@ -116,6 +118,7 @@ export class CategoriesService {
       await this.record(tx, admin, request, 'category.create', row!.id, { path });
       return row!;
     });
+    await this.revalidator.navigationChanged();
     return toAdmin(created, 0);
   }
 
@@ -154,6 +157,7 @@ export class CategoriesService {
         ...(path !== current.path ? { from: current.path, to: path } : {}),
       });
     });
+    await this.revalidator.navigationChanged();
     return this.one(id);
   }
 
@@ -225,6 +229,7 @@ export class CategoriesService {
         position: input.position,
       });
     });
+    await this.revalidator.navigationChanged();
     return this.one(id);
   }
 
@@ -252,6 +257,7 @@ export class CategoriesService {
       await tx.delete(categories).where(eq(categories.id, id));
       await this.record(tx, admin, request, 'category.delete', id, { path: current.path });
     });
+    await this.revalidator.navigationChanged();
   }
 
   // ── internals ────────────────────────────────────────────────────────────

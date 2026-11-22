@@ -2,26 +2,54 @@ import { Button } from '@mm/ui';
 import Link from 'next/link';
 import { DoodleDivider } from '@/components/decor/doodles';
 import { Reveal } from '@/components/reveal';
+import { ProductRow } from '@/features/catalog/components/product-row';
 import { MamaCareBanner, MiniWorldBanner } from '@/features/home/audience-banners';
 import { CategoryCircles } from '@/features/home/category-circles';
 import { Hero } from '@/features/home/hero';
 import { TrustStrip } from '@/features/home/trust-strip';
-import { NAV_CATEGORIES } from '@/lib/site';
+import { getHome, getSite } from '@/lib/store-data';
 import { enabledTrustClaims } from '@/lib/trust';
 
 /**
- * Homepage in the brand guide's order (docs/PLAN.md §5.4). Product rows (Bestsellers, Under Rs 999)
- * and photo reviews join when the catalog and reviews features land; reviews stay hidden until
- * there are enough genuine photo reviews.
+ * Homepage in the brand guide's order (docs/PLAN.md §5.4). Product rows come from the catalog and
+ * disappear when empty; until anything is marked Popular, New Arrivals takes the Bestsellers slot.
+ * Photo reviews join with the reviews feature, and only once there are enough genuine ones.
  */
-export default function HomePage() {
+export default async function HomePage() {
+  const [site, home] = await Promise.all([getSite(), getHome()]);
+  const leadRow =
+    home.bestsellers.length > 0
+      ? {
+          id: 'bestsellers-heading',
+          title: 'Bestsellers moms love',
+          kicker: 'Bestsellers',
+          action: { label: 'View all', href: '/collections/bestsellers' },
+          products: home.bestsellers,
+        }
+      : {
+          id: 'new-arrivals-heading',
+          title: 'Just arrived',
+          kicker: 'New arrivals',
+          action: { label: 'View all', href: '/collections/new-arrivals' },
+          products: home.newArrivals,
+        };
+
   return (
     <>
       <Hero />
-      <TrustStrip claims={enabledTrustClaims()} />
-      <CategoryCircles categories={NAV_CATEGORIES} />
+      <TrustStrip claims={enabledTrustClaims(site.trustClaims)} />
+      <CategoryCircles categories={site.categories} />
+      <ProductRow {...leadRow} />
       <MiniWorldBanner />
       <MamaCareBanner />
+      <ProductRow
+        id="under-999-heading"
+        title="Little prices, big smiles"
+        kicker="Under Rs 999"
+        action={{ label: 'See all deals', href: '/collections/under-rs-999' }}
+        products={home.underRs999}
+        className="bg-deal lg:rounded-xl"
+      />
 
       <section
         aria-labelledby="promise-heading"

@@ -49,6 +49,9 @@ export const envSchema = z
     OTP_HMAC_SECRET: secret('OTP_HMAC_SECRET'),
     ADMIN_APP_URL: z.url().default('http://localhost:3001'),
     STOREFRONT_APP_URL: z.url().default('http://localhost:3000'),
+    /** The storefront's cache refresh endpoint; when unset, pages refresh on their own timer. */
+    STOREFRONT_REVALIDATE_URL: z.url().optional(),
+    REVALIDATE_SECRET: z.string().min(32).optional(),
     /** Where product images live: Supabase Storage when deployed, the local disk in development. */
     STORAGE_DRIVER: z.enum(['supabase', 'local']).optional(),
     SUPABASE_URL: z.url().optional(),
@@ -96,6 +99,14 @@ export const envSchema = z
         code: 'custom',
         path: ['SUPABASE_URL'],
         message: 'SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are needed for Supabase Storage.',
+      });
+    }
+    if (env.STOREFRONT_REVALIDATE_URL && !env.REVALIDATE_SECRET) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['REVALIDATE_SECRET'],
+        message:
+          'REVALIDATE_SECRET (32+ characters, same as the storefront) is needed to refresh it.',
       });
     }
     if (env.JWT_CUSTOMER_PUBLIC_KEY === env.JWT_ADMIN_PUBLIC_KEY) {

@@ -1,7 +1,7 @@
 import { connect, hashPassword, prepareE2eDatabase } from '@mm/test-utils';
-import { E2E_DATABASE_NAME, TEST_CUSTOMERS } from './env';
+import { E2E_DATABASE_NAME, TEST_ADMIN, TEST_CUSTOMERS } from './env';
 
-/** A fresh database for the storefront end-to-end run: migrations, reference data, test customers. */
+/** A fresh database for the storefront end-to-end run: migrations, reference data, test accounts. */
 export default async function globalSetup(): Promise<void> {
   const url = await prepareE2eDatabase(E2E_DATABASE_NAME);
   const db = connect(url);
@@ -11,5 +11,9 @@ export default async function globalSetup(): Promise<void> {
       VALUES (gen_random_uuid(), ${customer.email}, ${customer.name}, '+923001234567',
               ${await hashPassword(customer.password)})`;
   }
+  await db`
+    INSERT INTO admin_users (id, email, name, role, status, password_hash)
+    VALUES (gen_random_uuid(), ${TEST_ADMIN.email}, ${TEST_ADMIN.name}, ${TEST_ADMIN.role}, 'active',
+            ${await hashPassword(TEST_ADMIN.password)})`;
   await db.end();
 }

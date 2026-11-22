@@ -5,6 +5,9 @@ export const STOREFRONT_PORT = 3100;
 export const API_PORT = 4102;
 export const API_URL = `http://localhost:${API_PORT}`;
 export const BFF_KEY_STOREFRONT = E2E_BFF_KEYS.storefront;
+export const BFF_KEY_ADMIN = E2E_BFF_KEYS.admin;
+/** The API signs cache-refresh requests to the storefront with this (both servers get it). */
+export const REVALIDATE_SECRET = 'e2e-revalidate-secret-0123456789abcdef';
 
 export const E2E_DATABASE_NAME = 'mm_storefront_e2e';
 export const E2E_DATABASE_URL = e2eDatabaseUrl(E2E_DATABASE_NAME);
@@ -26,4 +29,12 @@ export const TEST_CUSTOMERS = {
     name: 'Amna Verify',
     password: 'e2e verify password',
   },
+} as const;
+
+/** Stocks the store through the admin API (email verification is off for this run). */
+export const TEST_ADMIN = {
+  email: 'merchandiser.e2e@example.test',
+  name: 'Merchandiser E2E',
+  role: 'owner',
+  password: 'e2e merchandiser password',
 } as const;

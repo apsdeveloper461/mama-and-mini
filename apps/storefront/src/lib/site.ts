@@ -4,6 +4,7 @@ import {
   CATEGORY_TREE,
   type Audience,
   type CategorySeed,
+  type StoreNavCategory,
 } from '@mm/contracts';
 import { slugify } from '@mm/utils';
 import { publicEnv, previewContent } from './env';
@@ -47,9 +48,20 @@ function toNav(
   });
 }
 
+/** Menus from the admin-managed category tree (only visible categories reach the storefront). */
+export function toNavCategories(nodes: StoreNavCategory[]): NavCategory[] {
+  return nodes.map((node) => ({
+    name: node.name,
+    slug: node.slug,
+    href: `/c/${node.path}`,
+    audience: node.audience,
+    children: toNavCategories(node.children),
+  }));
+}
+
 /**
- * Interim navigation built from the brand-guide tree; replaced by the admin-managed tree from the
- * catalog API when that feature lands.
+ * The brand-guide tree, used only when the API can't be reached (for example while building
+ * without it) so the header and footer never render empty.
  */
 export const NAV_CATEGORIES: NavCategory[] = toNav(CATEGORY_TREE, '', null);
 

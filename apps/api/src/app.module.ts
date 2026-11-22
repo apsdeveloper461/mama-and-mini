@@ -17,6 +17,9 @@ import { HealthModule } from './modules/health/health.module';
 import { ImportsModule } from './modules/imports/imports.module';
 import { JobsModule } from './modules/jobs/jobs.module';
 import { MediaModule } from './modules/media/media.module';
+import { SettingsModule } from './modules/settings/settings.module';
+import { StoreModule } from './modules/store/store.module';
+import { StorefrontModule } from './modules/storefront/storefront-revalidator';
 
 @Module({
   imports: [
@@ -29,9 +32,12 @@ import { MediaModule } from './modules/media/media.module';
     AuditModule,
     JobsModule,
     MediaModule,
+    StorefrontModule,
     AuthModule,
     CatalogModule,
     ImportsModule,
+    SettingsModule,
+    StoreModule,
     HealthModule,
   ],
   providers: [

@@ -1,3 +1,4 @@
+import { TRUST_CLAIMS as CLAIM_TEXT, TRUST_CLAIM_KEYS, type TrustClaimKey } from '@mm/contracts';
 import {
   Banknote,
   Camera,
@@ -9,13 +10,7 @@ import {
 } from 'lucide-react';
 import { previewContent } from './env';
 
-export type TrustClaimKey =
-  | 'cashOnDelivery'
-  | 'openAndCheck'
-  | 'easyReturns'
-  | 'nationwideDelivery'
-  | 'whatsappSupport'
-  | 'customerPhotos';
+export type { TrustClaimKey };
 
 export type TrustClaim = {
   key: TrustClaimKey;
@@ -25,59 +20,28 @@ export type TrustClaim = {
   icon: LucideIcon;
 };
 
+const ICONS: Record<TrustClaimKey, LucideIcon> = {
+  cashOnDelivery: Banknote,
+  openAndCheck: PackageOpen,
+  easyReturns: RotateCcw,
+  nationwideDelivery: Truck,
+  whatsappSupport: MessageCircle,
+  customerPhotos: Camera,
+};
+
 /** The six brand-guide trust points, in the guide's order. Each links to the policy that backs it. */
-export const TRUST_CLAIMS: TrustClaim[] = [
-  {
-    key: 'cashOnDelivery',
-    title: 'Cash on Delivery',
-    detail: 'Pay when it arrives',
-    href: '/cash-on-delivery',
-    icon: Banknote,
-  },
-  {
-    key: 'openAndCheck',
-    title: 'Open & check',
-    detail: 'Before you pay',
-    href: '/cash-on-delivery#open-and-check',
-    icon: PackageOpen,
-  },
-  {
-    key: 'easyReturns',
-    title: '7-day easy returns',
-    detail: "If it's not right",
-    href: '/returns',
-    icon: RotateCcw,
-  },
-  {
-    key: 'nationwideDelivery',
-    title: 'Nationwide delivery',
-    detail: 'Across Pakistan',
-    href: '/delivery',
-    icon: Truck,
-  },
-  {
-    key: 'whatsappSupport',
-    title: 'WhatsApp support',
-    detail: 'Real people, quick replies',
-    href: '/contact',
-    icon: MessageCircle,
-  },
-  {
-    key: 'customerPhotos',
-    title: 'Real customer photos',
-    detail: 'In our reviews',
-    href: '/#reviews',
-    icon: Camera,
-  },
-];
+export const TRUST_CLAIMS: TrustClaim[] = TRUST_CLAIM_KEYS.map((key) => ({
+  key,
+  title: CLAIM_TEXT[key].title,
+  detail: CLAIM_TEXT[key].detail,
+  href: CLAIM_TEXT[key].href,
+  icon: ICONS[key],
+}));
 
 /**
- * Claims are shown only once the business confirms them operationally (docs/PLAN.md C10) — they
- * come from the `trust.claims` setting when the settings API lands. Until then only the design
- * preview shows them.
+ * Claims are shown only once the business confirms them in the admin (docs/PLAN.md C10); the API
+ * sends just the confirmed keys. The design preview shows all of them.
  */
-export function enabledTrustClaims(
-  enabled: Partial<Record<TrustClaimKey, boolean>> = {},
-): TrustClaim[] {
-  return TRUST_CLAIMS.filter((claim) => previewContent || enabled[claim.key] === true);
+export function enabledTrustClaims(confirmed: readonly TrustClaimKey[]): TrustClaim[] {
+  return TRUST_CLAIMS.filter((claim) => previewContent || confirmed.includes(claim.key));
 }

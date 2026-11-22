@@ -2,6 +2,12 @@ import type { NextConfig } from 'next';
 
 const isDev = process.env.NODE_ENV !== 'production';
 const apiOrigin = process.env.API_URL ? new URL(process.env.API_URL).origin : '';
+/** Product photos: Supabase Storage, the API itself when it serves local files, or a media CDN. */
+const mediaOrigins = [
+  'https://*.supabase.co',
+  apiOrigin,
+  process.env.MEDIA_ORIGIN ? new URL(process.env.MEDIA_ORIGIN).origin : '',
+].filter(Boolean);
 
 /**
  * Storefront CSP (docs/PLAN.md §10.6). Cached catalog pages can't use per-request nonces (they force
@@ -12,7 +18,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co",
+  `img-src 'self' data: blob: ${[...new Set(mediaOrigins)].join(' ')}`,
   "font-src 'self'",
   `connect-src 'self' ${apiOrigin} https://*.supabase.co https://challenges.cloudflare.com${isDev ? ' ws:' : ''}`.trim(),
   'frame-src https://challenges.cloudflare.com',
