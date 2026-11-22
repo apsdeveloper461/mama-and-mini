@@ -9,3 +9,4 @@ export * from './catalog-admin';
 export * from './inventory';
 export * from './imports';
 export * from './store';
+export * from './store-listing';

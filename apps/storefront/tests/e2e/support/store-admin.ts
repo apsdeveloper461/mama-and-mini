@@ -54,11 +54,13 @@ export class StoreAdmin {
     salePriceMinor?: number;
     stock: number;
     isPopular?: boolean;
+    ageGroups?: string[];
   }): Promise<string> {
     const created = await this.call<{ id: string; version: number }>('POST', '/v1/admin/products', {
       title: product.title,
       primaryCategoryId: product.categoryId,
       isPopular: product.isPopular ?? false,
+      ageGroups: product.ageGroups ?? [],
       variants: [
         {
           sku: product.sku,

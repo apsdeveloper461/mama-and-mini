@@ -194,6 +194,21 @@ describe('API foundation (guards, errors, limits)', () => {
     expect(Number(res.headers['retry-after'])).toBeGreaterThan(0);
   });
 
+  it('gives cached storefront reads their own bucket, but keeps per-shopper limits', async () => {
+    // A BFF calling for everyone (no shopper IP) isn't held to one shopper's 300 a minute…
+    for (let i = 0; i < 301; i++) {
+      await http().get('/v1/health').set('x-mm-bff-key', STOREFRONT_KEY).expect(200);
+    }
+    // …but a forwarded shopper is, and a direct caller can't claim to be the server.
+    const shopper = () =>
+      http()
+        .get('/v1/health')
+        .set('x-mm-bff-key', STOREFRONT_KEY)
+        .set('x-mm-client-ip', '203.0.113.7');
+    for (let i = 0; i < 300; i++) await shopper().expect(200);
+    await shopper().expect(429);
+  }, 60_000);
+
   it('maps domain errors and hides internal error details', async () => {
     const conflict = await http().get('/v1/probe/conflict').expect(409);
     expect(conflict.body).toMatchObject({ code: 'OUT_OF_STOCK', detail: 'Only 2 left.' });

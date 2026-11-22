@@ -64,7 +64,19 @@ export function ProductImage({
  * a two-line title and the current price with its regular price when on sale. The whole card is
  * one link; wishlist and quick add join with those features.
  */
-export function ProductCard({ card, className }: { card: StoreProductCard; className?: string }) {
+export function ProductCard({
+  card,
+  sizes = CARD_IMAGE_SIZES,
+  priority = false,
+  className,
+}: {
+  card: StoreProductCard;
+  /** The card's rendered width at each breakpoint (rows and grids differ). */
+  sizes?: string;
+  /** For the first cards on a listing, which are usually in the first screen. */
+  priority?: boolean;
+  className?: string;
+}) {
   const badges = cardBadges(card);
   return (
     <article
@@ -78,7 +90,8 @@ export function ProductCard({ card, className }: { card: StoreProductCard; class
       <div className="relative aspect-square overflow-hidden bg-canvas">
         <ProductImage
           image={card.image}
-          sizes={CARD_IMAGE_SIZES}
+          sizes={sizes}
+          priority={priority}
           className={cn('size-full', !card.inStock && 'opacity-70')}
         />
         {badges.length > 0 ? (

@@ -26,6 +26,7 @@ export class RequestContextMiddleware implements NestMiddleware {
     const forwarded = header(req, CLIENT_IP_HEADER);
     const platformIp = this.config.isDeployed ? header(req, 'x-real-ip') : undefined;
     req.clientIp = (req.bffClient && forwarded) || platformIp || req.ip || 'unknown';
+    req.serverCall = req.bffClient !== null && !forwarded;
     next();
   }
 }

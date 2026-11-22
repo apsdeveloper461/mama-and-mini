@@ -9,5 +9,10 @@ export interface AppRequest extends Request {
   bffClient: 'storefront' | 'admin' | null;
   /** Best-known client IP (forwarded by a verified BFF, else the platform's client IP). */
   clientIp: string;
+  /**
+   * True when a verified BFF called on its own behalf (no shopper IP forwarded), as it does for
+   * cacheable catalog reads shared by every visitor.
+   */
+  serverCall: boolean;
   principal?: Principal;
 }
