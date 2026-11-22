@@ -21,6 +21,7 @@ import {
   orderCourierUpdateSchema,
   orderNoteSchema,
   orderStatusChangeSchema,
+  phoneCodBlockSchema,
   type AdminOrder,
   type AdminOrderList,
   storeCityListSchema,
@@ -47,6 +48,7 @@ class OrderStatusChangeDto extends createZodDto(orderStatusChangeSchema) {}
 class OrderCorrectionDto extends createZodDto(orderCorrectionSchema) {}
 class OrderNoteDto extends createZodDto(orderNoteSchema) {}
 class OrderAddressUpdateDto extends createZodDto(orderAddressUpdateSchema) {}
+class PhoneCodBlockDto extends createZodDto(phoneCodBlockSchema) {}
 class StoreCityListDto extends createZodDto(storeCityListSchema) {}
 class OrderCourierUpdateDto extends createZodDto(orderCourierUpdateSchema) {}
 
@@ -158,6 +160,20 @@ export class OrdersController {
     @Req() req: AppRequest,
   ): Promise<AdminOrder> {
     return this.orders.updateAddress(number, body, admin, req);
+  }
+
+  @Post(':orderNumber/cod-block')
+  @HttpCode(200)
+  @AdminAuth(['customer:manage'])
+  @ApiOperation({ summary: 'Block or allow cash on delivery for the phone number of this order' })
+  @ApiOkResponse({ type: AdminOrderDto })
+  setPhoneCodBlock(
+    @Param('orderNumber', orderNumber) number: string,
+    @Body() body: PhoneCodBlockDto,
+    @CurrentAdmin() admin: AdminPrincipal,
+    @Req() req: AppRequest,
+  ): Promise<AdminOrder> {
+    return this.orders.setPhoneCodBlock(number, body, admin, req);
   }
 
   @Patch(':orderNumber/courier')

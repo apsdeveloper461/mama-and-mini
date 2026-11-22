@@ -3,6 +3,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   SETTING_SCHEMAS,
   announcementSettingSchema,
+  orderEmailSettingsSchema,
   trustClaimsSettingSchema,
   type SettingKey,
 } from '@mm/contracts';
@@ -78,6 +79,7 @@ export class SettingsService {
 
 class TrustClaimsDto extends createZodDto(trustClaimsSettingSchema) {}
 class AnnouncementDto extends createZodDto(announcementSettingSchema) {}
+class OrderEmailSettingsDto extends createZodDto(orderEmailSettingsSchema) {}
 
 /** Trust claims are a business commitment, so only owners change them (settings:write). */
 @ApiTags('Admin settings')
@@ -105,6 +107,26 @@ export class SettingsController {
     @Req() req: AppRequest,
   ) {
     return this.settings.set('trust.claims', body, admin, req);
+  }
+
+  @Get('order-emails')
+  @AdminAuth(['settings:write'])
+  @ApiOperation({ summary: 'Which order statuses email the customer' })
+  @ApiOkResponse({ type: OrderEmailSettingsDto })
+  getOrderEmails() {
+    return this.settings.get('notifications.orderEmails');
+  }
+
+  @Put('order-emails')
+  @AdminAuth(['settings:write'])
+  @ApiOperation({ summary: 'Switch customer emails on or off per order status' })
+  @ApiOkResponse({ type: OrderEmailSettingsDto })
+  setOrderEmails(
+    @Body() body: OrderEmailSettingsDto,
+    @CurrentAdmin() admin: AdminPrincipal,
+    @Req() req: AppRequest,
+  ) {
+    return this.settings.set('notifications.orderEmails', body, admin, req);
   }
 }
 

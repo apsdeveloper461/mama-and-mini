@@ -150,6 +150,22 @@ export const customerSessions = pgTable(
   ],
 );
 
+/** Staff notes on a customer (never shown to the customer). */
+export const customerNotes = pgTable(
+  'customer_notes',
+  {
+    id: id(),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id, { onDelete: 'cascade' }),
+    note: text('note').notNull(),
+    adminUserId: uuid('admin_user_id').references(() => adminUsers.id, { onDelete: 'set null' }),
+    authorDisplay: text('author_display').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('customer_notes_customer_idx').on(t.customerId, t.createdAt)],
+);
+
 /** Single-use, hashed tokens for email verification and password resets. */
 export const authTokens = pgTable(
   'auth_tokens',

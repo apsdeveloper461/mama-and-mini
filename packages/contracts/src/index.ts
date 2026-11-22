@@ -15,3 +15,4 @@ export * from './shipping';
 export * from './cart';
 export * from './checkout';
 export * from './orders-admin';
+export * from './customers-admin';
