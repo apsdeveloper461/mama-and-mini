@@ -1,6 +1,11 @@
 'use client';
 
-import { placeOrderRequestSchema, type CheckoutQuote, type StoreCity } from '@mm/contracts';
+import {
+  placeOrderRequestSchema,
+  type CheckoutQuote,
+  type MyAddress,
+  type StoreCity,
+} from '@mm/contracts';
 import {
   Alert,
   Button,
@@ -42,12 +47,15 @@ export function CheckoutForm({
   cities,
   prefill,
   signedIn,
+  savedAddresses = [],
   whatsappBase,
 }: {
   initialQuote: CheckoutQuote;
   cities: StoreCity[];
   prefill: Prefill;
   signedIn: boolean;
+  /** Signed-in customers' saved addresses the store delivers to, default first. */
+  savedAddresses?: MyAddress[];
   whatsappBase: string | null;
 }) {
   const router = useRouter();
@@ -90,8 +98,29 @@ export function CheckoutForm({
   );
   const regionCities = cities.filter((city) => city.region === region);
 
-  // Start from the city chosen on a product page, when there is one.
+  const [savedId, setSavedId] = useState('');
+
+  /** Fills the recipient and address from a saved address. */
+  function applySaved(id: string) {
+    setSavedId(id);
+    const saved = savedAddresses.find((address) => address.id === id);
+    if (!saved) return;
+    edit('contact.name', setName)(saved.fullName);
+    edit('contact.phone', setPhone)(saved.phone);
+    edit('address.area', setArea)(saved.area);
+    edit('address.line1', setLine1)(saved.line1);
+    edit('address.landmark', setLandmark)(saved.landmark ?? '');
+    edit('address.postalCode', setPostalCode)(saved.postalCode ?? '');
+    chooseCity(saved.region, saved.cityId);
+  }
+
+  // Start from the default saved address, or else the city chosen on a product page.
   useEffect(() => {
+    const preferred = savedAddresses[0];
+    if (preferred) {
+      const timer = window.setTimeout(() => applySaved(preferred.id), 0);
+      return () => window.clearTimeout(timer);
+    }
     let stored: string | null = null;
     try {
       stored = window.localStorage.getItem(CITY_KEY);
@@ -252,6 +281,23 @@ export function CheckoutForm({
           </Section>
 
           <Section number={2} title="Delivery address">
+            {savedAddresses.length > 0 ? (
+              <Field
+                id="co-saved"
+                label="Saved addresses"
+                hint="Choosing one fills in the details below. You can still change them."
+              >
+                <Select value={savedId} onChange={(event) => applySaved(event.target.value)}>
+                  <option value="">Enter a new address</option>
+                  {savedAddresses.map((address) => (
+                    <option key={address.id} value={address.id}>
+                      {address.label ? `${address.label}: ` : ''}
+                      {address.line1}, {address.area}, {address.city}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ) : null}
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="co-region" label="Province" required>
                 <Select

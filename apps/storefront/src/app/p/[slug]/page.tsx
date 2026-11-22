@@ -7,6 +7,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { ProductRow } from '@/features/catalog/components/product-row';
 import { findRedirect } from '@/features/catalog/server/catalog-data';
 import { BuyBox } from '@/features/product/components/buy-box';
+import { WishlistButton } from '@/features/account/components/wishlist-button';
 import { DeliveryEstimate } from '@/features/product/components/delivery-estimate';
 import { ProductGallery } from '@/features/product/components/product-gallery';
 import { ProductProvider } from '@/features/product/components/product-provider';
@@ -171,6 +172,7 @@ export default async function ProductPage({ params }: Props) {
               </div>
 
               <BuyBox whatsappBase={whatsappHref()} productUrl={url} />
+              <WishlistButton productId={product.id} title={product.title} />
               <DeliveryEstimate cities={cities} />
 
               {claims.length > 0 ? (

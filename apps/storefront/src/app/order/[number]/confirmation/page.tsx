@@ -2,6 +2,7 @@ import type { StoreOrder } from '@mm/contracts';
 import { Button } from '@mm/ui';
 import { Banknote, MessageCircle, PackageCheck, PhoneCall } from 'lucide-react';
 import type { Metadata } from 'next';
+import { landmarkLine } from '@mm/utils';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { HeartDoodle } from '@/components/decor/doodles';
@@ -124,7 +125,7 @@ export default async function ConfirmationPage({ params, searchParams }: Props) 
                 {address.landmark ? (
                   <>
                     <br />
-                    Near {address.landmark}
+                    {landmarkLine(address.landmark)}
                   </>
                 ) : null}
                 <br />

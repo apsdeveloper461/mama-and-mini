@@ -134,5 +134,6 @@ export class StoreController {
   imports: [SettingsModule],
   controllers: [StoreController],
   providers: [StoreService, StoreCatalogService],
+  exports: [StoreCatalogService],
 })
 export class StoreModule {}

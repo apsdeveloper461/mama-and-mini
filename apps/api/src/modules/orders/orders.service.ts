@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  CUSTOMER_CANCELLABLE,
+  MY_CANCEL_REASON_LABELS,
   ORDER_STATUS_LABELS,
   ORDER_TRANSITIONS,
   ORDER_VIEWS,
@@ -16,6 +18,7 @@ import {
   transitionPermission,
   type AdminOrder,
   type AdminOrderList,
+  type MyCancelReason,
   type OrderStatus,
   type OrderView,
 } from '@mm/contracts';
@@ -332,7 +335,10 @@ export class OrdersService {
       if (to === 'cancelled') {
         for (const item of items) {
           if (!item.variantId) continue;
-          await this.restock(tx, item.variantId, item.quantity, 'order_cancelled', order.id, admin);
+          await this.restock(tx, item.variantId, item.quantity, 'order_cancelled', order.id, {
+            type: 'admin',
+            id: admin.adminId,
+          });
           changedVariants.push(item.variantId);
         }
         await this.releasePromo(tx, order.id);
@@ -345,14 +351,10 @@ export class OrdersService {
             .set({ restockDecision: decision })
             .where(eq(orderItems.id, item.id));
           if (decision === 'restock' && item.variantId) {
-            await this.restock(
-              tx,
-              item.variantId,
-              item.quantity,
-              'return_restock',
-              order.id,
-              admin,
-            );
+            await this.restock(tx, item.variantId, item.quantity, 'return_restock', order.id, {
+              type: 'admin',
+              id: admin.adminId,
+            });
             changedVariants.push(item.variantId);
           }
         }
@@ -455,6 +457,79 @@ export class OrdersService {
       );
     });
     return this.get(order.orderNumber, admin);
+  }
+
+  /**
+   * The customer cancels their own order before it is packed (PLAN §3.4, §6.3): same side effects
+   * as a staff cancel (stock back, promo released, email), recorded as the customer's action.
+   * `expectedStatus` is what the customer was looking at, so a stale page can't cancel an order
+   * that was packed in the meantime.
+   */
+  async cancelByCustomer(
+    orderNumber: string,
+    customerId: string,
+    input: { reason: MyCancelReason; expectedStatus: OrderStatus },
+    request: RequestMeta,
+  ): Promise<void> {
+    const [order] = await this.db
+      .select()
+      .from(orders)
+      .where(
+        and(eq(orders.orderNumber, orderNumber.toUpperCase()), eq(orders.customerId, customerId)),
+      )
+      .limit(1);
+    if (!order) throw AppError.notFound('Order not found.');
+    if (!CUSTOMER_CANCELLABLE.includes(order.status) || order.status !== input.expectedStatus) {
+      throw new AppError(
+        'INVALID_STATUS_TRANSITION',
+        order.status === 'cancelled'
+          ? 'This order is already cancelled.'
+          : 'This order is already being packed, so it can no longer be cancelled here. Message us on WhatsApp and we will help.',
+      );
+    }
+
+    const items = await this.db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
+    const changedVariants: string[] = [];
+    const jobId = await this.db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(orders)
+        .set({ status: 'cancelled', version: sql`${orders.version} + 1`, cancelledAt: new Date() })
+        .where(and(eq(orders.id, order.id), eq(orders.status, order.status)))
+        .returning({ id: orders.id });
+      if (!updated) throw stale();
+      for (const item of items) {
+        if (!item.variantId) continue;
+        await this.restock(tx, item.variantId, item.quantity, 'order_cancelled', order.id, {
+          type: 'customer',
+          id: customerId,
+        });
+        changedVariants.push(item.variantId);
+      }
+      await this.releasePromo(tx, order.id);
+      const [event] = await tx
+        .insert(orderEvents)
+        .values({
+          orderId: order.id,
+          type: 'status_changed',
+          fromStatus: order.status,
+          toStatus: 'cancelled',
+          actorType: 'customer',
+          actorId: customerId,
+          actorDisplay: `${order.customerName} (customer)`,
+          internalNote: `Cancelled by the customer: ${MY_CANCEL_REASON_LABELS[input.reason]}`,
+          metadata: { reason: input.reason },
+          requestId: request.id,
+        })
+        .returning({ id: orderEvents.id });
+      if (!(await this.notifications.enabled('cancelled'))) return null;
+      return this.notifications.queue(tx, {
+        orderId: order.id,
+        status: 'cancelled',
+        eventId: event!.id,
+      });
+    });
+    runAfterResponse(this.jobs, [jobId]);
+    await this.revalidator.variantsChanged(changedVariants);
   }
 
   // ── Other changes ────────────────────────────────────────────────────────
@@ -620,7 +695,7 @@ export class OrdersService {
     quantity: number,
     reason: 'order_cancelled' | 'return_restock',
     orderId: string,
-    admin: AdminPrincipal,
+    actor: { type: 'admin' | 'customer'; id: string },
   ): Promise<void> {
     const [after] = await tx
       .update(productVariants)
@@ -635,8 +710,8 @@ export class OrdersService {
       referenceType: 'order',
       referenceId: orderId,
       stockAfter: after.stock,
-      actorType: 'admin',
-      actorId: admin.adminId,
+      actorType: actor.type,
+      actorId: actor.id,
     });
   }
 

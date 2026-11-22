@@ -7,7 +7,7 @@ import {
   type RefundMethod,
 } from '@mm/contracts';
 import { Breadcrumb, StatusPill, buttonVariants } from '@mm/ui/server';
-import { formatDateTimePK, formatPKR, formatPhonePK } from '@mm/utils';
+import { formatDateTimePK, formatPKR, formatPhonePK, landmarkLine } from '@mm/utils';
 import { AlertTriangle, Mail, MessageCircle, Package, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -363,7 +363,7 @@ export default async function OrderPage({ params }: Props) {
               {a.landmark ? (
                 <>
                   <br />
-                  Near {a.landmark}
+                  {landmarkLine(a.landmark)}
                 </>
               ) : null}
               <br />
