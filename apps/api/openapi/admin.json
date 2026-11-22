@@ -1679,6 +1679,142 @@
           "Admin imports"
         ]
       }
+    },
+    "/v1/admin/settings/trust-claims": {
+      "get": {
+        "operationId": "SettingsController_getTrustClaims",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustClaimsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Which trust claims the store shows",
+        "tags": [
+          "Admin settings"
+        ]
+      },
+      "put": {
+        "operationId": "SettingsController_setTrustClaims",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrustClaimsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustClaimsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Switch trust claims on or off (only when the business can deliver them)",
+        "tags": [
+          "Admin settings"
+        ]
+      }
+    },
+    "/v1/admin/content/announcement": {
+      "get": {
+        "operationId": "ContentController_getAnnouncement",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "The announcement bar above the storefront header",
+        "tags": [
+          "Admin content"
+        ]
+      },
+      "put": {
+        "operationId": "ContentController_setAnnouncement",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnouncementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "admin": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Change or switch off the announcement bar",
+        "tags": [
+          "Admin content"
+        ]
+      }
     }
   },
   "info": {
@@ -4267,6 +4403,69 @@
           "data",
           "meta"
         ]
+      },
+      "TrustClaimsDto": {
+        "type": "object",
+        "properties": {
+          "cashOnDelivery": {
+            "type": "boolean"
+          },
+          "openAndCheck": {
+            "type": "boolean"
+          },
+          "easyReturns": {
+            "type": "boolean"
+          },
+          "nationwideDelivery": {
+            "type": "boolean"
+          },
+          "whatsappSupport": {
+            "type": "boolean"
+          },
+          "customerPhotos": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cashOnDelivery",
+          "openAndCheck",
+          "easyReturns",
+          "nationwideDelivery",
+          "whatsappSupport",
+          "customerPhotos"
+        ],
+        "additionalProperties": false
+      },
+      "AnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "href": {
+            "default": "",
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^\\/(?!\\/)[^\\s]*$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "text"
+        ],
+        "additionalProperties": false
       }
     }
   }

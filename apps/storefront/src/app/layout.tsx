@@ -3,12 +3,14 @@ import { SkipLink, Toaster } from '@mm/ui';
 import type { Metadata, Viewport } from 'next';
 import { Fredoka, Playfair_Display, Poppins } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { AnnouncementBar } from '@/components/layout/announcement-bar';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { TrustBar } from '@/components/layout/trust-bar';
 import { WhatsAppFab } from '@/components/layout/whatsapp-fab';
 import { previewContent } from '@/lib/env';
-import { NAV_CATEGORIES, site, whatsappHref } from '@/lib/site';
+import { site, whatsappHref } from '@/lib/site';
+import { getSite } from '@/lib/store-data';
 import { enabledTrustClaims } from '@/lib/trust';
 import './globals.css';
 
@@ -34,13 +36,17 @@ export const metadata: Metadata = {
   robots: previewContent ? { index: false, follow: false } : undefined,
 };
 
+/** Cached pages also refresh on this timer, in case a refresh request from the API is missed. */
+export const revalidate = 300;
+
 export const viewport: Viewport = {
   themeColor: resolveColor('canvas'),
   width: 'device-width',
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const { categories, announcement, trustClaims } = await getSite();
   const whatsapp = whatsappHref('Assalam-o-Alaikum! I have a question about Mama & Mini.');
   return (
     <html
@@ -56,9 +62,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="flex min-h-dvh flex-col">
         <SkipLink />
-        <SiteHeader categories={NAV_CATEGORIES} whatsappHref={whatsapp} />
+        {announcement ? (
+          <AnnouncementBar text={announcement.text} href={announcement.href} />
+        ) : null}
+        <SiteHeader categories={categories} whatsappHref={whatsapp} />
         <TrustBar
-          claims={enabledTrustClaims().map(({ key, title, href }) => ({ key, title, href }))}
+          claims={enabledTrustClaims(trustClaims).map(({ key, title, href }) => ({
+            key,
+            title,
+            href,
+          }))}
         />
         <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
           {children}

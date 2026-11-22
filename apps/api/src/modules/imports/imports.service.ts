@@ -36,6 +36,7 @@ import { InventoryService } from '../inventory/inventory.module';
 import { JobRunner } from '../jobs/job-runner';
 import { runAfterResponse } from '../jobs/jobs.module';
 import { signClaim, verifyClaim } from '../media/signed-claims';
+import { StorefrontRevalidator } from '../storefront/storefront-revalidator';
 import {
   IMPORTS_BUCKET,
   OBJECT_STORAGE,
@@ -82,6 +83,7 @@ export class ImportsService implements OnModuleInit {
     private readonly jobs: JobRunner,
     private readonly products: ProductsService,
     private readonly inventory: InventoryService,
+    private readonly revalidator: StorefrontRevalidator,
   ) {}
 
   onModuleInit(): void {
@@ -648,6 +650,15 @@ export class ImportsService implements OnModuleInit {
       })
       .where(eq(importJobs.id, job.id));
     await this.record(admin, request, 'import.completed', job.id, { created, updated });
+    if (updated > 0) {
+      const touched = await this.db
+        .select({ productId: importRows.productId })
+        .from(importRows)
+        .where(and(eq(importRows.importJobId, job.id), eq(importRows.outcome, 'update')));
+      await this.revalidator.productsChanged(
+        touched.flatMap((row) => (row.productId ? [row.productId] : [])),
+      );
+    }
   }
 
   // ── internals ────────────────────────────────────────────────────────────

@@ -15,6 +15,7 @@ import { DATABASE, type Database, type DbOrTx } from '../../database/database.mo
 import { uuidv7 } from '../../database/ids';
 import { productImages, products, type ImageRendition } from '../../database/schema';
 import { AuditService } from '../audit/audit.module';
+import { StorefrontRevalidator } from '../storefront/storefront-revalidator';
 import { ImageRejectedError, processImage } from '../media/image-processing';
 import { renditionUrls } from '../media/renditions';
 import { signClaim, verifyClaim } from '../media/signed-claims';
@@ -58,6 +59,7 @@ export class ProductImagesService {
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
     private readonly config: AppConfig,
     private readonly audit: AuditService,
+    private readonly revalidator: StorefrontRevalidator,
   ) {}
 
   /** Public URLs for a stored image. */
@@ -182,6 +184,7 @@ export class ProductImagesService {
       });
       return created!;
     });
+    await this.revalidator.productsChanged([productId]);
     return this.toImage(row);
   }
 
@@ -199,6 +202,7 @@ export class ProductImagesService {
       .returning();
     if (!row) throw AppError.notFound('Photo not found.');
     await this.record(this.db, admin, request, 'product.image_update', productId, { imageId });
+    await this.revalidator.productsChanged([productId]);
     return this.toImage(row);
   }
 
@@ -209,7 +213,7 @@ export class ProductImagesService {
     admin: AdminPrincipal,
     request: RequestMeta,
   ): Promise<ProductImage[]> {
-    return this.db.transaction(async (tx) => {
+    const images = await this.db.transaction(async (tx) => {
       const current = await tx
         .select({ id: productImages.id })
         .from(productImages)
@@ -228,6 +232,8 @@ export class ProductImagesService {
       await this.record(tx, admin, request, 'product.image_reorder', productId, { imageIds });
       return this.list(productId, tx);
     });
+    await this.revalidator.productsChanged([productId]);
+    return images;
   }
 
   async remove(
@@ -242,6 +248,7 @@ export class ProductImagesService {
       .returning();
     if (!row) throw AppError.notFound('Photo not found.');
     await this.record(this.db, admin, request, 'product.image_remove', productId, { imageId });
+    await this.revalidator.productsChanged([productId]);
     // Storage clean-up is best effort: a leftover file is harmless, a failed request is not.
     await Promise.allSettled([
       this.storage.remove(

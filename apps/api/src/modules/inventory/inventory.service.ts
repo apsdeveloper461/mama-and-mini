@@ -28,6 +28,7 @@ import {
 import { AuditService } from '../audit/audit.module';
 import { thumbnailUrl } from '../media/renditions';
 import { OBJECT_STORAGE, type ObjectStorage } from '../media/storage';
+import { StorefrontRevalidator } from '../storefront/storefront-revalidator';
 
 export interface StockActor {
   type: 'admin' | 'customer' | 'system';
@@ -61,6 +62,7 @@ export class InventoryService {
     @Inject(DATABASE) private readonly db: Database,
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
     private readonly audit: AuditService,
+    private readonly revalidator: StorefrontRevalidator,
   ) {}
 
   /** Opening stock for a variant that was just created with zero on hand. */
@@ -240,6 +242,7 @@ export class InventoryService {
       );
       return row!;
     });
+    await this.revalidator.variantsChanged([variantId]);
 
     return {
       item: await this.item(variantId),

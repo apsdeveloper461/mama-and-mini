@@ -25,8 +25,10 @@ import {
 } from '../../database/schema';
 import { AuditService } from '../audit/audit.module';
 import { InventoryService, type StockSource } from '../inventory/inventory.module';
+import { StorefrontRevalidator } from '../storefront/storefront-revalidator';
 import { fieldProblem, uniqueViolation } from './catalog-errors';
 import { renderDescription } from './description';
+import { saleActiveSql } from './pricing';
 import { ProductImagesService } from './product-images.service';
 
 type ProductInput = z.output<typeof productInputSchema>;
@@ -35,11 +37,6 @@ type ProductRow = typeof products.$inferSelect;
 type RequestMeta = Pick<AppRequest, 'clientIp' | 'headers' | 'id'>;
 
 const productUrl = (slug: string) => `/p/${slug}`;
-
-/** A sale price counts only inside its (optional) window. */
-const saleActive = sql`(${productVariants.salePriceMinor} IS NOT NULL
-  AND (${productVariants.saleStartsAt} IS NULL OR ${productVariants.saleStartsAt} <= now())
-  AND (${productVariants.saleEndsAt} IS NULL OR ${productVariants.saleEndsAt} > now()))`;
 
 const TRANSITIONS: Record<
   'publish' | 'archive' | 'restore',
@@ -61,6 +58,7 @@ export class ProductsService {
     private readonly audit: AuditService,
     private readonly inventory: InventoryService,
     private readonly images: ProductImagesService,
+    private readonly revalidator: StorefrontRevalidator,
   ) {}
 
   async list(query: ListQuery): Promise<AdminProductList> {
@@ -84,7 +82,7 @@ export class ProductsService {
           'price_max',
         ),
         onSale:
-          sql<boolean>`coalesce(bool_or(${saleActive}) FILTER (WHERE ${productVariants.isActive}), false)`.as(
+          sql<boolean>`coalesce(bool_or(${saleActiveSql}) FILTER (WHERE ${productVariants.isActive}), false)`.as(
             'on_sale',
           ),
         stockTotal:
@@ -300,11 +298,13 @@ export class ProductsService {
     admin: AdminPrincipal,
     request: RequestMeta,
   ) {
-    return this.write(async (tx) => {
+    let visible: string[] = [];
+    const updated = await this.write(async (tx) => {
       const current = await this.lockAtVersion(id, expectedVersion, tx);
       await this.assertCategories(input, tx);
       await this.assertSkusFree(input, id, tx);
       const slug = await this.resolveSlug(input.slug, input.title, current, tx);
+      if (current.status === 'active') visible = [current.slug, slug];
       if (slug !== current.slug && current.publishedAt) {
         await this.redirect(tx, productUrl(current.slug), productUrl(slug));
       }
@@ -320,6 +320,8 @@ export class ProductsService {
       });
       return this.get(id, tx);
     });
+    if (visible.length > 0) await this.revalidator.catalogChanged(visible);
+    return updated;
   }
 
   async changeStatus(
@@ -329,9 +331,12 @@ export class ProductsService {
     admin: AdminPrincipal,
     request: RequestMeta,
   ) {
-    return this.write(async (tx) => {
+    let visible = null as string | null; // set inside the transaction
+    const changed = await this.write(async (tx) => {
       const current = await this.lockAtVersion(id, expectedVersion, tx);
       const { from, to } = TRANSITIONS[action];
+      // Publishing adds the product to the store; archiving an active one takes it away.
+      if (current.status === 'active' || to === 'active') visible = current.slug;
       if (!from.includes(current.status)) {
         throw new AppError('CONFLICT', `A ${current.status} product can't be moved to ${to}.`);
       }
@@ -347,6 +352,8 @@ export class ProductsService {
       await this.record(tx, admin, request, `product.${action}`, id, { from: current.status, to });
       return this.get(id, tx);
     });
+    if (visible) await this.revalidator.catalogChanged([visible]);
+    return changed;
   }
 
   // ── internals ────────────────────────────────────────────────────────────

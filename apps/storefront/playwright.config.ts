@@ -5,6 +5,7 @@ import {
   API_URL,
   BFF_KEY_STOREFRONT,
   E2E_DATABASE_URL,
+  REVALIDATE_SECRET,
   STOREFRONT_PORT,
 } from './tests/e2e/support/env';
 
@@ -29,7 +30,16 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
-    apiWebServer({ port: API_PORT, databaseUrl: E2E_DATABASE_URL }),
+    apiWebServer({
+      port: API_PORT,
+      databaseUrl: E2E_DATABASE_URL,
+      env: {
+        ADMIN_LOGIN_EMAIL_OTP: 'disabled',
+        // Publishing in the tests refreshes the storefront straight away, as in production.
+        STOREFRONT_REVALIDATE_URL: `http://localhost:${STOREFRONT_PORT}/api/revalidate`,
+        REVALIDATE_SECRET,
+      },
+    }),
     {
       // Run Next.js directly: `pnpm exec` doesn't forward the stop signal on Linux, so teardown hangs.
       command: `node node_modules/next/dist/bin/next start --port ${STOREFRONT_PORT}`,
@@ -37,7 +47,7 @@ export default defineConfig({
       url: `http://localhost:${STOREFRONT_PORT}`,
       reuseExistingServer: false,
       timeout: 120_000,
-      env: { API_URL, BFF_KEY_STOREFRONT },
+      env: { API_URL, BFF_KEY_STOREFRONT, REVALIDATE_SECRET },
     },
   ],
 });
