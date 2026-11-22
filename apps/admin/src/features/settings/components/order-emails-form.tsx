@@ -82,7 +82,7 @@ export function OrderEmailsForm({ initial }: { initial: OrderEmailSettings }) {
         <div className="flex flex-col gap-3 border-t border-line p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-small text-ink-muted" aria-live="polite">
             {onCount} of {ORDER_STATUSES.length} emails on
-            {changed ? ' after you save.' : '. No unsaved changes.'}
+            {changed ? ' once you save.' : '. Everything is saved.'}
           </p>
           <div className="flex items-center gap-3">
             {changed ? (
@@ -96,7 +96,7 @@ export function OrderEmailsForm({ initial }: { initial: OrderEmailSettings }) {
               </Button>
             ) : null}
             <Button type="submit" loading={pending} disabled={!changed}>
-              Save changes
+              Save email settings
             </Button>
           </div>
         </div>
