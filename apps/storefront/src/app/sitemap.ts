@@ -6,6 +6,18 @@ import { site } from '@/lib/site';
 
 export const revalidate = 3600;
 
+/** Help and policy pages (docs/PLAN.md §4.1). */
+const CONTENT_PATHS = [
+  '/about',
+  '/help',
+  '/delivery',
+  '/returns',
+  '/cash-on-delivery',
+  '/contact',
+  '/privacy',
+  '/terms',
+] as const;
+
 const absolute = (path: string) => new URL(path, site.url).toString();
 
 /**
@@ -19,6 +31,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: absolute(`/age/${AGE_GROUP_LABELS[age].slug}`),
       changeFrequency: 'weekly' as const,
       priority: 0.6,
+    })),
+    ...CONTENT_PATHS.map((path) => ({
+      url: absolute(path),
+      changeFrequency: 'monthly' as const,
+      priority: 0.3,
     })),
   ];
 
