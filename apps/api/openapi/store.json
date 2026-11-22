@@ -1312,6 +1312,575 @@
         "tags": [
           "Me"
         ]
+      },
+      "get": {
+        "operationId": "AccountController_orders",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyOrderListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "My orders, newest first",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/orders/{orderNumber}": {
+      "get": {
+        "operationId": "AccountController_order",
+        "parameters": [
+          {
+            "name": "orderNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "One of my orders, with its timeline and address",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/orders/{orderNumber}/cancel": {
+      "post": {
+        "operationId": "AccountController_cancel",
+        "parameters": [
+          {
+            "name": "orderNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyOrderCancelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Cancel my order before it is packed",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/addresses": {
+      "get": {
+        "operationId": "AccountController_addresses",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyAddressListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "My saved addresses, default first",
+        "tags": [
+          "Me"
+        ]
+      },
+      "post": {
+        "operationId": "AccountController_addAddress",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyAddressInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyAddressListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Save an address",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/addresses/{id}": {
+      "put": {
+        "operationId": "AccountController_updateAddress",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyAddressInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyAddressListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Change a saved address",
+        "tags": [
+          "Me"
+        ]
+      },
+      "delete": {
+        "operationId": "AccountController_deleteAddress",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyAddressListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Delete a saved address",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/addresses/{id}/default": {
+      "post": {
+        "operationId": "AccountController_makeDefault",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyAddressListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Use this address by default at checkout",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/profile": {
+      "get": {
+        "operationId": "AccountController_profile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyProfileDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "My name, email, mobile and email preferences",
+        "tags": [
+          "Me"
+        ]
+      },
+      "patch": {
+        "operationId": "AccountController_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyProfileUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyProfileDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Change my name, mobile or email preferences",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/password": {
+      "post": {
+        "operationId": "AccountController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyPasswordChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Change my password; other devices are signed out",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/wishlist": {
+      "get": {
+        "operationId": "AccountController_wishlist",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyWishlistDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "My wishlist as product cards, newest first",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/wishlist/ids": {
+      "get": {
+        "operationId": "AccountController_wishlistIds",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyWishlistIdsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Which products are on my wishlist (for the heart buttons)",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/wishlist/{productId}": {
+      "put": {
+        "operationId": "AccountController_addToWishlist",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyWishlistIdsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Add a product to my wishlist",
+        "tags": [
+          "Me"
+        ]
+      },
+      "delete": {
+        "operationId": "AccountController_removeFromWishlist",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyWishlistIdsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Remove a product from my wishlist",
+        "tags": [
+          "Me"
+        ]
       }
     },
     "/v1/health": {
@@ -3924,6 +4493,693 @@
           "phone"
         ],
         "additionalProperties": false
+      },
+      "MyOrderListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderNumber": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending_confirmation",
+                    "confirmed",
+                    "packed",
+                    "shipped",
+                    "delivery_failed",
+                    "delivered",
+                    "return_requested",
+                    "returned",
+                    "refunded",
+                    "cancelled"
+                  ]
+                },
+                "placedAt": {
+                  "type": "string"
+                },
+                "totalMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "itemCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "thumbnails": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "orderNumber",
+                "status",
+                "placedAt",
+                "totalMinor",
+                "itemCount",
+                "thumbnails"
+              ]
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "pageSize": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "totalPages": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "page",
+              "pageSize",
+              "total",
+              "totalPages"
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "MyOrderDto": {
+        "type": "object",
+        "properties": {
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending_confirmation",
+              "confirmed",
+              "packed",
+              "shipped",
+              "delivery_failed",
+              "delivered",
+              "return_requested",
+              "returned",
+              "refunded",
+              "cancelled"
+            ]
+          },
+          "placedAt": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "variantTitle": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "imageUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "unitPriceMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "lineTotalMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "title",
+                "variantTitle",
+                "imageUrl",
+                "quantity",
+                "unitPriceMinor",
+                "lineTotalMinor"
+              ]
+            }
+          },
+          "subtotalMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "discountMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "shippingMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "totalMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "delivery": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "etaMinDays": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
+              },
+              "etaMaxDays": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
+              },
+              "address": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "area": {
+                    "type": "string"
+                  },
+                  "line1": {
+                    "type": "string"
+                  },
+                  "landmark": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "postalCode": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "region": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fullName",
+                  "phone",
+                  "area",
+                  "line1",
+                  "landmark",
+                  "postalCode",
+                  "region"
+                ],
+                "nullable": true
+              }
+            },
+            "required": [
+              "city",
+              "etaMinDays",
+              "etaMaxDays",
+              "address"
+            ]
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending_confirmation",
+                    "confirmed",
+                    "packed",
+                    "shipped",
+                    "delivery_failed",
+                    "delivered",
+                    "return_requested",
+                    "returned",
+                    "refunded",
+                    "cancelled"
+                  ]
+                },
+                "at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "status",
+                "at"
+              ]
+            }
+          },
+          "courier": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "trackingNumber": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "trackingNumber"
+            ],
+            "nullable": true
+          },
+          "canCancel": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "orderNumber",
+          "status",
+          "placedAt",
+          "customerName",
+          "lines",
+          "subtotalMinor",
+          "discountMinor",
+          "shippingMinor",
+          "totalMinor",
+          "delivery",
+          "timeline",
+          "courier",
+          "canCancel"
+        ]
+      },
+      "MyOrderCancelDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "changed_mind",
+              "ordered_by_mistake",
+              "found_cheaper",
+              "delivery_too_slow",
+              "other"
+            ]
+          },
+          "expectedStatus": {
+            "type": "string",
+            "enum": [
+              "pending_confirmation",
+              "confirmed",
+              "packed",
+              "shipped",
+              "delivery_failed",
+              "delivered",
+              "return_requested",
+              "returned",
+              "refunded",
+              "cancelled"
+            ]
+          }
+        },
+        "required": [
+          "reason",
+          "expectedStatus"
+        ],
+        "additionalProperties": false
+      },
+      "MyAddressListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "label": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "fullName": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "cityId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "region": {
+                  "type": "string"
+                },
+                "area": {
+                  "type": "string"
+                },
+                "line1": {
+                  "type": "string"
+                },
+                "landmark": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "postalCode": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "isDefault": {
+                  "type": "boolean"
+                },
+                "deliverable": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "fullName",
+                "phone",
+                "cityId",
+                "city",
+                "region",
+                "area",
+                "line1",
+                "landmark",
+                "postalCode",
+                "isDefault",
+                "deliverable"
+              ]
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MyAddressInputDto": {
+        "type": "object",
+        "properties": {
+          "cityId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "area": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "line1": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "landmark": {
+            "default": "",
+            "type": "string",
+            "maxLength": 120
+          },
+          "postalCode": {
+            "default": "",
+            "type": "string",
+            "pattern": "^(\\d{5})?$"
+          },
+          "label": {
+            "default": "",
+            "type": "string",
+            "maxLength": 30
+          },
+          "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "isDefault": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cityId",
+          "area",
+          "line1",
+          "fullName",
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "MyProfileDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "emailVerified": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "marketingOptIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "emailVerified",
+          "phone",
+          "marketingOptIn"
+        ]
+      },
+      "MyProfileUpdateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "marketingOptIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "phone",
+          "marketingOptIn"
+        ],
+        "additionalProperties": false
+      },
+      "MyPasswordChangeDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "additionalProperties": false
+      },
+      "MyWishlistDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "image": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "alt": {
+                      "type": "string"
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "srcSet": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "width": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        },
+                        "required": [
+                          "width",
+                          "url"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "alt",
+                    "width",
+                    "height",
+                    "srcSet"
+                  ],
+                  "nullable": true
+                },
+                "priceMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "compareAtMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "nullable": true
+                },
+                "discountPercent": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "nullable": true
+                },
+                "inStock": {
+                  "type": "boolean"
+                },
+                "isNew": {
+                  "type": "boolean"
+                },
+                "isBestseller": {
+                  "type": "boolean"
+                },
+                "hasOptions": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "image",
+                "priceMinor",
+                "compareAtMinor",
+                "discountPercent",
+                "inStock",
+                "isNew",
+                "isBestseller",
+                "hasOptions"
+              ]
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MyWishlistIdsDto": {
+        "type": "object",
+        "properties": {
+          "productIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "productIds"
+        ]
       }
     }
   }

@@ -9,6 +9,7 @@ import { AuthGuard } from './common/security/auth.guard';
 import { RouteInventory } from './common/security/route-inventory';
 import { ConfigModule } from './config/app-config';
 import { DatabaseModule } from './database/database.module';
+import { AccountModule } from './modules/account/account.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CartModule } from './modules/cart/cart.module';
@@ -48,6 +49,7 @@ import { StorefrontModule } from './modules/storefront/storefront-revalidator';
     CartModule,
     CheckoutModule,
     OrdersModule,
+    AccountModule,
     CustomersModule,
     DashboardModule,
     HealthModule,

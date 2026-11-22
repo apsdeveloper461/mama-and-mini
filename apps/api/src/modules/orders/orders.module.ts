@@ -194,6 +194,6 @@ export class OrdersController {
   imports: [SettingsModule, ShippingModule],
   controllers: [OrdersController],
   providers: [OrdersService, OrderNotifications],
-  exports: [OrderNotifications],
+  exports: [OrderNotifications, OrdersService],
 })
 export class OrdersModule {}

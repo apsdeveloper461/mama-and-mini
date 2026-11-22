@@ -1,4 +1,4 @@
-import type { CheckoutQuote, CustomerMe } from '@mm/contracts';
+import type { CheckoutQuote, CustomerMe, MyAddress, MyAddressList } from '@mm/contracts';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { cartOwner } from '@/features/cart/server/cart-session';
@@ -20,12 +20,25 @@ async function profile(): Promise<CustomerMe | null> {
   }
 }
 
+/** Saved addresses the store still delivers to, default first. */
+async function savedAddresses(): Promise<MyAddress[]> {
+  try {
+    const list = await storeApi<MyAddressList>('/v1/me/addresses');
+    return list.data.filter((address) => address.deliverable);
+  } catch (error) {
+    if (error instanceof ApiError) return [];
+    throw error;
+  }
+}
+
 export default async function CheckoutPage() {
   const owner = await cartOwner();
-  const [quoted, cities, me] = await Promise.all([
+  const signedIn = owner.kind === 'customer';
+  const [quoted, cities, me, addresses] = await Promise.all([
     getQuote(null),
     getCities(),
-    owner.kind === 'customer' ? profile() : Promise.resolve(null),
+    signedIn ? profile() : Promise.resolve(null),
+    signedIn ? savedAddresses() : Promise.resolve([]),
   ]);
   const quote: CheckoutQuote | null = quoted.ok ? quoted.quote : null;
   // Nothing to check out: back to the cart, which explains why.
@@ -42,7 +55,8 @@ export default async function CheckoutPage() {
           initialQuote={quote}
           cities={cities}
           prefill={me ? { name: me.name, email: me.email, phone: me.phone } : null}
-          signedIn={owner.kind === 'customer'}
+          signedIn={signedIn}
+          savedAddresses={addresses}
           whatsappBase={whatsappHref()}
         />
       </div>

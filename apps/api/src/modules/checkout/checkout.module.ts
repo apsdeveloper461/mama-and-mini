@@ -152,5 +152,6 @@ export class MeCheckoutController {
   imports: [CartModule, SettingsModule, OrdersModule],
   controllers: [StoreCheckoutController, MeCheckoutController],
   providers: [CheckoutService],
+  exports: [CheckoutService],
 })
 export class CheckoutModule {}

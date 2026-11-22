@@ -577,7 +577,7 @@ export class CheckoutService {
     return keys;
   }
 
-  private async byNumber(orderNumber: string): Promise<OrderRow | null> {
+  async byNumber(orderNumber: string): Promise<OrderRow | null> {
     const [order] = await this.db
       .select()
       .from(orders)
@@ -586,7 +586,8 @@ export class CheckoutService {
     return order ?? null;
   }
 
-  private async view(order: OrderRow, withAddress: boolean): Promise<StoreOrder> {
+  /** The customer-facing view of an order; the full address only for its owner or link holder. */
+  async view(order: OrderRow, withAddress: boolean): Promise<StoreOrder> {
     const [items, events] = await Promise.all([
       this.db
         .select()

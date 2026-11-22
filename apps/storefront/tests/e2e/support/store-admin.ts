@@ -7,7 +7,26 @@ import { API_URL, BFF_KEY_ADMIN, TEST_ADMIN } from './env';
 export class StoreAdmin {
   private constructor(private readonly token: string) {}
 
+  /** The session global setup opened for this run. */
   static async signIn(): Promise<StoreAdmin> {
+    const token = process.env.E2E_ADMIN_TOKEN;
+    if (!token) throw new Error('Global setup did not sign the test admin in');
+    return new StoreAdmin(token);
+  }
+
+  /** Signs the test admin in, allowing a couple of tries while the API finishes starting. */
+  static async createSessionToken(): Promise<string> {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        return await StoreAdmin.login();
+      } catch (error) {
+        if (attempt >= 3) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 2_000));
+      }
+    }
+  }
+
+  private static async login(): Promise<string> {
     const response = await fetch(`${API_URL}/v1/admin/auth/login`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-mm-bff-key': BFF_KEY_ADMIN },
@@ -16,7 +35,7 @@ export class StoreAdmin {
     if (!response.ok) throw new Error(`Admin sign-in failed: ${response.status}`);
     const body = (await response.json()) as { step: string; tokens: { accessToken: string } };
     if (body.step !== 'session') throw new Error('Expected email verification to be off for e2e');
-    return new StoreAdmin(body.tokens.accessToken);
+    return body.tokens.accessToken;
   }
 
   async call<T>(method: string, path: string, body?: unknown): Promise<T> {
