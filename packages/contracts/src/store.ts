@@ -94,12 +94,18 @@ export const announcementSettingSchema = z
   });
 export type AnnouncementSetting = z.input<typeof announcementSettingSchema>;
 
+/** When the homepage photo-review section appears (PLAN §2.4 C8: never with invented reviews). */
+export const reviewsHomepageSettingSchema = z
+  .object({ minApprovedPhotoReviews: z.number().int().min(1).max(50) })
+  .strict();
+
 /** Settings an admin can read and change, and the contract each value follows. */
 export const SETTING_SCHEMAS = {
   'trust.claims': trustClaimsSettingSchema,
   'content.announcement': announcementSettingSchema,
   'checkout.cod': codSettingsSchema,
   'notifications.orderEmails': orderEmailSettingsSchema,
+  'reviews.homepage': reviewsHomepageSettingSchema,
 } as const;
 export type SettingKey = keyof typeof SETTING_SCHEMAS;
 export const SETTING_KEYS = Object.keys(SETTING_SCHEMAS) as SettingKey[];

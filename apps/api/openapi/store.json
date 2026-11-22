@@ -1883,6 +1883,229 @@
         ]
       }
     },
+    "/v1/store/products/{id}/reviews": {
+      "get": {
+        "operationId": "StoreReviewsController_forProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 6,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreReviewPageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A product's approved reviews, newest first, with the star summary",
+        "tags": [
+          "Store"
+        ]
+      }
+    },
+    "/v1/store/reviews/featured": {
+      "get": {
+        "operationId": "StoreReviewsController_featured",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreFeaturedReviewsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Recent approved photo reviews for the homepage; empty until there are enough",
+        "tags": [
+          "Store"
+        ]
+      }
+    },
+    "/v1/me/reviews": {
+      "get": {
+        "operationId": "MyReviewsController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyReviewsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Delivered items waiting for my review, and reviews I have written",
+        "tags": [
+          "Me"
+        ]
+      },
+      "post": {
+        "operationId": "MyReviewsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyReviewCreateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyReviewsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Review a delivered item; it is published once staff approve it",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/reviews/uploads": {
+      "post": {
+        "operationId": "MyReviewsController_createUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewPhotoUploadRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewUploadTargetDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "A short-lived URL to upload one review photo directly to storage",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/reviews/photos": {
+      "post": {
+        "operationId": "MyReviewsController_finishPhoto",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewPhotoFinishDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewPhotoDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Check and re-encode an uploaded photo; it stays private until approved",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
     "/v1/health": {
       "get": {
         "operationId": "HealthController_live",
@@ -5180,6 +5403,586 @@
         "required": [
           "productIds"
         ]
+      },
+      "StoreReviewPageDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "rating": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "title": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "body": {
+                  "type": "string"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "displayCity": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "variantTitle": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "photos": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "alt": {
+                        "type": "string"
+                      },
+                      "width": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "height": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "srcSet": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "width": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "url": {
+                              "type": "string",
+                              "format": "uri"
+                            }
+                          },
+                          "required": [
+                            "width",
+                            "url"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "alt",
+                      "width",
+                      "height",
+                      "srcSet"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "rating",
+                "title",
+                "body",
+                "displayName",
+                "displayCity",
+                "variantTitle",
+                "createdAt",
+                "photos"
+              ]
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "pageSize": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "totalPages": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "page",
+              "pageSize",
+              "total",
+              "totalPages"
+            ]
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "average": {
+                "type": "number",
+                "nullable": true
+              },
+              "distribution": {
+                "minItems": 5,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "photoCount": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "count",
+              "average",
+              "distribution",
+              "photoCount"
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "summary"
+        ]
+      },
+      "StoreFeaturedReviewsDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "rating": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "title": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "body": {
+                  "type": "string"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "displayCity": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "variantTitle": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "photos": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "alt": {
+                        "type": "string"
+                      },
+                      "width": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "height": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "srcSet": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "width": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "url": {
+                              "type": "string",
+                              "format": "uri"
+                            }
+                          },
+                          "required": [
+                            "width",
+                            "url"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "alt",
+                      "width",
+                      "height",
+                      "srcSet"
+                    ]
+                  }
+                },
+                "product": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "slug"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "rating",
+                "title",
+                "body",
+                "displayName",
+                "displayCity",
+                "variantTitle",
+                "createdAt",
+                "photos",
+                "product"
+              ]
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MyReviewsDto": {
+        "type": "object",
+        "properties": {
+          "toReview": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderItemId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "orderNumber": {
+                  "type": "string"
+                },
+                "deliveredAt": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "variantTitle": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "imageUrl": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "orderItemId",
+                "orderNumber",
+                "deliveredAt",
+                "title",
+                "variantTitle",
+                "imageUrl"
+              ]
+            }
+          },
+          "written": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "orderNumber": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "variantTitle": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "imageUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "productSlug": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "rating": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "reviewTitle": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "body": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "approved",
+                    "rejected"
+                  ]
+                },
+                "rejectionReason": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "photoCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "orderNumber",
+                "title",
+                "variantTitle",
+                "imageUrl",
+                "productSlug",
+                "rating",
+                "reviewTitle",
+                "body",
+                "status",
+                "rejectionReason",
+                "photoCount",
+                "createdAt"
+              ]
+            }
+          },
+          "remainingToday": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "toReview",
+          "written",
+          "remainingToday"
+        ]
+      },
+      "ReviewPhotoUploadRequestDto": {
+        "type": "object",
+        "properties": {
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "exclusiveMinimum": true,
+            "maximum": 10485760,
+            "minimum": 0
+          }
+        },
+        "required": [
+          "contentType",
+          "size"
+        ],
+        "additionalProperties": false
+      },
+      "ReviewUploadTargetDto": {
+        "type": "object",
+        "properties": {
+          "uploadUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "PUT"
+            ]
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "uploadToken": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "uploadUrl",
+          "method",
+          "headers",
+          "uploadToken",
+          "expiresAt"
+        ]
+      },
+      "ReviewPhotoFinishDto": {
+        "type": "object",
+        "properties": {
+          "uploadToken": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "uploadToken"
+        ],
+        "additionalProperties": false
+      },
+      "ReviewPhotoDto": {
+        "type": "object",
+        "properties": {
+          "photoToken": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "height": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "photoToken",
+          "width",
+          "height"
+        ]
+      },
+      "MyReviewCreateDto": {
+        "type": "object",
+        "properties": {
+          "orderItemId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "default": null,
+            "nullable": true
+          },
+          "body": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 2000
+          },
+          "photoTokens": {
+            "default": [],
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 2000
+            }
+          },
+          "photoConsent": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "orderItemId",
+          "rating",
+          "body"
+        ],
+        "additionalProperties": false
       }
     }
   }

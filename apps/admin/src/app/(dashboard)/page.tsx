@@ -156,7 +156,13 @@ export default async function OverviewPage() {
       });
     }
   }
-  const visibleAttention = canOrders ? attention : [];
+  const visibleAttention = canOrders ? [...attention] : [];
+  if (data && data.pendingReviews > 0 && can(me, 'review:moderate')) {
+    visibleAttention.push({
+      label: `${data.pendingReviews} ${data.pendingReviews === 1 ? 'review' : 'reviews'} waiting for approval`,
+      href: '/reviews',
+    });
+  }
   const weekTotal = data?.week.reduce((sum, day) => sum + day.bookedMinor, 0) ?? 0;
   const weekMax = Math.max(1, ...(data?.week.map((day) => day.orders) ?? [1]));
   const setupLeft = SETUP_STEPS.filter((step) => !(data && step.done?.(data.setup)));

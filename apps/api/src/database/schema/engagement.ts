@@ -12,7 +12,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { createdAt, id, tstz, updatedAt } from './_columns';
-import { products } from './catalog';
+import { products, type ImageRendition } from './catalog';
 import { orderItems } from './commerce';
 import { reviewStatusEnum } from './enums';
 import { customers } from './identity';
@@ -59,7 +59,7 @@ export const reviewPhotos = pgTable(
       .references(() => reviews.id, { onDelete: 'cascade' }),
     storageKey: text('storage_key').notNull(),
     publicKey: text('public_key'),
-    renditions: jsonb('renditions').notNull().default([]),
+    renditions: jsonb('renditions').$type<ImageRendition[]>().notNull().default([]),
     width: integer('width'),
     height: integer('height'),
     position: smallint('position').notNull().default(0),

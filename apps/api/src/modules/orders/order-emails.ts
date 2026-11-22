@@ -16,6 +16,8 @@ export interface OrderEmailInput {
   courier: { name: string; trackingNumber: string } | null;
   etaDays: { min: number; max: number } | null;
   customerMessage: string | null;
+  /** Where a signed-in customer reviews what they bought; used by the delivered email. */
+  reviewLink?: string | null;
 }
 
 type Copy = { subject: string; title: string; body: string[] };
@@ -73,6 +75,11 @@ function copyFor(input: OrderEmailInput): Copy {
         body: [
           `Order ${n} has been delivered. We hope you love it!`,
           "If anything isn't right, tell us within the return window and we'll make it right.",
+          ...(input.reviewLink
+            ? [
+                'When you have a minute, a short review (a photo too, if you like) helps other moms choose.',
+              ]
+            : []),
         ],
       };
     case 'return_requested':
@@ -114,7 +121,12 @@ export function orderStatusEmail(input: OrderEmailInput): Email {
   const copy = copyFor(input);
   const message = input.customerMessage?.trim() || null;
   const paragraphs = [`Hi ${input.name},`, ...copy.body, ...(message ? [message] : [])];
-  const text = `${paragraphs.join('\n\n')}\n\nTrack your order: ${input.trackLink}\n\nWith love,\nMama & Mini\n`;
+  // The delivered email's one action becomes "Write a review" for customers with an account.
+  const action =
+    input.status === 'delivered' && input.reviewLink
+      ? { label: 'Write a review', href: input.reviewLink }
+      : { label: 'Track your order', href: input.trackLink };
+  const text = `${paragraphs.join('\n\n')}\n\n${action.label}: ${action.href}\n\nWith love,\nMama & Mini\n`;
   const paragraph = (p: string) => `<p style="margin:0 0 12px">${escapeHtml(p)}</p>`;
   const html = emailLayout(
     copy.title,
@@ -122,7 +134,7 @@ export function orderStatusEmail(input: OrderEmailInput): Email {
       message
         ? `<p style="margin:0 0 12px;padding:12px;border-radius:12px;background:${palette['rose-50']}">${escapeHtml(message)}</p>`
         : ''
-    }${emailButton('Track your order', input.trackLink)}`,
+    }${emailButton(action.label, action.href)}`,
   );
   return { subject: copy.subject, text, html };
 }

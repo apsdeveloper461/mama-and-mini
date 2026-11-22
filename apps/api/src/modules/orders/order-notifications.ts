@@ -99,6 +99,8 @@ export class OrderNotifications {
           ? { min: zone.etaMinDays, max: zone.etaMaxDays }
           : null,
       customerMessage: payload.customerMessage,
+      // Reviews are written from the account, so only orders placed while signed in get the link.
+      reviewLink: order.customerId ? `${this.config.env.STOREFRONT_APP_URL}/account/reviews` : null,
     });
 
     await this.db

@@ -6,17 +6,19 @@ import { ProductRow } from '@/features/catalog/components/product-row';
 import { MamaCareBanner, MiniWorldBanner } from '@/features/home/audience-banners';
 import { CategoryCircles } from '@/features/home/category-circles';
 import { Hero } from '@/features/home/hero';
+import { PhotoReviews } from '@/features/home/photo-reviews';
 import { TrustStrip } from '@/features/home/trust-strip';
+import { getFeaturedReviews } from '@/features/reviews/server/review-data';
 import { getHome, getSite } from '@/lib/store-data';
 import { enabledTrustClaims } from '@/lib/trust';
 
 /**
  * Homepage in the brand guide's order (docs/PLAN.md §5.4). Product rows come from the catalog and
  * disappear when empty; until anything is marked Popular, New Arrivals takes the Bestsellers slot.
- * Photo reviews join with the reviews feature, and only once there are enough genuine ones.
+ * Customer photo reviews appear only once there are enough genuine, approved ones.
  */
 export default async function HomePage() {
-  const [site, home] = await Promise.all([getSite(), getHome()]);
+  const [site, home, featured] = await Promise.all([getSite(), getHome(), getFeaturedReviews()]);
   const leadRow =
     home.bestsellers.length > 0
       ? {
@@ -50,6 +52,7 @@ export default async function HomePage() {
         products={home.underRs999}
         className="bg-deal lg:rounded-xl"
       />
+      <PhotoReviews reviews={featured.data} />
 
       <section
         aria-labelledby="promise-heading"

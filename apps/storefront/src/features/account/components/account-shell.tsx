@@ -1,11 +1,12 @@
 import { cn } from '@mm/ui/server';
-import { Heart, LayoutGrid, MapPin, Package, UserRound } from 'lucide-react';
+import { Heart, LayoutGrid, MapPin, Package, Star, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 const SECTIONS = [
   { href: '/account', label: 'Overview', icon: LayoutGrid },
   { href: '/account/orders', label: 'Orders', icon: Package },
+  { href: '/account/reviews', label: 'Reviews', icon: Star },
   { href: '/account/addresses', label: 'Addresses', icon: MapPin },
   { href: '/account/wishlist', label: 'Wishlist', icon: Heart },
   { href: '/account/profile', label: 'Profile', icon: UserRound },
