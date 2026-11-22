@@ -18,6 +18,7 @@ import { ImportsModule } from './modules/imports/imports.module';
 import { JobsModule } from './modules/jobs/jobs.module';
 import { MediaModule } from './modules/media/media.module';
 import { SettingsModule } from './modules/settings/settings.module';
+import { ShippingModule } from './modules/shipping/shipping.module';
 import { StoreModule } from './modules/store/store.module';
 import { StorefrontModule } from './modules/storefront/storefront-revalidator';
 
@@ -38,6 +39,7 @@ import { StorefrontModule } from './modules/storefront/storefront-revalidator';
     ImportsModule,
     SettingsModule,
     StoreModule,
+    ShippingModule,
     HealthModule,
   ],
   providers: [

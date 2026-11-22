@@ -6,22 +6,14 @@ import {
   type StoreProductList,
 } from '@mm/contracts';
 import { cache } from 'react';
-import { ApiError, publicApiFetch } from '@/lib/api/server';
+import { nullIfNotFound, publicApiFetch } from '@/lib/api/server';
 import { REFRESH_SECONDS } from '@/lib/store-data';
 import { apiQuery, type ListingScope, type ListingState } from '../listing-params';
 
 /** Catalog reads are shared by every visitor and refreshed when staff change the catalog. */
 const CATALOG_CACHE = { revalidate: REFRESH_SECONDS, tags: [STORE_CACHE_TAGS.catalog] };
 
-/** A 404 from the API means "no such page" here; anything else is a real error. */
-async function orNull<T>(load: () => Promise<T>): Promise<T | null> {
-  try {
-    return await load();
-  } catch (error) {
-    if (error instanceof ApiError && error.problem.status === 404) return null;
-    throw error;
-  }
-}
+const orNull = nullIfNotFound;
 
 export const getCategory = cache((path: string) =>
   orNull(() =>

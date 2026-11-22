@@ -6,6 +6,8 @@ import {
   type StoreCategory,
   type StoreCollection,
   type StoreProductCard,
+  type StoreProductDetail,
+  type StoreSitemap,
   type StoreProductFilters,
   type StoreProductList,
   type StoreSort,
@@ -21,17 +23,19 @@ import {
   collections,
   productCategories,
   productImages,
+  productOptions,
   products,
   productVariants,
   slugRedirects,
 } from '../../database/schema';
-import { effectivePriceSql, saleActiveSql } from '../catalog/pricing';
+import { effectivePrice, effectivePriceSql, saleActiveSql, saleIsActive } from '../catalog/pricing';
 import {
   toStoreCard,
   toStoreImage,
   type CardImage,
   type CardVariant,
 } from '../catalog/store-cards';
+import { discountPercent } from '@mm/utils';
 import { thumbnailUrl } from '../media/renditions';
 import { MEDIA_BUCKET, OBJECT_STORAGE, type ObjectStorage } from '../media/storage';
 
@@ -41,6 +45,7 @@ type FilterName = 'age' | 'price' | 'inStock' | 'onSale';
 export type ListOptions = { facets?: boolean };
 
 const SUGGESTED_PRODUCTS = 5;
+const RELATED_PRODUCTS = 8;
 const SUGGESTED_CATEGORIES = 3;
 /** How closely a typed word must resemble a title word to count as a (misspelt) match. */
 const FUZZY_MATCH = 0.45;
@@ -267,8 +272,148 @@ export class StoreCatalogService {
       if (!row) break;
       current = row.to;
     }
-    if (current === path) throw AppError.notFound('No redirect for that address.');
+    if (current === path) {
+      // A product taken off sale sends shoppers to its category rather than a dead end.
+      const archivedIn = await this.archivedProductCategory(path);
+      if (archivedIn) return { to: `/c/${archivedIn}` };
+      throw AppError.notFound('No redirect for that address.');
+    }
     return { to: current };
+  }
+
+  /** Live products, visible categories (under visible parents) and visible collections. */
+  async sitemap(): Promise<StoreSitemap> {
+    const [productRows, categoryRows, collectionRows] = await Promise.all([
+      this.db
+        .select({ slug: products.slug, updatedAt: products.updatedAt })
+        .from(products)
+        .where(
+          and(
+            eq(products.status, 'active'),
+            exists(
+              this.db
+                .select({ one: sql`1` })
+                .from(productVariants)
+                .where(
+                  and(
+                    eq(productVariants.productId, products.id),
+                    eq(productVariants.isActive, true),
+                  ),
+                ),
+            ),
+          ),
+        )
+        .orderBy(asc(products.slug)),
+      this.db
+        .select({ path: categories.path, updatedAt: categories.updatedAt })
+        .from(categories)
+        .where(eq(categories.isVisible, true))
+        .orderBy(asc(categories.path)),
+      this.db
+        .select({ slug: collections.slug, updatedAt: collections.updatedAt })
+        .from(collections)
+        .where(eq(collections.isVisible, true))
+        .orderBy(asc(collections.sortOrder)),
+    ]);
+    const visible = new Set(categoryRows.map((row) => row.path));
+    const ancestorsVisible = (path: string) =>
+      path.split('/').every((_, index, parts) => visible.has(parts.slice(0, index + 1).join('/')));
+    return {
+      products: productRows.map((row) => ({ ...row, updatedAt: row.updatedAt.toISOString() })),
+      categories: categoryRows
+        .filter((row) => ancestorsVisible(row.path))
+        .map((row) => ({ ...row, updatedAt: row.updatedAt.toISOString() })),
+      collections: collectionRows.map((row) => ({
+        ...row,
+        updatedAt: row.updatedAt.toISOString(),
+      })),
+    };
+  }
+
+  /** The product page: sellable variants with honest prices and stock, photos, trail and related. */
+  async product(slug: string): Promise<StoreProductDetail> {
+    const [product] = await this.db
+      .select()
+      .from(products)
+      .where(and(eq(products.slug, slug), eq(products.status, 'active')))
+      .limit(1);
+    if (!product) throw AppError.notFound('Product not found.');
+
+    const [variantRows, optionRows, imageRows, primaryRows] = await Promise.all([
+      this.db
+        .select()
+        .from(productVariants)
+        .where(and(eq(productVariants.productId, product.id), eq(productVariants.isActive, true)))
+        .orderBy(asc(productVariants.position), asc(productVariants.createdAt)),
+      this.db
+        .select({ name: productOptions.name, values: productOptions.values })
+        .from(productOptions)
+        .where(eq(productOptions.productId, product.id))
+        .orderBy(asc(productOptions.position)),
+      this.db
+        .select()
+        .from(productImages)
+        .where(eq(productImages.productId, product.id))
+        .orderBy(asc(productImages.position)),
+      this.db
+        .select({ path: categories.path })
+        .from(productCategories)
+        .innerJoin(categories, eq(categories.id, productCategories.categoryId))
+        .where(
+          and(eq(productCategories.productId, product.id), eq(productCategories.isPrimary, true)),
+        )
+        .limit(1),
+    ]);
+    if (variantRows.length === 0) throw AppError.notFound('Product not found.');
+
+    const now = new Date();
+    const publicUrl = (key: string) => this.storage.publicUrl(MEDIA_BUCKET, key);
+    const summary = toStoreCard(product, variantRows, null, now)!;
+    const category = primaryRows[0] ? await this.visibleCategory(primaryRows[0].path) : null;
+
+    return {
+      id: product.id,
+      slug: product.slug,
+      title: product.title,
+      brand: product.brand,
+      shortDescription: product.shortDescription,
+      descriptionHtml: product.descriptionHtml,
+      images: imageRows.flatMap((image) => {
+        const store = toStoreImage(image, publicUrl);
+        return store ? [{ ...store, variantId: image.variantId }] : [];
+      }),
+      options: optionRows,
+      variants: variantRows.map((variant) => {
+        const onSale = saleIsActive(variant, now);
+        const price = effectivePrice(variant, now);
+        return {
+          id: variant.id,
+          title: variant.title,
+          optionValues: variant.optionValues,
+          priceMinor: price,
+          compareAtMinor: onSale ? variant.priceMinor : null,
+          discountPercent: onSale ? discountPercent(variant.priceMinor, price) : null,
+          inStock: variant.stockOnHand > 0,
+          fewLeft:
+            variant.stockOnHand > 0 && variant.stockOnHand <= variant.lowStockThreshold
+              ? variant.stockOnHand
+              : null,
+        };
+      }),
+      ageGroups: product.ageGroups,
+      category: category
+        ? { name: category.name, path: category.path, audience: category.audience }
+        : null,
+      breadcrumb: category
+        ? [...category.ancestors, { name: category.name, path: category.path }]
+        : [],
+      isNew: summary.isNew,
+      isBestseller: summary.isBestseller,
+      sizeChart: product.sizeChart ?? null,
+      seoTitle: product.seoTitle,
+      seoDescription: product.seoDescription,
+      related: category ? await this.related(product.id, category) : [],
+    };
   }
 
   /** Cards for these products, built from their sellable variants and main photo. */
@@ -472,6 +617,52 @@ export class StoreCatalogService {
       .groupBy(categories.path);
     const byPath = new Map(counts.map((row) => [row.path, row.count]));
     return options.map((option) => ({ ...option, count: byPath.get(option.path) ?? 0 }));
+  }
+
+  /** The category if shoppers can see it, else null (a hidden category isn't linked to). */
+  private async visibleCategory(path: string): Promise<StoreCategory | null> {
+    try {
+      return await this.category(path);
+    } catch (error) {
+      if (error instanceof AppError && error.status === 404) return null;
+      throw error;
+    }
+  }
+
+  /** "You may also like": the same category first, its top level when that is too thin. */
+  private async related(productId: string, category: StoreCategory): Promise<StoreProductCard[]> {
+    const pick = async (path: string) =>
+      (
+        await this.list(
+          { category: path, page: 1, pageSize: RELATED_PRODUCTS + 1, inStock: true },
+          { facets: false },
+        )
+      ).data.filter((card) => card.id !== productId);
+    let cards = await pick(category.path);
+    const top = category.ancestors[0]?.path;
+    if (cards.length < 4 && top) {
+      const seen = new Set(cards.map((card) => card.id));
+      cards = [...cards, ...(await pick(top)).filter((card) => !seen.has(card.id))];
+    }
+    return cards.slice(0, RELATED_PRODUCTS);
+  }
+
+  /** For an archived product's address: the visible primary category to send shoppers to. */
+  private async archivedProductCategory(path: string): Promise<string | null> {
+    const slug = path.startsWith('/p/') ? path.slice('/p/'.length) : '';
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return null;
+    const [row] = await this.db
+      .select({ path: categories.path })
+      .from(products)
+      .innerJoin(
+        productCategories,
+        and(eq(productCategories.productId, products.id), eq(productCategories.isPrimary, true)),
+      )
+      .innerJoin(categories, eq(categories.id, productCategories.categoryId))
+      .where(and(eq(products.slug, slug), eq(products.status, 'archived')))
+      .limit(1);
+    if (!row) return null;
+    return (await this.visibleCategory(row.path))?.path ?? null;
   }
 
   private async requireCategory(path: string): Promise<void> {

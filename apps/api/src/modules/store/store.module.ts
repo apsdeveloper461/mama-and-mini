@@ -5,11 +5,13 @@ import {
   storeCategorySchema,
   storeCollectionSchema,
   storeHomeSchema,
+  storeProductDetailSchema,
   storeProductListSchema,
   storeProductQuerySchema,
   storeRedirectQuerySchema,
   storeRedirectSchema,
   storeSiteSchema,
+  storeSitemapSchema,
   storeSuggestionsSchema,
   storeSuggestQuerySchema,
 } from '@mm/contracts';
@@ -25,12 +27,14 @@ class StoreSiteDto extends createZodDto(storeSiteSchema) {}
 class StoreHomeDto extends createZodDto(storeHomeSchema) {}
 class StoreProductQueryDto extends createZodDto(storeProductQuerySchema) {}
 class StoreProductListDto extends createZodDto(storeProductListSchema) {}
+class StoreProductDetailDto extends createZodDto(storeProductDetailSchema) {}
 class StoreCategoryDto extends createZodDto(storeCategorySchema) {}
 class StoreCollectionDto extends createZodDto(storeCollectionSchema) {}
 class StoreSuggestQueryDto extends createZodDto(storeSuggestQuerySchema) {}
 class StoreSuggestionsDto extends createZodDto(storeSuggestionsSchema) {}
 class StoreRedirectQueryDto extends createZodDto(storeRedirectQuerySchema) {}
 class StoreRedirectDto extends createZodDto(storeRedirectSchema) {}
+class StoreSitemapDto extends createZodDto(storeSitemapSchema) {}
 
 /**
  * Public storefront reads. The storefront caches most of them and the API tells it when to refresh
@@ -70,6 +74,17 @@ export class StoreController {
     return this.catalog.list(query);
   }
 
+  @Get('products/:slug')
+  @Public()
+  @ApiOperation({ summary: 'A product page: variants, photos, trail and related products' })
+  @ApiOkResponse({ type: StoreProductDetailDto })
+  product(@Param('slug') slug: string) {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 120) {
+      throw AppError.notFound('Product not found.');
+    }
+    return this.catalog.product(slug);
+  }
+
   @Get('categories/*path')
   @Public()
   @ApiOperation({ summary: 'A visible category with its trail and subcategories' })
@@ -96,6 +111,14 @@ export class StoreController {
   @ApiOkResponse({ type: StoreSuggestionsDto })
   suggest(@Query() query: StoreSuggestQueryDto) {
     return this.catalog.suggest(query.q);
+  }
+
+  @Get('sitemap')
+  @Public()
+  @ApiOperation({ summary: 'Every live product, category and collection address for the sitemap' })
+  @ApiOkResponse({ type: StoreSitemapDto })
+  sitemap() {
+    return this.catalog.sitemap();
   }
 
   @Get('redirects')
