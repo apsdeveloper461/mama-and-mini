@@ -1,0 +1,15 @@
+# Never upload local secrets, test output or build caches with `vercel deploy` (docs/runbooks/vercel.md).
+.env
+.env.*
+!.env.example
+.claude/
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/test-results
+**/playwright-report
+**/.local-storage
+**/*.tsbuildinfo
+apps/admin/playwright/
+docs/brand/
