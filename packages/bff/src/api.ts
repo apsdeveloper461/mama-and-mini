@@ -39,6 +39,8 @@ export interface BffCall {
   cache?: RequestInit['cache'];
   /** Next.js data-cache options for cacheable public reads. */
   next?: { revalidate?: number | false; tags?: string[] };
+  /** Extra request headers, such as the guest cart token. */
+  headers?: Record<string, string>;
 }
 
 /**
@@ -65,6 +67,7 @@ export async function callApiRaw(
       ...(userAgent ? { 'user-agent': userAgent } : {}),
       ...(requestId ? { 'x-request-id': requestId } : {}),
       ...(call.accessToken ? { authorization: `Bearer ${call.accessToken}` } : {}),
+      ...call.headers,
     },
     ...(call.body !== undefined ? { body: JSON.stringify(call.body) } : {}),
     ...(call.cache ? { cache: call.cache } : {}),

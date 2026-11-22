@@ -681,6 +681,396 @@
         ]
       }
     },
+    "/v1/store/cart": {
+      "get": {
+        "operationId": "StoreCartController_get",
+        "parameters": [
+          {
+            "name": "x-mm-cart-token",
+            "in": "header",
+            "description": "The guest's cart token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-mm-cart-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreCartDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A guest's cart with current prices and stock",
+        "tags": [
+          "Store"
+        ]
+      }
+    },
+    "/v1/store/cart/items": {
+      "post": {
+        "operationId": "StoreCartController_add",
+        "parameters": [
+          {
+            "name": "x-mm-cart-token",
+            "in": "header",
+            "description": "The guest's cart token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-mm-cart-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CartItemInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreCartWithTokenDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Add to the cart; the first add creates it and returns its token",
+        "tags": [
+          "Store"
+        ]
+      }
+    },
+    "/v1/store/cart/items/{variantId}": {
+      "patch": {
+        "operationId": "StoreCartController_update",
+        "parameters": [
+          {
+            "name": "x-mm-cart-token",
+            "in": "header",
+            "description": "The guest's cart token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "variantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-mm-cart-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CartItemUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreCartDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change how many of an item",
+        "tags": [
+          "Store"
+        ]
+      },
+      "delete": {
+        "operationId": "StoreCartController_remove",
+        "parameters": [
+          {
+            "name": "x-mm-cart-token",
+            "in": "header",
+            "description": "The guest's cart token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "variantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-mm-cart-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreCartDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remove an item",
+        "tags": [
+          "Store"
+        ]
+      }
+    },
+    "/v1/me/cart": {
+      "get": {
+        "operationId": "MeCartController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreCartDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "My cart with current prices and stock",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/cart/items": {
+      "post": {
+        "operationId": "MeCartController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CartItemInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreCartDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Add to my cart",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/cart/items/{variantId}": {
+      "patch": {
+        "operationId": "MeCartController_update",
+        "parameters": [
+          {
+            "name": "variantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CartItemUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreCartDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Change how many of an item in my cart",
+        "tags": [
+          "Me"
+        ]
+      },
+      "delete": {
+        "operationId": "MeCartController_remove",
+        "parameters": [
+          {
+            "name": "variantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreCartDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Remove an item from my cart",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/me/cart/merge": {
+      "post": {
+        "operationId": "MeCartController_merge",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CartMergeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreCartDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer": []
+          },
+          {
+            "bff-key": []
+          }
+        ],
+        "summary": "Move a guest cart into my cart after signing in",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
     "/v1/health": {
       "get": {
         "operationId": "HealthController_live",
@@ -2473,6 +2863,265 @@
           "etaMinDays",
           "etaMaxDays"
         ]
+      },
+      "StoreCartDto": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "variantId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "productId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "variantTitle": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "imageUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "unitPriceMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "compareAtMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "nullable": true
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "available": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "reduced",
+                    "unavailable"
+                  ]
+                },
+                "lineTotalMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "variantId",
+                "productId",
+                "slug",
+                "title",
+                "variantTitle",
+                "imageUrl",
+                "unitPriceMinor",
+                "compareAtMinor",
+                "quantity",
+                "available",
+                "status",
+                "lineTotalMinor"
+              ]
+            }
+          },
+          "itemCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "subtotalMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "hasIssues": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lines",
+          "itemCount",
+          "subtotalMinor",
+          "hasIssues"
+        ]
+      },
+      "CartItemInputDto": {
+        "type": "object",
+        "properties": {
+          "variantId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "variantId",
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "StoreCartWithTokenDto": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "variantId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "productId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "variantTitle": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "imageUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "unitPriceMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "compareAtMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "nullable": true
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "available": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "reduced",
+                    "unavailable"
+                  ]
+                },
+                "lineTotalMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "variantId",
+                "productId",
+                "slug",
+                "title",
+                "variantTitle",
+                "imageUrl",
+                "unitPriceMinor",
+                "compareAtMinor",
+                "quantity",
+                "available",
+                "status",
+                "lineTotalMinor"
+              ]
+            }
+          },
+          "itemCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "subtotalMinor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "hasIssues": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lines",
+          "itemCount",
+          "subtotalMinor",
+          "hasIssues"
+        ]
+      },
+      "CartItemUpdateDto": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "CartMergeDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false
       }
     }
   }

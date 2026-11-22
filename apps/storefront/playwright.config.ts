@@ -1,3 +1,4 @@
+import { rmSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 import { apiWebServer } from '@mm/test-utils';
 import {
@@ -8,6 +9,13 @@ import {
   REVALIDATE_SECRET,
   STOREFRONT_PORT,
 } from './tests/e2e/support/env';
+
+// Every run gets a fresh database, so data the storefront cached in an earlier run (product and
+// city ids) must go before its server starts; Playwright starts web servers before global setup.
+// Test workers load this file too, so only the runner clears it.
+if (!process.env.TEST_WORKER_INDEX) {
+  rmSync('.next/cache/fetch-cache', { recursive: true, force: true });
+}
 
 /**
  * Responsive, accessibility and interaction checks against production builds of the storefront and

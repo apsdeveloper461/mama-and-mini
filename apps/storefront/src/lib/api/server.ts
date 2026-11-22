@@ -18,18 +18,28 @@ function target(): BffTarget {
  */
 export async function storeApi<T>(
   path: string,
-  init: { method?: string; body?: unknown; auth?: boolean } = {},
+  init: {
+    method?: string;
+    body?: unknown;
+    auth?: boolean;
+    /** Use this access token instead of the cookie (right after a refresh or sign-in). */
+    accessToken?: string;
+    headers?: Record<string, string>;
+  } = {},
 ): Promise<T> {
   // Reading the request first also marks the page as dynamic, so builds never prerender it.
   const incoming = await headers();
   const accessToken =
-    init.auth === false ? undefined : (await cookies()).get(SESSION_COOKIES.access)?.value;
+    init.auth === false
+      ? undefined
+      : (init.accessToken ?? (await cookies()).get(SESSION_COOKIES.access)?.value);
   return callApi<T>(target(), path, {
     method: init.method,
     body: init.body,
     accessToken,
     incoming,
     cache: 'no-store',
+    headers: init.headers,
   });
 }
 

@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next';
 import { Fredoka, Playfair_Display, Poppins } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { AnnouncementBar } from '@/components/layout/announcement-bar';
+import { CartProvider } from '@/features/cart/components/cart-provider';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { TrustBar } from '@/components/layout/trust-bar';
@@ -61,24 +62,26 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         />
       </head>
       <body className="flex min-h-dvh flex-col">
-        <SkipLink />
-        {announcement ? (
-          <AnnouncementBar text={announcement.text} href={announcement.href} />
-        ) : null}
-        <SiteHeader categories={categories} whatsappHref={whatsapp} />
-        <TrustBar
-          claims={enabledTrustClaims(trustClaims).map(({ key, title, href }) => ({
-            key,
-            title,
-            href,
-          }))}
-        />
-        <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-          {children}
-        </main>
-        <SiteFooter whatsappHref={whatsapp} />
-        {whatsapp ? <WhatsAppFab href={whatsapp} /> : null}
-        <Toaster />
+        <CartProvider>
+          <SkipLink />
+          {announcement ? (
+            <AnnouncementBar text={announcement.text} href={announcement.href} />
+          ) : null}
+          <SiteHeader categories={categories} whatsappHref={whatsapp} />
+          <TrustBar
+            claims={enabledTrustClaims(trustClaims).map(({ key, title, href }) => ({
+              key,
+              title,
+              href,
+            }))}
+          />
+          <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+            {children}
+          </main>
+          <SiteFooter whatsappHref={whatsapp} />
+          {whatsapp ? <WhatsAppFab href={whatsapp} /> : null}
+          <Toaster />
+        </CartProvider>
       </body>
     </html>
   );

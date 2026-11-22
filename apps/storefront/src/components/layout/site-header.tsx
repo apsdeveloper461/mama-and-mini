@@ -1,9 +1,10 @@
 'use client';
 
 import { IconButton, cn } from '@mm/ui';
-import { Heart, Search, ShoppingBag, User } from 'lucide-react';
+import { Heart, Search, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { CartLink } from '@/features/cart/components/cart-link';
 import { SearchBox } from '@/features/catalog/components/search-box';
 import { useHideOnScroll } from '@/hooks/use-hide-on-scroll';
 import type { NavCategory } from '@/lib/site';
@@ -64,11 +65,7 @@ export function SiteHeader({
               <Heart />
             </Link>
           </IconButton>
-          <IconButton label="Cart" asChild>
-            <Link href="/cart">
-              <ShoppingBag />
-            </Link>
-          </IconButton>
+          <CartLink />
         </nav>
       </div>
       <MegaMenu categories={categories} />
