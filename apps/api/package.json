@@ -19,8 +19,8 @@
     "check:function": "node --no-experimental-require-module -e \"require('./api/index.js')\""
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1175.0",
-    "@aws-sdk/s3-request-presigner": "^3.1175.0",
+    "@aws-sdk/client-s3": "^3.1176.0",
+    "@aws-sdk/s3-request-presigner": "^3.1176.0",
     "@mm/contracts": "workspace:*",
     "@mm/design-tokens": "workspace:*",
     "@mm/utils": "workspace:*",
@@ -44,7 +44,7 @@
     "postgres": "^3.4.9",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.5",
     "zod": "^4.1.0"
   },
   "devDependencies": {
