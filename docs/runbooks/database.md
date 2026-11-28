@@ -29,6 +29,8 @@ postgres://mm_api.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:65
 
 ## 3. Job scheduler (pg_cron + pg_net)
 
+On Neon (no `pg_net`), use Upstash QStash instead: see docs/runbooks/scheduler.md.
+
 The API has no long-running worker. Supabase calls the jobs tick every minute and runs the retention cleanup daily. In the SQL editor (replace the URL and secret per environment):
 
 ```sql
