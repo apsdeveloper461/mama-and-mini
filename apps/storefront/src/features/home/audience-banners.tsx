@@ -1,10 +1,12 @@
-import { palette, resolveColor } from '@mm/design-tokens';
 import { Button } from '@mm/ui';
 import { Baby, BookOpen, Palette, Puzzle } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { HeartDoodle, Sparkle, StarDoodle } from '@/components/decor/doodles';
 import { Reveal } from '@/components/reveal';
+import { ScrollScene } from '@/components/scroll-scene';
 import { AGE_LINKS } from '@/lib/site';
+import { ToyBlock } from './hero-art';
 
 const AGE_ICONS = [Baby, Puzzle, Palette, BookOpen] as const;
 
@@ -60,58 +62,24 @@ export function MiniWorldBanner() {
           variant="wipe"
           className="relative mx-auto aspect-square w-full max-w-md lg:max-w-lg"
         >
-          <div className="absolute inset-0 rounded-xl bg-surface" />
-          <svg
-            viewBox="0 0 400 400"
-            className="absolute inset-0 size-full"
-            aria-hidden
-            focusable="false"
-          >
-            <circle cx="200" cy="215" r="120" fill={resolveColor('mini')} />
-            <rect
-              x="120"
-              y="215"
-              width="70"
-              height="70"
-              rx="14"
-              fill={resolveColor('brand-mint')}
-            />
-            <rect x="200" y="215" width="70" height="70" rx="14" fill={resolveColor('brand-sun')} />
-            <rect x="160" y="140" width="70" height="70" rx="14" fill={palette['rose-300']} />
-            <text
-              x="155"
-              y="262"
-              fontSize="34"
-              fontWeight="700"
-              fill={resolveColor('surface')}
-              fontFamily="var(--font-fredoka)"
-            >
-              A
-            </text>
-            <text
-              x="235"
-              y="262"
-              fontSize="34"
-              fontWeight="700"
-              fill={resolveColor('ink')}
-              fontFamily="var(--font-fredoka)"
-            >
-              B
-            </text>
-            <text
-              x="195"
-              y="187"
-              fontSize="34"
-              fontWeight="700"
-              fill={resolveColor('surface')}
-              fontFamily="var(--font-fredoka)"
-            >
-              C
-            </text>
-          </svg>
-          <Sparkle className="absolute top-10 right-12 size-10 text-brand-sun" />
-          <StarDoodle className="absolute bottom-12 left-10 size-8 text-brand-mint" />
-          <HeartDoodle className="absolute top-14 left-14 size-8 text-rose-300" />
+          <ScrollScene className="absolute inset-0">
+            <div className="banner-art-frame">
+              <Image
+                src="/images/home/mini-world-play.webp"
+                alt="A mother and daughter building colourful blocks together"
+                fill
+                sizes="(min-width: 1024px) 40vw, 90vw"
+                className="banner-art-photo"
+              />
+              <span aria-hidden="true" className="banner-art-tint banner-art-tint--mint" />
+              <ToyBlock className="banner-art-cube banner-art-cube--mint" />
+              <span aria-hidden="true" className="banner-art-caption">
+                Little hands, big ideas
+              </span>
+              <Sparkle className="banner-art-sparkle banner-art-sparkle--sun" />
+              <StarDoodle className="banner-art-sparkle banner-art-sparkle--mint" />
+            </div>
+          </ScrollScene>
         </Reveal>
       </div>
     </section>
@@ -127,21 +95,24 @@ export function MamaCareBanner() {
           variant="wipe"
           className="relative order-2 mx-auto aspect-square w-full max-w-md lg:order-1 lg:max-w-lg"
         >
-          <div className="absolute inset-0 rounded-xl bg-surface" />
-          <svg
-            viewBox="0 0 400 400"
-            className="absolute inset-0 size-full"
-            aria-hidden
-            focusable="false"
-          >
-            <circle cx="200" cy="200" r="130" fill={resolveColor('mama')} />
-            <rect x="150" y="150" width="100" height="150" rx="40" fill={resolveColor('brand')} />
-            <rect x="175" y="110" width="50" height="50" rx="12" fill={palette['rose-300']} />
-            <circle cx="275" cy="270" r="36" fill={resolveColor('brand-sun')} opacity="0.9" />
-            <circle cx="128" cy="280" r="26" fill={resolveColor('brand-mint')} opacity="0.85" />
-          </svg>
-          <Sparkle className="absolute top-12 right-14 size-9 text-brand-sun" />
-          <HeartDoodle className="absolute bottom-14 left-12 size-9 text-brand" />
+          <ScrollScene className="absolute inset-0">
+            <div className="banner-art-frame">
+              <Image
+                src="/images/home/mama-care-pause.webp"
+                alt="A woman taking a quiet pause with tea by a bright window"
+                fill
+                sizes="(min-width: 1024px) 40vw, 90vw"
+                className="banner-art-photo"
+              />
+              <span aria-hidden="true" className="banner-art-tint banner-art-tint--rose" />
+              <ToyBlock tone="rose" className="banner-art-cube banner-art-cube--rose" />
+              <span aria-hidden="true" className="banner-art-caption">
+                A moment for you
+              </span>
+              <Sparkle className="banner-art-sparkle banner-art-sparkle--sun" />
+              <HeartDoodle className="banner-art-sparkle banner-art-sparkle--rose" />
+            </div>
+          </ScrollScene>
         </Reveal>
 
         <div className="order-1 lg:order-2">

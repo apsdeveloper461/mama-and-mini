@@ -64,6 +64,344 @@
   }
 }
 
+/* Lifestyle photography and toy-like depth for the home page. */
+.scroll-scene {
+  transform: translate3d(0, 0, 0);
+  transform-origin: center;
+  transition: transform 480ms var(--ease-enter);
+}
+
+html.js .scroll-scene:not(.is-in-view) {
+  transform: translate3d(0, 12px, 0) rotateX(1deg);
+}
+
+.hero-art {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background-color: var(--color-mama);
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.hero-art__photo {
+  z-index: -1;
+  object-fit: cover;
+  object-position: 52% 43%;
+  transition: transform 700ms var(--ease-enter);
+}
+
+.hero-art:hover .hero-art__photo {
+  transform: scale(1.025);
+}
+
+.hero-toy-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+
+.hero-cube {
+  --cube-size: 66px;
+  --cube-face: var(--color-brand-mint);
+  --cube-top: var(--color-mint-100);
+  --cube-side: var(--color-mint-800);
+  position: absolute;
+  width: var(--cube-size);
+  height: var(--cube-size);
+  transform-style: preserve-3d;
+  transform-origin: center;
+  animation: mm-toy-float 5.8s var(--ease-enter) infinite;
+  animation-play-state: paused;
+  filter: drop-shadow(0 10px 12px rgb(59 42 53 / 0.2));
+}
+
+.scroll-scene.is-in-view .hero-cube {
+  animation-play-state: running;
+}
+
+.hero-cube--mint {
+  top: 16%;
+  right: 11%;
+}
+
+.hero-cube--rose {
+  --cube-size: 50px;
+  --cube-face: var(--color-brand);
+  --cube-top: var(--color-rose-100);
+  --cube-side: var(--color-accent);
+  right: 28%;
+  bottom: 15%;
+  animation-delay: -1.7s;
+}
+
+.hero-cube__face {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--cube-size);
+  height: var(--cube-size);
+  border: 1px solid rgb(59 42 53 / 0.08);
+  border-radius: 12px;
+  backface-visibility: hidden;
+}
+
+.hero-cube__face--front {
+  transform: translateZ(calc(var(--cube-size) / 2));
+  background-color: var(--cube-face);
+  color: var(--color-ink);
+  font-family: var(--font-kids);
+  font-size: 1.9rem;
+  font-weight: 600;
+}
+
+.hero-cube__face--top {
+  transform: rotateX(90deg) translateZ(calc(var(--cube-size) / 2));
+  background-color: var(--cube-top);
+}
+
+.hero-cube__face--side {
+  transform: rotateY(90deg) translateZ(calc(var(--cube-size) / 2));
+  background-color: var(--cube-side);
+}
+
+.hero-sun-ball {
+  position: absolute;
+  top: 25%;
+  left: 12%;
+  width: 42px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--color-brand-sun);
+  box-shadow:
+    inset -8px -8px 0 rgb(59 42 53 / 0.14),
+    inset 6px 6px 0 rgb(255 255 255 / 0.42),
+    0 8px 14px rgb(59 42 53 / 0.12);
+  animation: mm-ball-float 4.8s var(--ease-enter) infinite;
+  animation-play-state: paused;
+}
+
+.scroll-scene.is-in-view .hero-sun-ball {
+  animation-play-state: running;
+}
+
+.hero-art__sparkle {
+  position: absolute;
+  top: 10%;
+  left: 29%;
+  color: var(--color-brand-sun);
+  font-size: 2rem;
+  text-shadow: 0 2px 0 rgb(59 42 53 / 0.1);
+  animation: mm-sparkle-turn 6s linear infinite;
+  animation-play-state: paused;
+}
+
+.scroll-scene.is-in-view .hero-art__sparkle {
+  animation-play-state: running;
+}
+
+.hero-art__note {
+  position: absolute;
+  z-index: 2;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid rgb(59 42 53 / 0.08);
+  border-radius: 999px;
+  background-color: rgb(255 249 244 / 0.96);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-e2);
+}
+
+.hero-art__note-star {
+  display: grid;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background-color: var(--color-brand-sun);
+  font-size: 1.2rem;
+}
+
+.hero-art__note strong,
+.hero-art__note small {
+  display: block;
+  line-height: 1.25;
+}
+
+.hero-art__note strong {
+  font-size: 0.8125rem;
+}
+
+.hero-art__note small {
+  color: var(--color-ink-muted);
+  font-size: 0.6875rem;
+}
+
+.banner-art-frame {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-e2);
+}
+
+.banner-art-photo {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 650ms var(--ease-enter);
+}
+
+.scroll-scene.is-in-view .banner-art-photo {
+  transform: scale(1.025);
+}
+
+.banner-art-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.banner-art-tint--mint {
+  background-color: rgb(230 246 241 / 0.08);
+}
+
+.banner-art-tint--rose {
+  background-color: rgb(255 233 238 / 0.08);
+}
+
+.banner-art-cube {
+  z-index: 1;
+  right: 12%;
+  bottom: 20%;
+  --cube-size: 58px;
+}
+
+.banner-art-cube--rose {
+  top: 17%;
+  right: 10%;
+  bottom: auto;
+  --cube-size: 54px;
+}
+
+.banner-art-caption {
+  position: absolute;
+  z-index: 2;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid rgb(59 42 53 / 0.08);
+  border-radius: 999px;
+  background-color: rgb(255 249 244 / 0.95);
+  color: var(--color-ink);
+  font-family: var(--font-kids);
+  font-size: 0.875rem;
+  box-shadow: var(--shadow-e1);
+}
+
+.banner-art-sparkle {
+  position: absolute;
+  z-index: 2;
+  width: 2rem;
+  height: 2rem;
+  filter: drop-shadow(0 2px 2px rgb(59 42 53 / 0.12));
+}
+
+.banner-art-sparkle--sun {
+  top: 12%;
+  left: 12%;
+  color: var(--color-brand-sun);
+}
+
+.banner-art-sparkle--mint {
+  bottom: 17%;
+  left: 19%;
+  color: var(--color-brand-mint);
+}
+
+.banner-art-sparkle--rose {
+  bottom: 18%;
+  left: 19%;
+  color: var(--color-brand);
+}
+
+@keyframes mm-toy-float {
+  0%,
+  100% {
+    transform: translateY(0) rotateX(-18deg) rotateY(27deg);
+  }
+  50% {
+    transform: translateY(-9px) rotateX(-22deg) rotateY(34deg);
+  }
+}
+
+@keyframes mm-ball-float {
+  0%,
+  100% {
+    transform: translateY(0) translateZ(12px);
+  }
+  50% {
+    transform: translateY(-8px) translateZ(22px);
+  }
+}
+
+@keyframes mm-sparkle-turn {
+  to {
+    transform: rotate(24deg) scale(0.92);
+  }
+}
+
+@media (max-width: 639px) {
+  .hero-cube--mint {
+    top: 15%;
+    right: 8%;
+  }
+
+  .hero-cube--rose {
+    right: 23%;
+    bottom: 14%;
+  }
+
+  .hero-art__note {
+    bottom: 0.85rem;
+    left: 0.85rem;
+  }
+
+  .banner-art-caption {
+    bottom: 0.85rem;
+    left: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-scene,
+  html.js .scroll-scene:not(.is-in-view) {
+    transform: none;
+  }
+
+  .hero-art__photo,
+  .banner-art-photo {
+    transform: none !important;
+  }
+
+  .hero-cube,
+  .hero-sun-ball,
+  .hero-art__sparkle {
+    animation: none !important;
+  }
+}
+
 /*
  * Scroll reveals (docs/PLAN.md §5.3). Content is visible by default; the `js` class (set by a tiny
  * inline script before first paint) opts into the effect, and a failsafe animation reveals anything
@@ -74,6 +412,18 @@
     opacity 500ms var(--ease-enter),
     transform 500ms var(--ease-enter),
     clip-path 700ms var(--ease-enter);
+}
+
+/* Replay is used for picture-led scenes: they settle on entry and rise gently on exit. */
+html.js .reveal.reveal-replay:not(.is-visible) {
+  opacity: 1;
+  transform: translateY(12px);
+  animation: none;
+}
+
+.reveal.reveal-replay.is-visible {
+  opacity: 1;
+  transform: none;
 }
 
 html.js .reveal:not(.is-visible) {

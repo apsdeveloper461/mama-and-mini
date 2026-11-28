@@ -9,6 +9,7 @@ import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { TrustBar } from '@/components/layout/trust-bar';
 import { WhatsAppFab } from '@/components/layout/whatsapp-fab';
+import { RouteMotion } from '@/components/route-motion';
 import { previewContent } from '@/lib/env';
 import { site, whatsappHref } from '@/lib/site';
 import { getSite } from '@/lib/store-data';
@@ -76,7 +77,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             }))}
           />
           <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-            {children}
+            <RouteMotion>{children}</RouteMotion>
           </main>
           <SiteFooter whatsappHref={whatsapp} />
           {whatsapp ? <WhatsAppFab href={whatsapp} /> : null}

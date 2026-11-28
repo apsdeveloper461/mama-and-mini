@@ -2,6 +2,7 @@ import { Button } from '@mm/ui';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { DupattaCurve } from '@/components/decor/doodles';
+import { ScrollScene } from '@/components/scroll-scene';
 import { site } from '@/lib/site';
 import { HeroArt } from './hero-art';
 
@@ -13,9 +14,11 @@ import { HeroArt } from './hero-art';
 export function Hero() {
   return (
     <section aria-labelledby="hero-heading" className="relative overflow-hidden bg-canvas">
-      <div className="container-wide grid items-center gap-8 pt-4 pb-14 lg:min-h-[min(78vh,720px)] lg:grid-cols-12 lg:gap-12 lg:py-12">
+      <div className="container-wide relative grid items-center gap-8 pt-4 pb-14 lg:min-h-[min(78vh,720px)] lg:grid-cols-12 lg:gap-12 lg:py-12">
         <div className="order-1 lg:order-2 lg:col-span-7">
-          <HeroArt className="mx-auto aspect-[4/3] w-full overflow-hidden max-w-[34rem] rounded-xl sm:aspect-[5/4] lg:aspect-[15/16] lg:max-w-none" />
+          <ScrollScene className="mx-auto aspect-[4/5] w-full max-w-[34rem] overflow-hidden rounded-xl shadow-e2 sm:aspect-[5/4] lg:aspect-[4/3] lg:max-w-none">
+            <HeroArt />
+          </ScrollScene>
         </div>
 
         <div className="order-2 lg:order-1 lg:col-span-5">
