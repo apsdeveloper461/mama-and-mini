@@ -177,6 +177,9 @@ test.describe('listings, filters and search', () => {
     await admin.call('PATCH', `/v1/admin/categories/${serveware.id}`, { slug: `tea-time-${run}` });
     await page.goto(`/c/${serveware.path}`);
     await expect(page).toHaveURL(new RegExp(`/c/kitchen-and-dining/tea-time-${run}$`));
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Serveware & Tea Time');
+    // The title's letters are split for their animation; its accessible name is the plain name.
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Serveware & Tea Time', exact: true }),
+    ).toBeVisible();
   });
 });

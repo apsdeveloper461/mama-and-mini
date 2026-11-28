@@ -4,6 +4,7 @@ import { Badge, Breadcrumb, Rating } from '@mm/ui/server';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { RiseText } from '@/components/motion/rise-text';
 import { ProductRow } from '@/features/catalog/components/product-row';
 import { findRedirect } from '@/features/catalog/server/catalog-data';
 import { BuyBox } from '@/features/product/components/buy-box';
@@ -184,9 +185,10 @@ export default async function ProductPage({ params }: Props) {
                   </div>
                 ) : null}
                 <h1
-                  className={`text-h1 font-semibold text-ink ${kids ? 'font-kids' : 'font-display'}`}
+                  className={`overflow-clip pb-1 text-[clamp(2rem,4vw,3.25rem)] leading-[1.05] text-ink ${kids ? 'font-kids font-semibold' : 'font-display'}`}
                 >
-                  {product.title}
+                  {/* Re-keyed so the letters rise again when moving between products. */}
+                  <RiseText key={product.id} text={product.title} />
                 </h1>
                 {product.brand ? (
                   <p className="mt-1 text-small text-ink-muted">by {product.brand}</p>
@@ -213,7 +215,10 @@ export default async function ProductPage({ params }: Props) {
                 <ul aria-label="Why shop with Mama & Mini" className="grid grid-cols-2 gap-3">
                   {claims.map(({ key, title, detail, href, icon: Icon }) => (
                     <li key={key}>
-                      <Link href={href} className="group flex items-start gap-2 rounded-md p-1">
+                      <Link
+                        href={href}
+                        className="group flex items-start gap-2 rounded-lg border border-transparent p-2 transition-[border-color,background-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line hover:bg-surface"
+                      >
                         <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-success" />
                         <span className="flex flex-col">
                           <span className="text-small font-medium text-ink group-hover:underline">
