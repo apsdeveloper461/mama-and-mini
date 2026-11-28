@@ -211,3 +211,17 @@ export const maintenanceRuns = pgTable('maintenance_runs', {
   rowsAffected: integer('rows_affected').notNull(),
   createdAt: createdAt(),
 });
+
+/**
+ * Rate-limit counters (common/rate-limit/rate-limiter.ts): one row per hashed key with its count
+ * and when its window ends. Created UNLOGGED (migration 0008): fast, and losing it is harmless.
+ */
+export const rateLimits = pgTable(
+  'rate_limits',
+  {
+    key: text('key').primaryKey(),
+    count: integer('count').notNull(),
+    resetAt: tstz('reset_at').notNull(),
+  },
+  (t) => [index('rate_limits_reset_idx').on(t.resetAt)],
+);

@@ -68,12 +68,22 @@ export class S3Storage implements ObjectStorage {
     bucket: string,
     key: string,
     contentType: string,
+    size?: number,
   ): Promise<UploadTarget> {
     const url = await getSignedUrl(
       this.client,
-      new PutObjectCommand({ Bucket: this.bucket(bucket), Key: key, ContentType: contentType }),
-      // The content type is part of the signature: the browser must send exactly this one.
-      { expiresIn: UPLOAD_URL_SECONDS, signableHeaders: new Set(['content-type']) },
+      new PutObjectCommand({
+        Bucket: this.bucket(bucket),
+        Key: key,
+        ContentType: contentType,
+        ...(size ? { ContentLength: size } : {}),
+      }),
+      // Type and size are part of the signature: the browser must send exactly these (it sets
+      // Content-Length from the file itself), so a bigger file is refused by storage.
+      {
+        expiresIn: UPLOAD_URL_SECONDS,
+        signableHeaders: new Set(size ? ['content-type', 'content-length'] : ['content-type']),
+      },
     );
     return { url, method: 'PUT', headers: { 'content-type': contentType } };
   }

@@ -1,5 +1,6 @@
 import { storeCategoryPathSchema, type StoreCategory } from '@mm/contracts';
 import type { Metadata } from 'next';
+import { DEPARTMENT_PHOTOS } from '@/lib/department-photos';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { ListingSkeleton } from '@/features/catalog/components/listing-skeleton';
@@ -91,6 +92,8 @@ async function CategoryListing({
       list={list}
       title={category.name}
       kids={category.audience === 'mini'}
+      // Top departments open with their lifestyle photo.
+      image={category.ancestors.length === 0 ? DEPARTMENT_PHOTOS[category.path] : undefined}
       description={category.description}
       breadcrumb={[
         { label: 'Home', href: '/' },

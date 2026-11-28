@@ -14,7 +14,7 @@ export const DATABASE = Symbol('DATABASE');
 export const SQL_CLIENT = Symbol('SQL_CLIENT');
 
 /**
- * Serverless-friendly connection: Supabase transaction pooler, no prepared statements,
+ * Serverless-friendly connection: the database's connection pooler, no prepared statements,
  * a tiny pool per function instance (PLAN §7.1 "Database connectivity").
  */
 export function createSqlClient(url: string, max: number): SqlClient {

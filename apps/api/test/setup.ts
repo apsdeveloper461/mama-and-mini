@@ -22,6 +22,3 @@ for (const audience of ['ADMIN', 'CUSTOMER']) {
   process.env[`JWT_${audience}_PRIVATE_KEY`] = pair.privateKey;
   process.env[`JWT_${audience}_PUBLIC_KEY`] = pair.publicKey;
 }
-
-delete process.env.UPSTASH_REDIS_REST_URL;
-delete process.env.UPSTASH_REDIS_REST_TOKEN;

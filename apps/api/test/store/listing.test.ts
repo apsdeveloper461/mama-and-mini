@@ -12,7 +12,7 @@ import type {
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { RATE_LIMITER } from '../../src/common/rate-limit/rate-limiter';
-import type { MemoryRateLimiter } from '../../src/common/rate-limit/rate-limiter';
+import type { RateLimiter } from '../../src/common/rate-limit/rate-limiter';
 import { eq } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../src/database/database.module';
 import { runMigrations } from '../../src/database/migrate';
@@ -116,7 +116,7 @@ describe.runIf(available)('store listings and search (PLAN §5.4, §9.2)', () =>
   });
 
   beforeEach(() => {
-    (app.get(RATE_LIMITER) as MemoryRateLimiter).reset();
+    (app.get(RATE_LIMITER) as RateLimiter).reset();
   });
 
   it('lists a category and everything below it, sold-out last, with counts per option', async () => {

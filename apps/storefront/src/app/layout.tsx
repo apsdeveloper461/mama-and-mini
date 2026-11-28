@@ -1,7 +1,7 @@
 import { resolveColor } from '@mm/design-tokens';
 import { SkipLink, Toaster } from '@mm/ui';
 import type { Metadata, Viewport } from 'next';
-import { Fredoka, Playfair_Display, Poppins } from 'next/font/google';
+import { Fredoka, Noto_Nastaliq_Urdu, Playfair_Display, Poppins } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { AnnouncementBar } from '@/components/layout/announcement-bar';
 import { CartProvider } from '@/features/cart/components/cart-provider';
@@ -9,6 +9,7 @@ import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { TrustBar } from '@/components/layout/trust-bar';
 import { WhatsAppFab } from '@/components/layout/whatsapp-fab';
+import { RouteMotion } from '@/components/route-motion';
 import { previewContent } from '@/lib/env';
 import { site, whatsappHref } from '@/lib/site';
 import { getSite } from '@/lib/store-data';
@@ -21,6 +22,14 @@ const playfair = Playfair_Display({
   display: 'swap',
 });
 const fredoka = Fredoka({ subsets: ['latin'], variable: '--font-fredoka', display: 'swap' });
+/** Urdu lines only (the hero tagline); not preloaded, so English pages don't wait for it. */
+const urdu = Noto_Nastaliq_Urdu({
+  subsets: ['arabic'],
+  weight: '400',
+  variable: '--font-urdu',
+  display: 'swap',
+  preload: false,
+});
 const poppins = Poppins({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
@@ -52,7 +61,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html
       lang="en-PK"
-      className={`${playfair.variable} ${fredoka.variable} ${poppins.variable}`}
+      className={`${playfair.variable} ${fredoka.variable} ${poppins.variable} ${urdu.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -76,7 +85,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             }))}
           />
           <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-            {children}
+            <RouteMotion>{children}</RouteMotion>
           </main>
           <SiteFooter whatsappHref={whatsapp} />
           {whatsapp ? <WhatsAppFab href={whatsapp} /> : null}

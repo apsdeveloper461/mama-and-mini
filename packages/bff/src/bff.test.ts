@@ -19,6 +19,13 @@ describe('session helpers', () => {
     expect(safeNextPath('/\\evil.example')).toBe('/');
     expect(safeNextPath('https://evil.example', '/account')).toBe('/account');
     expect(safeNextPath(null)).toBe('/');
+    // Browsers strip tabs and newlines, which would turn these into "//evil.example".
+    expect(safeNextPath('/\t/evil.example')).toBe('/');
+    expect(safeNextPath('/\n/evil.example')).toBe('/');
+    expect(safeNextPath('/\r\n/evil.example', '/account')).toBe('/account');
+    expect(safeNextPath('/account\\..\\..\\evil')).toBe('/');
+    expect(safeNextPath('/a/../account#reviews')).toBe('/account#reviews');
+    expect(safeNextPath('/%2F%2Fevil.example')).toBe('/%2F%2Fevil.example');
   });
 
   it('writes httpOnly Secure cookies and expires every session cookie on clear', () => {

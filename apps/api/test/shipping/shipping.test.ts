@@ -8,7 +8,7 @@ import type {
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { RATE_LIMITER } from '../../src/common/rate-limit/rate-limiter';
-import type { MemoryRateLimiter } from '../../src/common/rate-limit/rate-limiter';
+import type { RateLimiter } from '../../src/common/rate-limit/rate-limiter';
 import { DATABASE, type Database } from '../../src/database/database.module';
 import { runMigrations } from '../../src/database/migrate';
 import { auditLogs } from '../../src/database/schema';
@@ -70,7 +70,7 @@ describe.runIf(available)('shipping settings (PLAN §6.2)', () => {
   });
 
   beforeEach(() => {
-    (app.get(RATE_LIMITER) as MemoryRateLimiter).reset();
+    (app.get(RATE_LIMITER) as RateLimiter).reset();
   });
 
   it('shows provinces, zones with their rates and cities to those who manage shipping', async () => {

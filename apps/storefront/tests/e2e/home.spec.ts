@@ -29,8 +29,15 @@ test.describe('homepage', () => {
         Promise.all(
           document
             .getAnimations()
-            .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
-            .map((animation) => animation.finished),
+            // Time-based ones only: scroll-driven animations (the heading highlights) finish when
+            // the reader scrolls past them, not with time.
+            .filter(
+              (animation) =>
+                animation.timeline === document.timeline &&
+                animation.effect?.getComputedTiming().endTime !== Infinity,
+            )
+            // A transition replaced by a newer one rejects; that still counts as settled.
+            .map((animation) => animation.finished.catch(() => undefined)),
         ),
       );
       const results = await new AxeBuilder({ page })
