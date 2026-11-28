@@ -200,7 +200,7 @@ export function ListingView({
                 <>
                   <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
                     {list.data.map((card, index) => (
-                      <li key={card.id} className="rise-in">
+                      <li key={card.id} className="rise-up">
                         <ProductCard
                           card={card}
                           sizes={GRID_IMAGE_SIZES}

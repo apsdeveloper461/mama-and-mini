@@ -57,7 +57,8 @@ export function ProductGallery() {
   }
 
   return (
-    <div className="lg:grid lg:grid-cols-[72px_minmax(0,1fr)] lg:gap-4">
+    // The thumbnail column only exists with two or more photos; one photo takes the full width.
+    <div className={cn(images.length > 1 && 'lg:grid lg:grid-cols-[72px_minmax(0,1fr)] lg:gap-4')}>
       {images.length > 1 ? (
         <ul className="hidden flex-col gap-3 lg:flex" aria-label="Choose a photo">
           {images.map((image, position) => (
