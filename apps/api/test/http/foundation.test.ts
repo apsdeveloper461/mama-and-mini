@@ -21,6 +21,10 @@ class ProbeBody extends createZodDto(z.object({ email: z.email() }).strict()) {}
 
 @Controller('probe')
 class ProbeController {
+  @Public() @Get('cached-read') cachedRead() {
+    return { ok: true };
+  }
+
   @Public() @Get('public') publicRoute() {
     return { ok: true };
   }
@@ -209,12 +213,12 @@ describe.runIf(inject('databaseAvailable'))('API foundation (guards, errors, lim
   it('gives cached storefront reads their own bucket, but keeps per-shopper limits', async () => {
     // A BFF calling for everyone (no shopper IP) isn't held to one shopper's 300 a minute…
     for (let i = 0; i < 301; i++) {
-      await http().get('/v1/health').set('x-mm-bff-key', STOREFRONT_KEY).expect(200);
+      await http().get('/v1/probe/cached-read').set('x-mm-bff-key', STOREFRONT_KEY).expect(200);
     }
     // …but a forwarded shopper is, and a direct caller can't claim to be the server.
     const shopper = () =>
       http()
-        .get('/v1/health')
+        .get('/v1/probe/cached-read')
         .set('x-mm-bff-key', STOREFRONT_KEY)
         .set('x-mm-client-ip', '203.0.113.7');
     for (let i = 0; i < 300; i++) await shopper().expect(200);

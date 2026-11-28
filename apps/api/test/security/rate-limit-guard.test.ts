@@ -1,11 +1,9 @@
 import type { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { describe, expect, it, vi } from 'vitest';
-import { RateLimitGuard, SkipRateLimit } from '../../src/common/rate-limit/rate-limit';
+import { RateLimitGuard } from '../../src/common/rate-limit/rate-limit';
 import type { RateLimiter } from '../../src/common/rate-limit/rate-limiter';
-
-class HealthProbeController {}
-SkipRateLimit()(HealthProbeController);
+import { HealthController } from '../../src/modules/health/health.controller';
 
 describe('RateLimitGuard', () => {
   it('skips database-backed limits for health checks before migrations', async () => {
@@ -13,8 +11,8 @@ describe('RateLimitGuard', () => {
     const guard = new RateLimitGuard(new Reflector(), { consume } as unknown as RateLimiter);
     const context = {
       getType: () => 'http',
-      getHandler: () => () => undefined,
-      getClass: () => HealthProbeController,
+      getHandler: () => HealthController.prototype.live,
+      getClass: () => HealthController,
       switchToHttp: () => ({ getRequest: () => ({}) }),
     } as unknown as ExecutionContext;
 

@@ -6,12 +6,12 @@ import { SQL_CLIENT, type SqlClient } from '../../database/database.module';
 import { Public } from '../../common/security/auth.decorators';
 
 @ApiTags('Health')
-@SkipRateLimit()
 @Public()
 @Controller('health')
 export class HealthController {
   constructor(@Inject(SQL_CLIENT) private readonly sql: SqlClient) {}
 
+  @SkipRateLimit()
   @Get()
   @HttpCode(200)
   @ApiOkResponse({ description: 'The API process is running.' })
