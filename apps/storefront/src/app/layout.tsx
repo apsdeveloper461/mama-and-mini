@@ -1,7 +1,19 @@
 import { resolveColor } from '@mm/design-tokens';
 import { SkipLink, Toaster } from '@mm/ui';
 import type { Metadata, Viewport } from 'next';
-import { Fredoka, Noto_Nastaliq_Urdu, Playfair_Display, Poppins } from 'next/font/google';
+import {
+  Baloo_2,
+  Cormorant_Garamond,
+  DM_Sans,
+  DM_Serif_Display,
+  Fraunces,
+  Fredoka,
+  Manrope,
+  Noto_Nastaliq_Urdu,
+  Nunito_Sans,
+  Playfair_Display,
+  Poppins,
+} from 'next/font/google';
 import type { ReactNode } from 'react';
 import { AnnouncementBar } from '@/components/layout/announcement-bar';
 import { CartProvider } from '@/features/cart/components/cart-provider';
@@ -10,6 +22,7 @@ import { SiteHeader } from '@/components/layout/site-header';
 import { TrustBar } from '@/components/layout/trust-bar';
 import { WhatsAppFab } from '@/components/layout/whatsapp-fab';
 import { RouteMotion } from '@/components/route-motion';
+import { ThemePreview } from '@/features/theme-preview/theme-preview';
 import { previewContent } from '@/lib/env';
 import { site, whatsappHref } from '@/lib/site';
 import { getSite } from '@/lib/store-data';
@@ -37,6 +50,58 @@ const poppins = Poppins({
   display: 'swap',
 });
 
+/**
+ * Fonts for the theme preview panel (design review only). Not preloaded and only attached on preview
+ * deployments, so the live shop never downloads them.
+ */
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-fraunces',
+});
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-cormorant',
+});
+const dmSerif = DM_Serif_Display({
+  subsets: ['latin'],
+  weight: '400',
+  display: 'swap',
+  preload: false,
+  variable: '--font-dm-serif',
+});
+const baloo = Baloo_2({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-baloo',
+});
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-dm-sans',
+});
+const nunitoSans = Nunito_Sans({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-nunito-sans',
+});
+const manrope = Manrope({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-manrope',
+});
+const previewFonts = [fraunces, cormorant, dmSerif, baloo, dmSans, nunitoSans, manrope]
+  .map((font) => font.variable)
+  .join(' ');
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} — ${site.tagline}`, template: `%s | ${site.name}` },
@@ -61,7 +126,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html
       lang="en-PK"
-      className={`${playfair.variable} ${fredoka.variable} ${poppins.variable} ${urdu.variable}`}
+      className={`${playfair.variable} ${fredoka.variable} ${poppins.variable} ${urdu.variable}${previewContent ? ` ${previewFonts}` : ''}`}
       suppressHydrationWarning
     >
       <head>
@@ -89,6 +154,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </main>
           <SiteFooter whatsappHref={whatsapp} />
           {whatsapp ? <WhatsAppFab href={whatsapp} /> : null}
+          {previewContent ? <ThemePreview /> : null}
           <Toaster />
         </CartProvider>
       </body>

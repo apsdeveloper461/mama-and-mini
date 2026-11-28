@@ -97,8 +97,11 @@ export class MemoryEmailSender implements EmailSender {
       useFactory: (config: AppConfig): EmailSender => {
         if (config.env.RESEND_API_KEY) return new ResendEmailSender(config.env.RESEND_API_KEY);
         if (config.env.APP_ENV === 'test') return new MemoryEmailSender();
-        if (config.env.APP_ENV === 'local') return new ConsoleEmailSender();
-        throw new Error('RESEND_API_KEY is required outside local development and tests');
+        // Staging without a Resend key writes emails to the function log instead of sending them.
+        if (config.env.APP_ENV === 'local' || config.env.APP_ENV === 'staging') {
+          return new ConsoleEmailSender();
+        }
+        throw new Error('RESEND_API_KEY is required in production');
       },
     },
   ],
