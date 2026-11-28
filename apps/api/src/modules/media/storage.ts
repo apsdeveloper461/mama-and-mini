@@ -15,7 +15,7 @@ export interface UploadTarget {
 }
 
 /**
- * Object storage used for product images (docs/PLAN.md §7.1, D14). Supabase or S3-compatible storage in deployed
+ * Object storage used for product images (docs/PLAN.md §7.1, D14). S3-compatible storage (Neon) in deployed
  * environments; the local disk in development and tests.
  */
 export interface ObjectStorage {

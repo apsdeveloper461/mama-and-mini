@@ -8,17 +8,10 @@ import {
   SetMetadata,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Redis } from '@upstash/redis';
-import { AppConfig } from '../../config/app-config';
 import { AppError } from '../errors/app-error';
 import { AppRequest } from '../http/app-request';
-import {
-  MemoryRateLimiter,
-  RATE_LIMITER,
-  RateLimiter,
-  RateLimitRule,
-  UpstashRateLimiter,
-} from './rate-limiter';
+import { SQL_CLIENT, type SqlClient } from '../../database/database.module';
+import { RATE_LIMITER, RateLimiter, RateLimitRule } from './rate-limiter';
 
 export const RATE_LIMIT_KEY = 'mm:rate-limit';
 
@@ -82,12 +75,9 @@ export class RateLimitGuard implements CanActivate {
   providers: [
     {
       provide: RATE_LIMITER,
-      inject: [AppConfig],
-      useFactory: (config: AppConfig): RateLimiter => {
-        const { UPSTASH_REDIS_REST_URL: url, UPSTASH_REDIS_REST_TOKEN: token } = config.env;
-        if (url && token) return new UpstashRateLimiter(new Redis({ url, token }));
-        return new MemoryRateLimiter();
-      },
+      inject: [SQL_CLIENT],
+      // Counters live in Postgres, shared by every server instance: no extra service to run.
+      useFactory: (sql: SqlClient): RateLimiter => new RateLimiter(sql),
     },
   ],
   exports: [RATE_LIMITER],

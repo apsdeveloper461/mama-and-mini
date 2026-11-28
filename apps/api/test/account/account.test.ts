@@ -17,7 +17,7 @@ import type {
 import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
-import { RATE_LIMITER, type MemoryRateLimiter } from '../../src/common/rate-limit/rate-limiter';
+import { RATE_LIMITER, type RateLimiter } from '../../src/common/rate-limit/rate-limiter';
 import { DATABASE, type Database } from '../../src/database/database.module';
 import { runMigrations } from '../../src/database/migrate';
 import { productVariants } from '../../src/database/schema';
@@ -149,7 +149,7 @@ describe.runIf(available)('customer account pages (PLAN §3.4)', () => {
   });
 
   beforeEach(() => {
-    (app.get(RATE_LIMITER) as MemoryRateLimiter).reset();
+    (app.get(RATE_LIMITER) as RateLimiter).reset();
   });
 
   it('lists my orders and cancels one before it is packed, putting stock back', async () => {

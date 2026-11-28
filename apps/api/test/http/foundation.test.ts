@@ -2,7 +2,7 @@ import { Body, Controller, Get, Post } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { createZodDto } from 'nestjs-zod';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { z } from 'zod';
 import { AppError } from '../../src/common/errors/app-error';
 import { RateLimit } from '../../src/common/rate-limit/rate-limit';
@@ -13,6 +13,8 @@ import {
   SecretAuth,
 } from '../../src/common/security/auth.decorators';
 import { ACCESS_TOKEN_VERIFIER, AccessTokenVerifier } from '../../src/common/security/principal';
+import { runMigrations } from '../../src/database/migrate';
+import { createTempDatabase } from '../helpers/temp-database';
 import { ADMIN_KEY, JOBS_SECRET, STOREFRONT_KEY, createTestApp } from '../helpers/test-app';
 
 class ProbeBody extends createZodDto(z.object({ email: z.email() }).strict()) {}
@@ -96,18 +98,28 @@ const fakeVerifier: AccessTokenVerifier = {
   },
 };
 
-describe('API foundation (guards, errors, limits)', () => {
+// Rate limits are counted in Postgres, so even these HTTP basics need a migrated database.
+describe.runIf(inject('databaseAvailable'))('API foundation (guards, errors, limits)', () => {
   let app: NestExpressApplication;
+  let drop: () => Promise<void>;
+  let originalUrl: string | undefined;
 
   beforeAll(async () => {
+    const temp = await createTempDatabase();
+    drop = temp.drop;
+    await runMigrations(temp.url);
+    originalUrl = process.env.DATABASE_URL;
+    process.env.DATABASE_URL = temp.url;
     app = await createTestApp({
       controllers: [ProbeController, AdminProbeController, InternalProbeController],
       overrides: [{ provide: ACCESS_TOKEN_VERIFIER, useValue: fakeVerifier }],
     });
-  });
+  }, 120_000);
 
   afterAll(async () => {
-    await app.close();
+    await app?.close();
+    process.env.DATABASE_URL = originalUrl;
+    await drop?.();
   });
 
   const http = () => request(app.getHttpServer());

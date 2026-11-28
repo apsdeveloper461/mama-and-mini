@@ -3,7 +3,6 @@ import { AppConfig } from '../../config/app-config';
 import { LocalDiskStorage, LocalStorageController } from './local-storage';
 import { S3Storage } from './s3-storage';
 import { OBJECT_STORAGE, type ObjectStorage } from './storage';
-import { SupabaseStorage } from './supabase-storage';
 
 @Global()
 @Module({
@@ -24,13 +23,6 @@ import { SupabaseStorage } from './supabase-storage';
             bucketPrefix: env.S3_BUCKET_PREFIX,
             publicBaseUrl: env.MEDIA_PUBLIC_BASE_URL,
           });
-        }
-        if (env.STORAGE_DRIVER === 'supabase') {
-          return new SupabaseStorage(
-            env.SUPABASE_URL!,
-            env.SUPABASE_SERVICE_ROLE_KEY!,
-            env.MEDIA_PUBLIC_BASE_URL,
-          );
         }
         return new LocalDiskStorage(env.LOCAL_STORAGE_DIR, env.API_PUBLIC_URL, env.OTP_HMAC_SECRET);
       },

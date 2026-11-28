@@ -1,5 +1,5 @@
-import { Ratelimit } from '@upstash/ratelimit';
-import { Redis } from '@upstash/redis';
+import { createHash } from 'node:crypto';
+import type { SqlClient } from '../../database/database.module';
 
 export interface RateLimitRule {
   /** Bucket name, e.g. "admin-login". */
@@ -13,67 +13,48 @@ export interface RateLimitResult {
   retryAfterSeconds: number;
 }
 
-export interface RateLimiter {
-  consume(rule: RateLimitRule, key: string): Promise<RateLimitResult>;
-  ping(): Promise<boolean>;
-}
-
 export const RATE_LIMITER = Symbol('RATE_LIMITER');
 
-/** Shared limiter for serverless instances (staging/production). Sliding window. */
-export class UpstashRateLimiter implements RateLimiter {
-  private readonly limiters = new Map<string, Ratelimit>();
+/** How often (per call) expired counters are swept, so the table never grows without bound. */
+const SWEEP_CHANCE = 0.01;
 
-  constructor(private readonly redis: Redis) {}
+/**
+ * Rate limits kept in Postgres (table `rate_limits`), shared by every server instance, so no extra
+ * service is needed. Fixed windows: each key has a count and the moment its window ends; one
+ * atomic upsert either adds one or starts a new window. Keys are hashed, so no IP address or email
+ * is stored. The table is unlogged: fast, and losing counters on a database restart is harmless.
+ */
+export class RateLimiter {
+  /** Mixed into every key; reset() moves to fresh buckets without touching the database. */
+  private generation = 0;
+
+  constructor(private readonly sql: SqlClient) {}
 
   async consume(rule: RateLimitRule, key: string): Promise<RateLimitResult> {
-    const id = `${rule.name}:${rule.limit}:${rule.windowSeconds}`;
-    let limiter = this.limiters.get(id);
-    if (!limiter) {
-      limiter = new Ratelimit({
-        redis: this.redis,
-        limiter: Ratelimit.slidingWindow(rule.limit, `${rule.windowSeconds} s`),
-        prefix: `mm:rl:${rule.name}`,
-        analytics: false,
-      });
-      this.limiters.set(id, limiter);
+    const id = createHash('sha256')
+      .update(`${this.generation}:${rule.name}:${key}`)
+      .digest('base64url');
+    const [row] = await this.sql<{ count: number; retry_after: number }[]>`
+      INSERT INTO rate_limits (key, count, reset_at)
+      VALUES (${id}, 1, now() + make_interval(secs => ${rule.windowSeconds}))
+      ON CONFLICT (key) DO UPDATE SET
+        count = CASE WHEN rate_limits.reset_at <= now() THEN 1 ELSE rate_limits.count + 1 END,
+        reset_at = CASE WHEN rate_limits.reset_at <= now() THEN EXCLUDED.reset_at
+                        ELSE rate_limits.reset_at END
+      RETURNING count, ceil(extract(epoch FROM reset_at - now()))::int AS retry_after`;
+    if (Math.random() < SWEEP_CHANCE) {
+      void this.sql`DELETE FROM rate_limits WHERE reset_at < now() - interval '1 hour'`.catch(
+        () => undefined,
+      );
     }
-    const result = await limiter.limit(key);
     return {
-      allowed: result.success,
-      retryAfterSeconds: Math.max(1, Math.ceil((result.reset - Date.now()) / 1000)),
+      allowed: row!.count <= rule.limit,
+      retryAfterSeconds: Math.max(1, row!.retry_after),
     };
   }
 
-  async ping(): Promise<boolean> {
-    return (await this.redis.ping()) === 'PONG';
-  }
-}
-
-/** Single-process fixed-window limiter for local development and tests only. */
-export class MemoryRateLimiter implements RateLimiter {
-  private readonly buckets = new Map<string, { count: number; resetAt: number }>();
-
-  async consume(rule: RateLimitRule, key: string): Promise<RateLimitResult> {
-    const now = Date.now();
-    const id = `${rule.name}:${key}`;
-    const bucket = this.buckets.get(id);
-    if (!bucket || bucket.resetAt <= now) {
-      this.buckets.set(id, { count: 1, resetAt: now + rule.windowSeconds * 1000 });
-      return { allowed: true, retryAfterSeconds: 0 };
-    }
-    bucket.count += 1;
-    return {
-      allowed: bucket.count <= rule.limit,
-      retryAfterSeconds: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000)),
-    };
-  }
-
-  async ping(): Promise<boolean> {
-    return true;
-  }
-
+  /** Tests only: start every bucket afresh (old rows expire and are swept as usual). */
   reset(): void {
-    this.buckets.clear();
+    this.generation += 1;
   }
 }

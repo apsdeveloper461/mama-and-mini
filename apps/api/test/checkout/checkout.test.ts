@@ -12,7 +12,7 @@ import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { RATE_LIMITER } from '../../src/common/rate-limit/rate-limiter';
-import type { MemoryRateLimiter } from '../../src/common/rate-limit/rate-limiter';
+import type { RateLimiter } from '../../src/common/rate-limit/rate-limiter';
 import { DATABASE, type Database } from '../../src/database/database.module';
 import { runMigrations } from '../../src/database/migrate';
 import {
@@ -180,7 +180,7 @@ describe.runIf(available)('cash-on-delivery checkout (PLAN §6.3, §7.1, §8.3)'
   });
 
   beforeEach(async () => {
-    (app.get(RATE_LIMITER) as MemoryRateLimiter).reset();
+    (app.get(RATE_LIMITER) as RateLimiter).reset();
     await setCod({});
   });
 

@@ -14,7 +14,7 @@ import type {
 } from '@mm/contracts';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
-import { RATE_LIMITER, type MemoryRateLimiter } from '../../src/common/rate-limit/rate-limiter';
+import { RATE_LIMITER, type RateLimiter } from '../../src/common/rate-limit/rate-limiter';
 import { DATABASE, type Database } from '../../src/database/database.module';
 import { runMigrations } from '../../src/database/migrate';
 import { seedReference } from '../../src/database/seeds/seed-reference';
@@ -142,7 +142,7 @@ describe.runIf(available)('admin customers and overview (PLAN §5.5)', () => {
   });
 
   beforeEach(() => {
-    (app.get(RATE_LIMITER) as MemoryRateLimiter).reset();
+    (app.get(RATE_LIMITER) as RateLimiter).reset();
   });
 
   it('lists customers with order totals, masking contacts for staff without PII access', async () => {
