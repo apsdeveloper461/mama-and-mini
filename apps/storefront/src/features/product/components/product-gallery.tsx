@@ -57,7 +57,8 @@ export function ProductGallery() {
   }
 
   return (
-    <div className="lg:grid lg:grid-cols-[72px_minmax(0,1fr)] lg:gap-4">
+    // The thumbnail column only exists with two or more photos; one photo takes the full width.
+    <div className={cn(images.length > 1 && 'lg:grid lg:grid-cols-[72px_minmax(0,1fr)] lg:gap-4')}>
       {images.length > 1 ? (
         <ul className="hidden flex-col gap-3 lg:flex" aria-label="Choose a photo">
           {images.map((image, position) => (
@@ -91,8 +92,17 @@ export function ProductGallery() {
               key={image.url}
               type="button"
               onClick={() => setZoomed(true)}
+              // Mouse and trackpad: the photo magnifies under the pointer (CSS: .zoom-pan).
+              onPointerMove={(event) => {
+                if (event.pointerType !== 'mouse') return;
+                const box = event.currentTarget.getBoundingClientRect();
+                const x = ((event.clientX - box.left) / box.width) * 100;
+                const y = ((event.clientY - box.top) / box.height) * 100;
+                event.currentTarget.style.setProperty('--zx', `${x}%`);
+                event.currentTarget.style.setProperty('--zy', `${y}%`);
+              }}
               aria-label={`Photo ${position + 1} of ${images.length}: ${image.alt}. Open full screen`}
-              className="relative aspect-square w-full shrink-0 snap-center cursor-zoom-in"
+              className="zoom-pan relative aspect-square w-full shrink-0 snap-center cursor-zoom-in overflow-hidden"
             >
               <ProductImage
                 image={image}
