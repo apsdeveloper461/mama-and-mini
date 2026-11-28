@@ -18,12 +18,12 @@ export function Hero() {
       <div className="hero-sticky">
         <div className="hero-photo">
           <Image
-            src="/images/home/hero-family.webp"
-            alt="A mother laughing as she holds her little one close"
+            src="/images/home/hero-mother-daughter.webp"
+            alt="A mother and her daughter laughing together on the sofa"
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[50%_30%] lg:object-[50%_20%]"
+            className="object-cover object-[72%_30%] lg:object-[70%_30%]"
           />
           <div className="hero-photo-shade" aria-hidden="true" />
         </div>

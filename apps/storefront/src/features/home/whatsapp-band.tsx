@@ -19,7 +19,7 @@ export function WhatsAppBand() {
           <p className="label-mono">Need a hand?</p>
           <h2
             id="help-heading"
-            className="mt-3 font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05]"
+            className="rise-in mt-3 font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05]"
           >
             Not sure what to pick? <span className="italic">Ask a real person.</span>
           </h2>

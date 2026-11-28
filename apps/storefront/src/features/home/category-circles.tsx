@@ -59,11 +59,11 @@ export function CategoryCircles({ categories }: { categories: NavCategory[] }) {
                 <span
                   className={cn(
                     'grid aspect-square w-full max-w-32 place-items-center rounded-full ring-2 ring-offset-4 ring-offset-canvas',
-                    'transition-[transform,box-shadow] duration-200 group-hover:scale-[1.04] group-hover:shadow-e2',
+                    'transition-[transform,box-shadow] duration-200 group-hover:scale-[1.06] group-hover:shadow-e2 group-active:scale-95',
                     audience === 'deal' ? 'bg-deal ring-brand-sun' : RING[audience],
                   )}
                 >
-                  <Icon aria-hidden className="size-1/3 text-ink" strokeWidth={1.5} />
+                  <Icon aria-hidden className="circle-icon size-1/3 text-ink" strokeWidth={1.5} />
                 </span>
                 <span className="text-small leading-snug font-medium text-ink group-hover:underline">
                   {name}

@@ -15,7 +15,7 @@ export function ShopByAge() {
       <div className="container-wide">
         <h2
           id="shop-by-age-heading"
-          className="font-display text-[clamp(1.75rem,3.5vw,2.75rem)] leading-tight text-ink"
+          className="rise-in font-display text-[clamp(1.75rem,3.5vw,2.75rem)] leading-tight text-ink"
         >
           Who are you <span className="marker">shopping for?</span>
         </h2>

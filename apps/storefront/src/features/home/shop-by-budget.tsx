@@ -27,7 +27,7 @@ export function ShopByBudget({ categories }: { categories: NavCategory[] }) {
           <p className="label-mono text-ink-muted">Shop by budget</p>
           <h2
             id="budget-heading"
-            className="mt-3 font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05] text-ink"
+            className="rise-in mt-3 font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05] text-ink"
           >
             Set a budget, <span className="marker">we’ll find the rest.</span>
           </h2>

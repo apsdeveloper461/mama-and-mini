@@ -82,12 +82,12 @@ export function ProductCard({
     <article
       className={cn(
         'group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface',
-        'transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-e2',
+        'transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-e2 active:translate-y-0',
         'focus-within:shadow-e2 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
         className,
       )}
     >
-      <div className="relative aspect-square overflow-hidden bg-canvas">
+      <div className="product-card-media relative aspect-square overflow-hidden bg-canvas">
         <ProductImage
           image={card.image}
           sizes={sizes}
@@ -103,6 +103,12 @@ export function ProductCard({
             ))}
           </ul>
         ) : null}
+        <span
+          aria-hidden="true"
+          className="product-card-hint absolute right-2 bottom-2 rounded-full bg-surface/95 px-3 py-1 text-meta font-medium text-ink shadow-e1"
+        >
+          View
+        </span>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
         <h3 className="line-clamp-2 text-[0.9375rem] leading-snug font-medium text-ink">
