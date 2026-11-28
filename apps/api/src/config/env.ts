@@ -82,7 +82,8 @@ export const envSchema = z
   })
   .superRefine((env, ctx) => {
     const deployed = env.APP_ENV === 'staging' || env.APP_ENV === 'production';
-    if (deployed && !env.RESEND_API_KEY) {
+    // Staging may run without Resend: emails then go to the function log (email.module.ts).
+    if (env.APP_ENV === 'production' && !env.RESEND_API_KEY) {
       ctx.addIssue({
         code: 'custom',
         path: ['RESEND_API_KEY'],
