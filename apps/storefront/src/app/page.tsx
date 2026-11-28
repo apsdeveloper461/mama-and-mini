@@ -1,9 +1,10 @@
 import { ProductRow } from '@/features/catalog/components/product-row';
-import { MamaCareBanner } from '@/features/home/audience-banners';
 import { CategoryMarquee } from '@/features/home/category-marquee';
 import { CategoryCircles } from '@/features/home/category-circles';
+import { DepartmentStories } from '@/features/home/department-stories';
 import { Hero } from '@/features/home/hero';
 import { HowOrderingWorks } from '@/features/home/how-ordering-works';
+import { MamaCareFeature } from '@/features/home/mama-care-feature';
 import { PhotoReviews } from '@/features/home/photo-reviews';
 import { PromiseStatement } from '@/features/home/promise-statement';
 import { ShopByAge } from '@/features/home/shop-by-age';
@@ -43,14 +44,17 @@ export default async function HomePage() {
 
   return (
     <>
+      {/* Reading progress, drawn by the browser from the scroll position (no script). */}
+      <div className="page-progress" aria-hidden="true" />
       <Hero />
       <TrustStrip claims={claims} />
       <CategoryMarquee categories={site.categories} />
       <CategoryCircles categories={site.categories} />
       <ProductRow {...leadRow} />
+      <DepartmentStories categories={site.categories} />
       <ShopTheMoment />
       <ShopByAge />
-      <MamaCareBanner />
+      <MamaCareFeature />
       <ProductRow
         id="under-999-heading"
         title="Little prices, big smiles"

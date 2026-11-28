@@ -57,7 +57,7 @@ export function HowOrderingWorks({ claims }: { claims: TrustClaimKey[] }) {
           <div className="mt-3 flex flex-wrap items-end justify-between gap-6">
             <h2
               id="steps-heading"
-              className="max-w-2xl font-display text-[clamp(2rem,4.5vw,3.75rem)] leading-[1.05]"
+              className="rise-in max-w-2xl font-display text-[clamp(2rem,4.5vw,3.75rem)] leading-[1.05]"
             >
               Pay when it arrives, <span className="text-brand-sun italic">not before.</span>
             </h2>

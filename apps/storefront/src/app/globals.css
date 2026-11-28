@@ -64,95 +64,178 @@
   }
 }
 
-/* Banner photos on the home page: a gentle settle as they come into view. */
-.scroll-scene {
-  transform: translate3d(0, 0, 0);
-  transition: transform 480ms var(--ease-enter);
+/*
+ * ── Interaction polish (site-wide) ──────────────────────────────────────────
+ * Small, consistent feedback on hover and press. Everything here switches off under reduced
+ * motion, and nothing changes layout.
+ */
+
+/* Arrow icons step forward when their link or button is hovered or focused. */
+a .lucide-arrow-right,
+button .lucide-arrow-right {
+  transition: transform 220ms var(--ease-enter);
 }
 
-html.js .scroll-scene:not(.is-in-view) {
-  transform: translate3d(0, 12px, 0);
+a:hover .lucide-arrow-right,
+a:focus-visible .lucide-arrow-right,
+button:hover .lucide-arrow-right,
+button:focus-visible .lucide-arrow-right {
+  transform: translateX(4px);
 }
 
-.banner-art-frame {
-  position: absolute;
-  inset: 0;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: var(--radius-xl);
-  background-color: var(--color-surface);
-  box-shadow: var(--shadow-e2);
+/* Product cards: the photo eases in closer, and a quiet "View" hint rises from the bottom. */
+.product-card-media img {
+  transition: transform 700ms var(--ease-enter);
 }
 
-.banner-art-photo {
-  object-fit: cover;
-  object-position: center;
-  transition: transform 650ms var(--ease-enter);
+.group:hover .product-card-media img,
+.group:focus-within .product-card-media img {
+  transform: scale(1.06);
 }
 
-.scroll-scene.is-in-view .banner-art-photo {
-  transform: scale(1.025);
+.product-card-hint {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 220ms var(--ease-enter),
+    transform 220ms var(--ease-enter);
 }
 
-.banner-art-tint {
-  position: absolute;
-  inset: 0;
+.group:hover .product-card-hint,
+.group:focus-within .product-card-hint {
+  opacity: 1;
+  transform: none;
+}
+
+/* Category circles: the icon gives a small, happy wiggle. */
+.group:hover .circle-icon {
+  animation: mm-wiggle 520ms var(--ease-enter);
+}
+
+@keyframes mm-wiggle {
+  30% {
+    transform: rotate(-8deg) scale(1.08);
+  }
+  60% {
+    transform: rotate(6deg) scale(1.08);
+  }
+}
+
+/* Headings rise into place as they scroll into view (browsers with scroll-driven animations). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise-in {
+      animation: mm-rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 30%;
+    }
+  }
+}
+
+@keyframes mm-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+/* A thin reading-progress line under the header on the homepage. */
+.page-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-brand), var(--color-brand-sun));
+  transform-origin: left;
+  transform: scaleX(0);
   pointer-events: none;
 }
 
-.banner-art-tint--mint {
-  background-color: rgb(230 246 241 / 0.08);
+@supports (animation-timeline: scroll()) {
+  .page-progress {
+    animation: mm-progress linear both;
+    animation-timeline: scroll(root);
+  }
 }
 
-.banner-art-tint--rose {
-  background-color: rgb(255 233 238 / 0.08);
+@supports not (animation-timeline: scroll()) {
+  .page-progress {
+    display: none;
+  }
 }
 
-.banner-art-caption {
+@keyframes mm-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ── Mama Care: a full-screen photo that settles from a slight zoom as it scrolls past ── */
+.feature-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: min(100svh, 56rem);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.feature-photo {
   position: absolute;
-  z-index: 2;
-  bottom: 1.25rem;
-  left: 1.25rem;
-  padding: 0.65rem 1rem;
-  border: 1px solid rgb(59 42 53 / 0.08);
-  border-radius: 999px;
-  background-color: rgb(255 249 244 / 0.95);
-  color: var(--color-ink);
-  font-family: var(--font-kids);
-  font-size: 0.875rem;
-  box-shadow: var(--shadow-e1);
+  inset: 0;
+  z-index: -1;
 }
 
-.banner-art-sparkle {
+/* Mirrored, so mother and baby sit on the right and the words over the bright window. */
+.feature-photo img {
+  transform: scale(calc(-1 * (1.18 - var(--p) * 0.18)), calc(1.18 - var(--p) * 0.18));
+}
+
+.feature-shade {
   position: absolute;
-  z-index: 2;
-  width: 2rem;
-  height: 2rem;
-  filter: drop-shadow(0 2px 2px rgb(59 42 53 / 0.12));
+  inset: 0;
+  background: linear-gradient(
+    to top right,
+    rgb(59 42 53 / 0.86),
+    rgb(59 42 53 / 0.45) 55%,
+    rgb(59 42 53 / 0.1)
+  );
 }
 
-.banner-art-sparkle--sun {
-  top: 12%;
-  left: 12%;
-  color: var(--color-brand-sun);
+.feature-copy {
+  padding-block: 4rem;
+  transform: translateY(calc((0.5 - var(--p)) * 4rem));
 }
 
-.banner-art-sparkle--mint {
-  bottom: 17%;
-  left: 19%;
-  color: var(--color-brand-mint);
-}
+@media (prefers-reduced-motion: reduce) {
+  a .lucide-arrow-right,
+  button .lucide-arrow-right,
+  .product-card-media img,
+  .product-card-hint {
+    transition: none;
+  }
 
-.banner-art-sparkle--rose {
-  bottom: 18%;
-  left: 19%;
-  color: var(--color-brand);
-}
+  .group:hover .product-card-media img,
+  .group:focus-within .product-card-media img,
+  a:hover .lucide-arrow-right,
+  button:hover .lucide-arrow-right {
+    transform: none;
+  }
 
-@media (max-width: 639px) {
-  .banner-art-caption {
-    bottom: 0.85rem;
-    left: 0.85rem;
+  .group:hover .circle-icon {
+    animation: none;
+  }
+
+  .page-progress {
+    display: none;
+  }
+
+  .feature-photo img {
+    transform: scaleX(-1);
+  }
+
+  .feature-copy {
+    transform: none;
   }
 }
 
@@ -205,6 +288,8 @@ html.js .scroll-scene:not(.is-in-view) {
   --gap: 0px;
   /* Where the capsule sits in the space below the header: 0.5 is the middle. */
   --cap-y: 0.5;
+  --fx: -19%;
+  --fy: 26%;
   --cap-w: min(30vw, 22rem);
   --cap-h: min(60svh, calc(var(--cap-w) * 1.6));
   /* The capsule opens over the first 55% of the scroll; the caption arrives in the last 40%. */
@@ -234,8 +319,13 @@ html.js .scroll-scene:not(.is-in-view) {
   );
 }
 
+/*
+ * While it's a capsule, the photo is shifted so the faces sit inside it (--fx, --fy); it glides
+ * back into place as the capsule opens.
+ */
 .hero-photo img {
-  transform: scale(calc(1.12 - 0.12 * var(--e)));
+  transform: translate(calc((1 - var(--e)) * var(--fx)), calc((1 - var(--e)) * var(--fy)))
+    scale(calc(1.12 - 0.12 * var(--e)));
 }
 
 .hero-photo-shade {
@@ -372,6 +462,9 @@ html.js .scroll-scene:not(.is-in-view) {
     --cap-h: min(46svh, calc(var(--cap-w) * 1.5));
     /* Near the top on phones, with the headline underneath, so the words stay readable. */
     --cap-y: 0.03;
+    /* The photo fills the screen's height here, so the faces are already inside the capsule. */
+    --fx: 0%;
+    --fy: 0%;
   }
 
   .hero-title {
@@ -667,15 +760,6 @@ html:not(.js) .statement-word {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scroll-scene,
-  html.js .scroll-scene:not(.is-in-view) {
-    transform: none;
-  }
-
-  .banner-art-photo {
-    transform: none !important;
-  }
-
   .rise-char,
   .marquee-track,
   .hotspot::after,
@@ -778,4 +862,33 @@ html.js .reveal.reveal-wipe:not(.is-visible) {
 :target,
 [id] {
   scroll-margin-top: 7rem;
+}
+
+/* Product gallery: on mouse and trackpad, the photo magnifies under the pointer. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .zoom-pan img {
+    transform-origin: var(--zx, 50%) var(--zy, 50%);
+    transition: transform 300ms var(--ease-enter);
+  }
+
+  .zoom-pan:hover img {
+    transform: scale(1.8);
+  }
+}
+
+/* Product cards slide up into place as they scroll in, without fading (their text never dims). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise-up {
+      animation: mm-rise-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+  }
+}
+
+@keyframes mm-rise-up {
+  from {
+    transform: translateY(2rem);
+  }
 }

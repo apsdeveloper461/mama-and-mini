@@ -1,9 +1,11 @@
 import type { StoreProductList } from '@mm/contracts';
 import { Breadcrumb, EmptyState, Pagination, cn, type BreadcrumbItem } from '@mm/ui/server';
 import { SearchX, X } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { HeartDoodle } from '@/components/decor/doodles';
+import { RiseText } from '@/components/motion/rise-text';
 import {
   activeFilters,
   clearedHref,
@@ -37,10 +39,12 @@ export type ListingViewProps = {
   /** A few top-level categories to offer when nothing matches. */
   suggestions?: Array<{ name: string; href: string }>;
   kids?: boolean;
+  /** A wide photo beside the title (the top departments). */
+  image?: { src: string; alt: string };
 };
 
 const chipClass =
-  'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-small font-medium whitespace-nowrap text-ink hover:border-ink';
+  'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-small font-medium whitespace-nowrap text-ink transition-colors duration-200 hover:border-ink hover:bg-ink hover:text-inverse [&:hover_span]:text-inverse';
 
 /**
  * Category, collection, age and search pages share this layout (docs/PLAN.md §5.4 "Listing
@@ -62,6 +66,7 @@ export function ListingView({
   emptyDescription = 'New products arrive every week. Have a look around in the meantime.',
   suggestions = [],
   kids = false,
+  image,
 }: ListingViewProps) {
   const categoryName = (path: string) =>
     list.facets.categories.find((category) => category.path === path)?.name;
@@ -80,20 +85,33 @@ export function ListingView({
       <div className="container-wide pt-4 pb-16 lg:pt-6">
         <Breadcrumb items={breadcrumb} linkComponent={Link} />
 
-        <header className="mt-4 max-w-3xl">
-          {kicker ? (
-            <p className="text-small font-semibold tracking-wide text-link uppercase">{kicker}</p>
-          ) : null}
-          <h1
-            className={cn(
-              'mt-1 text-h1 font-semibold text-ink',
-              kids ? 'font-kids' : 'font-display',
-            )}
-          >
-            {title}
-          </h1>
-          {description ? (
-            <div className="mt-2 max-w-prose text-body text-ink-muted">{description}</div>
+        <header className="mt-4 grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="max-w-3xl">
+            {kicker ? <p className="label-mono text-ink-muted">{kicker}</p> : null}
+            <h1
+              className={cn(
+                'mt-1 overflow-clip pb-1 text-[clamp(2.25rem,6vw,4.5rem)] leading-[1.02] text-ink',
+                kids ? 'font-kids font-semibold' : 'font-display',
+              )}
+            >
+              {/* Re-keyed so the letters rise again when moving between listings. */}
+              <RiseText key={title} text={title} />
+            </h1>
+            {description ? (
+              <div className="mt-3 max-w-prose text-body text-ink-muted">{description}</div>
+            ) : null}
+          </div>
+          {image ? (
+            <div className="rise-in relative hidden aspect-[16/10] w-[min(26rem,36vw)] overflow-hidden rounded-xl shadow-e2 md:block">
+              <Image
+                src={image.src}
+                alt={image.alt}
+                fill
+                priority
+                sizes="(min-width: 1024px) 26rem, 36vw"
+                className="object-cover transition-transform duration-700 ease-enter hover:scale-105"
+              />
+            </div>
           ) : null}
         </header>
 
@@ -182,7 +200,7 @@ export function ListingView({
                 <>
                   <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
                     {list.data.map((card, index) => (
-                      <li key={card.id}>
+                      <li key={card.id} className="rise-up">
                         <ProductCard
                           card={card}
                           sizes={GRID_IMAGE_SIZES}

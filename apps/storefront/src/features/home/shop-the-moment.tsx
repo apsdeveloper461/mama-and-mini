@@ -75,7 +75,7 @@ export function ShopTheMoment() {
           <p className="label-mono text-ink-muted">Shop the moment</p>
           <h2
             id="moment-heading"
-            className="mt-3 max-w-xl font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05] text-ink"
+            className="rise-in mt-3 max-w-xl font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05] text-ink"
           >
             One afternoon, <span className="text-brand italic">everything</span> in it.
           </h2>
