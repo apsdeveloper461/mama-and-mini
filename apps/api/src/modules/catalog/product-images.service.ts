@@ -101,7 +101,12 @@ export class ProductImagesService {
     await this.requireProduct(productId);
     await this.assertRoom(productId);
     const key = `products/${productId}/${uuidv7()}.${EXTENSIONS[input.contentType]}`;
-    const target = await this.storage.createUploadTarget(ORIGINALS_BUCKET, key, input.contentType);
+    const target = await this.storage.createUploadTarget(
+      ORIGINALS_BUCKET,
+      key,
+      input.contentType,
+      input.size,
+    );
     const exp = Date.now() + UPLOAD_TTL_MS;
     return {
       uploadUrl: target.url,

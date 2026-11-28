@@ -19,8 +19,16 @@ export interface UploadTarget {
  * environments; the local disk in development and tests.
  */
 export interface ObjectStorage {
-  /** A short-lived URL the browser can PUT one file to. */
-  createUploadTarget(bucket: string, key: string, contentType: string): Promise<UploadTarget>;
+  /**
+   * A short-lived URL the browser can PUT one file to. With `size`, storage refuses any other size,
+   * so the link can't be used to upload something bigger than was declared.
+   */
+  createUploadTarget(
+    bucket: string,
+    key: string,
+    contentType: string,
+    size?: number,
+  ): Promise<UploadTarget>;
   /** The object's bytes; throws ObjectNotFoundError, or ObjectTooLargeError above `maxBytes`. */
   download(bucket: string, key: string, maxBytes: number): Promise<Buffer>;
   upload(

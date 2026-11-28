@@ -73,8 +73,19 @@ export function secondsUntilExpiry(token: string | undefined): number {
 
 /** Only same-app paths are allowed after sign-in (no open redirects). */
 export function safeNextPath(value: unknown, fallback = '/'): string {
-  if (typeof value !== 'string') return fallback;
-  return value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\')
-    ? value
-    : fallback;
+  if (typeof value !== 'string' || !value.startsWith('/') || value.length > 2_000) return fallback;
+  // Browsers drop tabs and newlines and read "\" as "/", so "/\t/evil.example" would become
+  // "//evil.example". Refuse any control character or backslash, then let the URL parser confirm
+  // the result stays on this site.
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f\\]/.test(value)) return fallback;
+  const base = 'https://same.invalid';
+  let url: URL;
+  try {
+    url = new URL(value, base);
+  } catch {
+    return fallback;
+  }
+  if (url.origin !== base) return fallback;
+  return `${url.pathname}${url.search}${url.hash}`;
 }

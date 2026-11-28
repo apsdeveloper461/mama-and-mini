@@ -271,7 +271,12 @@ export class ReviewsService {
 
   async createPhotoUpload(customerId: string, input: ReviewPhotoUploadRequest) {
     const key = `reviews/originals/${customerId}/${uuidv7()}.${EXTENSIONS[input.contentType]}`;
-    const target = await this.storage.createUploadTarget(ORIGINALS_BUCKET, key, input.contentType);
+    const target = await this.storage.createUploadTarget(
+      ORIGINALS_BUCKET,
+      key,
+      input.contentType,
+      input.size,
+    );
     const exp = Date.now() + UPLOAD_TTL_MS;
     return {
       uploadUrl: target.url,
