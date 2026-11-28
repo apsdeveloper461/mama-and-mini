@@ -114,6 +114,29 @@ describe.runIf(Boolean(endpoint))('S3 storage against a real server', () => {
     );
   });
 
+  it('refuses a bigger file than the size the upload link was made for', async () => {
+    const key = `uploads/${randomUUID()}.jpg`;
+    const declared = Buffer.from('exactly twenty bytes');
+    const target = await storage.createUploadTarget(
+      'media-originals',
+      key,
+      'image/jpeg',
+      declared.length,
+    );
+    const bigger = await fetch(target.url, {
+      method: 'PUT',
+      headers: target.headers,
+      body: Buffer.concat([declared, Buffer.alloc(5_000)]),
+    });
+    expect(bigger.ok).toBe(false);
+    const exact = await fetch(target.url, {
+      method: 'PUT',
+      headers: target.headers,
+      body: declared,
+    });
+    expect(exact.status).toBe(200);
+  });
+
   it('keeps originals private and serves the public bucket to anyone', async () => {
     const key = `products/${randomUUID()}/640.webp`;
     const bytes = Buffer.from('webp bytes');

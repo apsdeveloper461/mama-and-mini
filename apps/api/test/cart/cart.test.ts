@@ -3,7 +3,7 @@ import type { AdminProduct, StoreCart, StoreCartWithToken } from '@mm/contracts'
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { RATE_LIMITER } from '../../src/common/rate-limit/rate-limiter';
-import type { MemoryRateLimiter } from '../../src/common/rate-limit/rate-limiter';
+import type { RateLimiter } from '../../src/common/rate-limit/rate-limiter';
 import { DATABASE, type Database } from '../../src/database/database.module';
 import { runMigrations } from '../../src/database/migrate';
 import { seedReference } from '../../src/database/seeds/seed-reference';
@@ -96,7 +96,7 @@ describe.runIf(available)('cart (PLAN §5.4, §9.2)', () => {
   });
 
   beforeEach(() => {
-    (app.get(RATE_LIMITER) as MemoryRateLimiter).reset();
+    (app.get(RATE_LIMITER) as RateLimiter).reset();
   });
 
   it("creates a guest's cart on the first add and prices it with today's prices", async () => {

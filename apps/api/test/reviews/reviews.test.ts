@@ -22,7 +22,7 @@ import type {
 import sharp from 'sharp';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
-import { RATE_LIMITER, type MemoryRateLimiter } from '../../src/common/rate-limit/rate-limiter';
+import { RATE_LIMITER, type RateLimiter } from '../../src/common/rate-limit/rate-limiter';
 import { DATABASE, type Database } from '../../src/database/database.module';
 import { runMigrations } from '../../src/database/migrate';
 import { seedReference } from '../../src/database/seeds/seed-reference';
@@ -209,7 +209,7 @@ describe.runIf(available)('reviews (PLAN §5.3, §5.4, §10.6)', () => {
   });
 
   beforeEach(() => {
-    (app.get(RATE_LIMITER) as MemoryRateLimiter).reset();
+    (app.get(RATE_LIMITER) as RateLimiter).reset();
   });
 
   it('takes a review of a delivered item once, and keeps it hidden until approved', async () => {

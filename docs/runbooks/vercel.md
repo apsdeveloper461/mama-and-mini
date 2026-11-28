@@ -30,15 +30,16 @@ dev values. Nothing is shared between the two, including generated keys. Copies 
 gitignored `.env.vercel.main` and `.env.vercel.dev` files. Values set to `CHANGE_ME` come from your
 own accounts:
 
-| Variable (project)                                         | Where it comes from                                                       |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `DATABASE_URL` (API)                                       | Supabase transaction pooler, `mm_api` role (docs/runbooks/database.md §2) |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (API)          | Supabase → Project Settings → API keys                                    |
-| `MEDIA_ORIGINS` (admin)                                    | The same `https://<project-ref>.supabase.co`                              |
-| `RESEND_API_KEY` (API)                                     | Resend → API Keys, one per environment                                    |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (API) | Upstash → Redis database → REST API                                       |
+| Variable (project)                                   | Where it comes from                                                     |
+| ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| `DATABASE_URL` (API)                                 | Neon pooled connection ("-pooler" host), `mm_api` role (database.md §2) |
+| `S3_ENDPOINT`, `S3_REGION` (API)                     | Neon → Object storage → Connect (the branch's storage address)          |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (API)     | Neon → Settings → Credentials (storage read and write)                  |
+| `MEDIA_ORIGINS` (admin), `MEDIA_ORIGIN` (storefront) | The same address as `S3_ENDPOINT`                                       |
+| `RESEND_API_KEY` (API)                               | Resend → API Keys, one per environment                                  |
 
-Use the staging Supabase project and keys for Preview, and the production ones for Production. These
+Use the Neon `dev` branch for Preview and the `production` branch for Production. Rate limits are kept
+in the database, so no Redis is needed. These
 values must match across projects in the same environment: `BFF_KEY_STOREFRONT` and
 `REVALIDATE_SECRET` (API and storefront), and `BFF_KEY_ADMIN` (API and admin).
 
@@ -49,13 +50,13 @@ storefront or admin, use Deployments → ⋯ → Redeploy. For the API, re-run t
 
 `staging` (dev) and `production` (main) each hold:
 
-| Name                     | Kind     | Value                                                                        |
-| ------------------------ | -------- | ---------------------------------------------------------------------------- |
-| `VERCEL_ORG_ID`          | secret   | `team_GmMdHwk051crtY3yuHaL67Of`                                              |
-| `VERCEL_API_PROJECT_ID`  | secret   | `prj_X7Kd8onLLfpRziAtaOvxBYVi4aX2`                                           |
-| `API_STAGING_DOMAIN`     | variable | `mamaandmini-api-dev.vercel.app` (staging only)                              |
-| `VERCEL_TOKEN`           | secret   | a token from vercel.com/account/tokens, scoped to the team                   |
-| `MIGRATION_DATABASE_URL` | secret   | Supabase owner (`postgres`) connection, session pooler (never put in Vercel) |
+| Name                     | Kind     | Value                                                                 |
+| ------------------------ | -------- | --------------------------------------------------------------------- |
+| `VERCEL_ORG_ID`          | secret   | `team_GmMdHwk051crtY3yuHaL67Of`                                       |
+| `VERCEL_API_PROJECT_ID`  | secret   | `prj_X7Kd8onLLfpRziAtaOvxBYVi4aX2`                                    |
+| `API_STAGING_DOMAIN`     | variable | `mamaandmini-api-dev.vercel.app` (staging only)                       |
+| `VERCEL_TOKEN`           | secret   | a token from vercel.com/account/tokens, scoped to the team            |
+| `MIGRATION_DATABASE_URL` | secret   | Neon owner connection, direct (non-pooler) host (never put in Vercel) |
 
 ## Manual API deploy (first deploy, or when Actions is unavailable)
 
@@ -75,6 +76,6 @@ Run migrations against the target database before deploying code that needs them
 ## Deployment protection
 
 Vercel Authentication is off for the API and the storefront. The API is called server-to-server and by
-Supabase's scheduler, and the storefront receives the API's cache-refresh calls. On the admin, previews
+the scheduler (QStash), and the storefront receives the API's cache-refresh calls. On the admin, previews
 (including `mamaandmini-admin-dev`) stay behind Vercel login, and the production admin relies on its own
 sign-in.

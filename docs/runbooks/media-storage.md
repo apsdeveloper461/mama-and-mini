@@ -5,41 +5,20 @@ re-encoded by the API (docs/PLAN.md §7.1, D14). Nothing in this flow passes the
 Vercel Function body, so the ~4.5 MB request limit doesn't apply.
 
 ```
-admin browser ──1. ask for an upload URL──▶ API ──signed URL──▶ Supabase Storage (media-originals, private)
-admin browser ──2. PUT the original──────────────────────────▶ Supabase Storage
-admin browser ──3. "add this photo" (upload token)──▶ API: download, check by decoding, auto-rotate,
-                                                       strip EXIF/GPS, WebP at 320/640/960/1440
-                                                     ──▶ Supabase Storage (media, public, immutable)
+browser ──1. ask for an upload URL──▶ API ──presigned URL──▶ storage (media-originals, private)
+browser ──2. PUT the original──────────────────────────────▶ storage
+browser ──3. "add this photo" (upload token)──▶ API: download, check by decoding, auto-rotate,
+                                                 strip EXIF/GPS, WebP at 320/640/960/1440
+                                               ──▶ storage (media, public, immutable)
 ```
 
-## Supabase setup (once per environment)
+Deployed environments use S3-compatible storage: Neon Object Storage (Cloudflare R2 or AWS S3 work
+too). Local development and tests keep files on disk (see below).
 
-In the Supabase dashboard → Storage, create two buckets:
+## Neon Object Storage setup (once per environment)
 
-| Bucket            | Public | File size limit | Allowed MIME types                      |
-| ----------------- | ------ | --------------- | --------------------------------------- |
-| `media-originals` | No     | 10 MB           | `image/jpeg`, `image/png`, `image/webp` |
-| `media`           | Yes    | 10 MB           | `image/webp`                            |
-| `imports`         | No     | 10 MB           | `text/csv`                              |
-
-Then set these API environment variables (Vercel → API project → Settings → Environment Variables,
-per environment):
-
-| Variable                    | Value                                                                              |
-| --------------------------- | ---------------------------------------------------------------------------------- |
-| `STORAGE_DRIVER`            | `supabase` (the default in staging and production)                                 |
-| `SUPABASE_URL`              | `https://<project-ref>.supabase.co`                                                |
-| `SUPABASE_SERVICE_ROLE_KEY` | The project's service-role key — API project only, never a `NEXT_PUBLIC_` variable |
-| `MEDIA_PUBLIC_BASE_URL`     | Optional CDN in front of the `media` bucket                                        |
-
-And in the admin project, `MEDIA_ORIGINS=https://<project-ref>.supabase.co` so its Content Security
-Policy allows uploading to and showing images from storage.
-
-## Neon Object Storage (or any S3-compatible storage)
-
-The API can use any S3-compatible storage instead of Supabase (`STORAGE_DRIVER=s3`, chosen
-automatically when `S3_ENDPOINT` is set). This is how to set it up on Neon, once per environment.
-Use the `production` branch for main and a separate `dev` branch for dev, so their files never mix.
+`STORAGE_DRIVER=s3` is the default when deployed, and whenever `S3_ENDPOINT` is set. Use the
+`production` branch for main and a separate `dev` branch for dev, so their files never mix.
 
 1. **Buckets.** In the Neon console, go to Object storage and then Create bucket:
 
@@ -111,7 +90,7 @@ not at production.
 
 With `APP_ENV=local` or `test` the API keeps files on disk (`apps/api/.local-storage/`, gitignored)
 and serves the public bucket itself at `/v1/local-storage/public/media/...`. Uploads go to a signed
-`PUT /v1/local-storage/upload?token=...` on the API, mirroring Supabase. Both routes answer 404
+`PUT /v1/local-storage/upload?token=...` on the API, mirroring S3 presigned uploads. Both routes answer 404
 unless the local driver is active. Set `MEDIA_ORIGINS=http://localhost:4000` in
 `apps/admin/.env.local`.
 

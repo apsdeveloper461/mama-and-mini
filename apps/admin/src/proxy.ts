@@ -12,7 +12,7 @@ const REFRESH_WITHIN_SECONDS = 60;
  * Next.js reads the nonce from the request's CSP header and applies it to its own scripts.
  */
 /**
- * Where product photos are uploaded to and shown from (Supabase Storage, or the API locally), from
+ * Where product photos are uploaded to and shown from (S3 storage such as Neon, or the API locally), from
  * MEDIA_ORIGINS. Only well-formed origins are used, so the setting can't add other CSP directives.
  */
 function mediaOrigins(): string[] {
@@ -38,7 +38,7 @@ function contentSecurityPolicy(nonce: string): string {
     // Scripts are nonce-only. Styles allow inline: Radix sets style attributes and the toast library
     // injects a <style> tag at runtime, neither of which can carry a nonce; CSS cannot execute script.
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: https://*.supabase.co ${media}`.trim(),
+    `img-src 'self' data: blob: ${media}`.trim(),
     "font-src 'self'",
     `connect-src 'self'${isDev ? ' ws:' : ''} ${media}`.trim(),
     "frame-ancestors 'none'",

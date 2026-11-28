@@ -5,7 +5,7 @@ import type { AdminProduct, StoreHome, StoreSite } from '@mm/contracts';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { RATE_LIMITER } from '../../src/common/rate-limit/rate-limiter';
-import type { MemoryRateLimiter } from '../../src/common/rate-limit/rate-limiter';
+import type { RateLimiter } from '../../src/common/rate-limit/rate-limiter';
 import { DATABASE, type Database } from '../../src/database/database.module';
 import { runMigrations } from '../../src/database/migrate';
 import { seedReference } from '../../src/database/seeds/seed-reference';
@@ -108,7 +108,7 @@ describe.runIf(available)('public store API (PLAN §5.4, §7.1)', () => {
   });
 
   beforeEach(() => {
-    (app.get(RATE_LIMITER) as MemoryRateLimiter).reset();
+    (app.get(RATE_LIMITER) as RateLimiter).reset();
   });
 
   it('fills the home page rows with live, honestly priced products only', async () => {
