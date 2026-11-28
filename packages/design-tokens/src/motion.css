@@ -77,30 +77,3 @@
     opacity: 1;
   }
 }
-
-.mm-loading-mark {
-  transform-origin: center;
-  animation: mm-loading-turn 950ms var(--ease-enter) infinite;
-}
-
-.mm-loading-skeleton {
-  animation: mm-loading-breathe 1.35s ease-in-out infinite alternate;
-}
-
-@keyframes mm-loading-turn {
-  0%,
-  100% {
-    transform: rotate(-8deg) scale(0.94);
-    opacity: 0.72;
-  }
-  50% {
-    transform: rotate(8deg) scale(1.04);
-    opacity: 1;
-  }
-}
-
-@keyframes mm-loading-breathe {
-  to {
-    opacity: 0.55;
-  }
-}
