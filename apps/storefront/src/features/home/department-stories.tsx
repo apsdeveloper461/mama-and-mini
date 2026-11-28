@@ -5,34 +5,27 @@ import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { DEPARTMENT_PHOTOS } from '@/lib/department-photos';
 import type { NavCategory } from '@/lib/site';
 
-type Story = { slug: string; image: string; alt: string; line: string };
+type Story = { slug: string; line: string };
 
 /** The four big departments, each with a photo and one line in the brand's voice. */
 const STORIES: Story[] = [
   {
     slug: 'mini-world',
-    image: '/images/home/toys-play.webp',
-    alt: 'A little girl in a red dress playing with soft toys and blocks',
     line: 'Toys that make little ones giggle, and everyday care that keeps them comfy.',
   },
   {
     slug: 'mama-care',
-    image: '/images/home/self-care-cream.webp',
-    alt: 'A woman smoothing cream onto her cheek',
     line: 'Skincare, hair care and small comforts, so you get a moment for yourself too.',
   },
   {
     slug: 'kitchen-and-dining',
-    image: '/images/home/kitchen-cooking.webp',
-    alt: 'A woman cooking colourful vegetables in a pan',
     line: 'Choppers, storage and serveware that make the daily cooking quicker.',
   },
   {
     slug: 'home-and-living',
-    image: '/images/home/home-living-room.webp',
-    alt: 'A warm living room with beige sofas, cushions and plants',
     line: 'Cushions, lighting and clever storage for a home that feels like yours.',
   },
 ];
@@ -45,7 +38,8 @@ const STORIES: Story[] = [
 export function DepartmentStories({ categories }: { categories: NavCategory[] }) {
   const stories = STORIES.flatMap((story) => {
     const category = categories.find((candidate) => candidate.slug === story.slug);
-    return category ? [{ ...story, category }] : [];
+    const photo = DEPARTMENT_PHOTOS[story.slug];
+    return category && photo ? [{ ...story, category, image: photo.src, alt: photo.alt }] : [];
   });
   const [active, setActive] = useState(0);
   const rows = useRef<Array<HTMLLIElement | null>>([]);
