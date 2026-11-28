@@ -2,12 +2,13 @@ import type { NextConfig } from 'next';
 
 const isDev = process.env.NODE_ENV !== 'production';
 const apiOrigin = process.env.API_URL ? new URL(process.env.API_URL).origin : '';
-/** Product photos: Supabase Storage, the API itself when it serves local files, or a media CDN. */
-const mediaOrigins = [
-  'https://*.supabase.co',
-  apiOrigin,
-  process.env.MEDIA_ORIGIN ? new URL(process.env.MEDIA_ORIGIN).origin : '',
-].filter(Boolean);
+/**
+ * Where photos live when it isn't *.supabase.co or the API: S3-compatible storage (e.g. a Neon
+ * branch's storage address) or a CDN. Shoppers' review photos are uploaded there from the browser.
+ */
+const mediaOrigin = process.env.MEDIA_ORIGIN ? new URL(process.env.MEDIA_ORIGIN).origin : '';
+/** Product photos: Supabase Storage, the API itself when it serves local files, or MEDIA_ORIGIN. */
+const mediaOrigins = ['https://*.supabase.co', apiOrigin, mediaOrigin].filter(Boolean);
 
 /**
  * Storefront CSP (docs/PLAN.md §10.6). Cached catalog pages can't use per-request nonces (they force
@@ -20,7 +21,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${[...new Set(mediaOrigins)].join(' ')}`,
   "font-src 'self'",
-  `connect-src 'self' ${apiOrigin} https://*.supabase.co https://challenges.cloudflare.com${isDev ? ' ws:' : ''}`.trim(),
+  `connect-src 'self' ${apiOrigin} ${mediaOrigin} https://*.supabase.co https://challenges.cloudflare.com${isDev ? ' ws:' : ''}`.trim(),
   'frame-src https://challenges.cloudflare.com',
   "frame-ancestors 'self'",
   "base-uri 'self'",
