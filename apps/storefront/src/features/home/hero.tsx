@@ -1,54 +1,93 @@
 import { Button } from '@mm/ui';
 import { ArrowRight } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { DupattaCurve } from '@/components/decor/doodles';
-import { ScrollScene } from '@/components/scroll-scene';
+import { RiseText } from '@/components/motion/rise-text';
+import { ScrollStage } from '@/components/motion/scroll-stage';
 import { site } from '@/lib/site';
-import { HeroArt } from './hero-art';
 
 /**
- * Hero (docs/PLAN.md §5.4 Home 1). Mobile: art first, then headline and a full-width CTA. Desktop:
- * 5/12 text + 7/12 art, capped at 78vh so the trust strip peeks above the fold. The headline is
- * visible on first paint (no animation gate); lines rise once and are static under reduced motion.
+ * Hero (docs/PLAN.md §5.4 Home 1). On first paint the headline letters rise around a tall capsule
+ * photo. Scrolling holds the hero in place while the capsule opens into a full-screen photo, the
+ * headline lines drift apart, and a short caption takes over. Under reduced motion it is a still
+ * layout, and everything is readable and clickable without JavaScript.
  */
 export function Hero() {
   return (
-    <section aria-labelledby="hero-heading" className="relative overflow-hidden bg-canvas">
-      <div className="container-wide relative grid items-center gap-8 pt-4 pb-14 lg:min-h-[min(78vh,720px)] lg:grid-cols-12 lg:gap-12 lg:py-12">
-        <div className="order-1 lg:order-2 lg:col-span-7">
-          <ScrollScene className="mx-auto aspect-[4/5] w-full max-w-[34rem] overflow-hidden rounded-xl shadow-e2 sm:aspect-[5/4] lg:aspect-[4/3] lg:max-w-none">
-            <HeroArt />
-          </ScrollScene>
+    <ScrollStage className="hero-stage" aria-labelledby="hero-heading">
+      <div className="hero-sticky">
+        <div className="hero-photo">
+          <Image
+            src="/images/home/hero-family.webp"
+            alt="A mother laughing as she holds her little one close"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[50%_30%] lg:object-[50%_20%]"
+          />
+          <div className="hero-photo-shade" aria-hidden="true" />
         </div>
 
-        <div className="order-2 lg:order-1 lg:col-span-5">
-          <p className="font-kids text-small font-semibold tracking-wide text-link uppercase">
-            {site.descriptor}
-          </p>
-          <h1 id="hero-heading" className="mt-3 font-display text-display font-semibold text-ink">
-            <span className="hero-line">Everything Mama loves,</span>
-            <span className="hero-line">
-              and everything <span className="text-brand italic">Mini</span> needs.
+        <div className="hero-content container-wide">
+          <div className="hero-labels" aria-hidden="true">
+            <span>
+              {site.descriptor}
+              <br />
+              {site.tagline}
+            </span>
+            <span className="text-right">
+              Cash on delivery
+              <br />
+              Pay when it arrives
+            </span>
+          </div>
+
+          <h1 id="hero-heading" className="hero-title">
+            <span className="hero-line hero-line-1">
+              <RiseText text="Everything" />
+            </span>
+            <span className="hero-line hero-line-2">
+              <RiseText text="Mama loves," delayMs={180} />
+            </span>
+            <span className="hero-line hero-line-3">
+              <RiseText text="and Mini" delayMs={380} className="text-brand italic" />
+            </span>
+            <span className="hero-line hero-line-4">
+              <RiseText text="needs." delayMs={540} />
             </span>
           </h1>
-          <p className="mt-5 max-w-md text-body text-ink-muted lg:text-[1.0625rem]">
-            Hand-picked baby care, toys, home and kitchen helpers, and a little self-care for you —
-            chosen the way an elder sister would choose them.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="w-full sm:w-auto">
-              <Link href="/collections/new-arrivals">
-                Shop Now
-                <ArrowRight aria-hidden />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto">
-              <Link href="#shop-by-age">Shop by age</Link>
-            </Button>
+
+          <div className="hero-foot">
+            <div className="max-w-sm">
+              <p lang="ur" dir="rtl" className="hero-urdu">
+                محبت، خیال اور روزمرہ کی خوشیاں
+              </p>
+              <p className="mt-2 text-small text-ink-muted">
+                Hand-picked baby care, toys, home and kitchen helpers, and a little self-care for
+                you. Pay cash when it arrives.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button asChild size="lg" className="w-full sm:w-auto">
+                <Link href="/collections/new-arrivals">
+                  Shop now
+                  <ArrowRight aria-hidden />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto">
+                <Link href="#shop-by-age">Shop by age</Link>
+              </Button>
+            </div>
           </div>
         </div>
+
+        <div className="hero-caption container-wide" aria-hidden="true">
+          <p className="hero-caption-text">
+            Chosen the way an elder sister would choose for you: tried, trusted and fairly priced.
+          </p>
+          <span className="hero-caption-label">For Mama, Mini &amp; Home</span>
+        </div>
       </div>
-      <DupattaCurve className="absolute inset-x-0 bottom-0 h-8 w-full text-mini md:h-12" />
-    </section>
+    </ScrollStage>
   );
 }
