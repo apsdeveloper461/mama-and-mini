@@ -64,6 +64,634 @@
   }
 }
 
+/* Banner photos on the home page: a gentle settle as they come into view. */
+.scroll-scene {
+  transform: translate3d(0, 0, 0);
+  transition: transform 480ms var(--ease-enter);
+}
+
+html.js .scroll-scene:not(.is-in-view) {
+  transform: translate3d(0, 12px, 0);
+}
+
+.banner-art-frame {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-e2);
+}
+
+.banner-art-photo {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 650ms var(--ease-enter);
+}
+
+.scroll-scene.is-in-view .banner-art-photo {
+  transform: scale(1.025);
+}
+
+.banner-art-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.banner-art-tint--mint {
+  background-color: rgb(230 246 241 / 0.08);
+}
+
+.banner-art-tint--rose {
+  background-color: rgb(255 233 238 / 0.08);
+}
+
+.banner-art-caption {
+  position: absolute;
+  z-index: 2;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid rgb(59 42 53 / 0.08);
+  border-radius: 999px;
+  background-color: rgb(255 249 244 / 0.95);
+  color: var(--color-ink);
+  font-family: var(--font-kids);
+  font-size: 0.875rem;
+  box-shadow: var(--shadow-e1);
+}
+
+.banner-art-sparkle {
+  position: absolute;
+  z-index: 2;
+  width: 2rem;
+  height: 2rem;
+  filter: drop-shadow(0 2px 2px rgb(59 42 53 / 0.12));
+}
+
+.banner-art-sparkle--sun {
+  top: 12%;
+  left: 12%;
+  color: var(--color-brand-sun);
+}
+
+.banner-art-sparkle--mint {
+  bottom: 17%;
+  left: 19%;
+  color: var(--color-brand-mint);
+}
+
+.banner-art-sparkle--rose {
+  bottom: 18%;
+  left: 19%;
+  color: var(--color-brand);
+}
+
+@media (max-width: 639px) {
+  .banner-art-caption {
+    bottom: 0.85rem;
+    left: 0.85rem;
+  }
+}
+
+/*
+ * ── Home page motion ──────────────────────────────────────────────────────────
+ * One rule for everything below: ScrollStage (components/motion/scroll-stage.tsx) writes how far
+ * the shopper has scrolled through a section into `--p` (0 → 1), and CSS turns that into movement.
+ * The tall, pinned versions only apply with JavaScript and without reduced motion; otherwise each
+ * section is a normal, still block.
+ */
+
+/* Small labels in the corners, like a printed plate. */
+.label-mono {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Letters rising on first paint (components/motion/rise-text.tsx). */
+.rise-line {
+  display: inline-block;
+}
+
+.rise-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.rise-char {
+  display: inline-block;
+  animation: mm-char-rise 900ms cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 28ms);
+}
+
+@keyframes mm-char-rise {
+  from {
+    opacity: 0;
+    transform: translateY(105%) rotate(4deg);
+  }
+}
+
+/* ── Hero ── */
+.hero-stage {
+  /*
+   * The sticky header's height (measured by ScrollStage). The pinned hero runs underneath the header
+   * (which hides while scrolling down), so --gap keeps its content clear of it.
+   */
+  --hh: 8rem;
+  --gap: 0px;
+  /* Where the capsule sits in the space below the header: 0.5 is the middle. */
+  --cap-y: 0.5;
+  --cap-w: min(30vw, 22rem);
+  --cap-h: min(60svh, calc(var(--cap-w) * 1.6));
+  /* The capsule opens over the first 55% of the scroll; the caption arrives in the last 40%. */
+  --e: clamp(0, calc(var(--p) / 0.55), 1);
+  --c: clamp(0, calc((var(--p) - 0.6) / 0.3), 1);
+  position: relative;
+  background-color: var(--color-canvas);
+}
+
+.hero-sticky {
+  position: relative;
+  min-height: min(calc(100svh - var(--hh)), 56rem);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  clip-path: inset(
+    calc((var(--gap) + (100% - var(--gap) - var(--cap-h)) * var(--cap-y)) * (1 - var(--e)))
+      calc((50% - var(--cap-w) / 2) * (1 - var(--e)))
+      calc((100% - var(--gap) - var(--cap-h)) * (1 - var(--cap-y)) * (1 - var(--e)))
+      calc((50% - var(--cap-w) / 2) * (1 - var(--e))) round calc(var(--cap-w) / 2 * (1 - var(--e)))
+  );
+}
+
+.hero-photo img {
+  transform: scale(calc(1.12 - 0.12 * var(--e)));
+}
+
+.hero-photo-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(59 42 53 / 0.78), rgb(59 42 53 / 0.18) 70%);
+  opacity: var(--c);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.5rem;
+  min-height: inherit;
+  height: 100%;
+  padding-top: calc(var(--gap) + 1.5rem);
+  padding-bottom: 2rem;
+}
+
+.hero-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--color-ink-muted);
+  opacity: calc(1 - var(--e) * 1.6);
+}
+
+.hero-labels > span {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.hero-title {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 8.4vw, 8rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+.hero-line {
+  display: block;
+  /* The mask the letters rise out of; padding keeps descenders and italics uncut. */
+  overflow: clip;
+  padding-block: 0.04em 0.1em;
+  padding-inline: 0.05em;
+  opacity: calc(1 - var(--e) * 1.4);
+}
+
+.hero-line-1 {
+  transform: translateX(calc(var(--e) * -18vw));
+}
+
+.hero-line-2 {
+  padding-left: 9%;
+  transform: translateX(calc(var(--e) * 14vw));
+}
+
+.hero-line-3 {
+  padding-left: 30%;
+  transform: translateX(calc(var(--e) * -12vw));
+}
+
+.hero-line-4 {
+  padding-left: 52%;
+  transform: translateX(calc(var(--e) * 22vw));
+}
+
+.hero-urdu {
+  font-family: var(--font-urdu), serif;
+  font-size: 1.125rem;
+  line-height: 2.2;
+  color: var(--color-ink);
+  text-align: left;
+}
+
+.hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  opacity: calc(1 - var(--e) * 2);
+}
+
+.hero-caption {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 2.5rem;
+  color: var(--color-canvas);
+  opacity: var(--c);
+  transform: translateY(calc((1 - var(--c)) * 1.5rem));
+  pointer-events: none;
+}
+
+.hero-caption-text {
+  max-width: 34rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.hero-caption-label {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Once the photo has taken over, its buttons can't be clicked or tabbed to by accident. */
+.hero-stage[data-scrolled] .hero-foot,
+.hero-stage[data-scrolled] .hero-labels {
+  visibility: hidden;
+}
+
+@media (max-width: 1023px) {
+  .hero-stage {
+    --cap-w: min(56vw, 18rem);
+    --cap-h: min(46svh, calc(var(--cap-w) * 1.5));
+    /* Near the top on phones, with the headline underneath, so the words stay readable. */
+    --cap-y: 0.03;
+  }
+
+  .hero-title {
+    align-self: end;
+    font-size: clamp(2.6rem, 12vw, 5rem);
+  }
+
+  .hero-line-2 {
+    padding-left: 6%;
+  }
+
+  .hero-line-3 {
+    padding-left: 18%;
+  }
+
+  .hero-line-4 {
+    padding-left: 40%;
+  }
+}
+
+@media (max-width: 639px) {
+  .hero-labels {
+    display: none;
+  }
+
+  .hero-content {
+    grid-template-rows: 1fr auto;
+  }
+
+  .hero-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Pinned version: only with JavaScript (which sets --p) and when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .hero-stage {
+    --gap: var(--hh);
+    height: 220svh;
+    margin-top: calc(var(--hh) * -1);
+  }
+
+  html.js .hero-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+  }
+}
+
+/* Still version: the capsule stays a capsule and there is no caption. */
+html:not(.js) .hero-caption {
+  display: none;
+}
+
+/* ── Category marquee ── */
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mm-marquee 42s linear infinite;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes mm-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ── Shop the moment: points on a photo ── */
+.hotspot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  translate: -50% -50%;
+  cursor: pointer;
+}
+
+.hotspot::before {
+  content: '';
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 999px;
+  background-color: var(--color-canvas);
+  box-shadow:
+    0 0 0 5px rgb(255 249 244 / 0.45),
+    0 2px 8px rgb(59 42 53 / 0.35);
+  transition:
+    background-color 200ms var(--ease-enter),
+    transform 200ms var(--ease-enter);
+}
+
+.hotspot::after {
+  content: '';
+  position: absolute;
+  inset: 0.6rem;
+  border-radius: 999px;
+  border: 2px solid rgb(255 249 244 / 0.9);
+  animation: mm-hotspot-ping 2.6s var(--ease-enter) infinite;
+}
+
+.hotspot:hover::before,
+.hotspot[aria-pressed='true']::before {
+  background-color: var(--color-brand);
+  transform: scale(1.2);
+}
+
+.hotspot:focus-visible {
+  outline: 2px solid var(--color-canvas);
+  outline-offset: 2px;
+}
+
+@keyframes mm-hotspot-ping {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.moment-card {
+  animation: mm-scale-in 220ms var(--ease-enter) both;
+}
+
+/* ── How ordering works: a sideways track pinned while you scroll ── */
+.steps-track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.5rem;
+}
+
+.steps-track > * {
+  scroll-snap-align: start;
+}
+
+.steps-progress {
+  transform-origin: left;
+  transform: scaleX(var(--p));
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html.js .steps-stage {
+    height: 300svh;
+  }
+
+  html.js .steps-sticky {
+    position: sticky;
+    top: 0;
+    padding-top: var(--hh, 0px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  html.js .steps-track {
+    width: max-content;
+    overflow: visible;
+    scroll-snap-type: none;
+    /* Slides the whole track left by exactly its overflow as --p goes 0 → 1. */
+    transform: translateX(calc(var(--p) * (100vw - 100% - 4rem)));
+  }
+}
+
+/* ── Highlighter: a sun-yellow sweep behind key words, drawn as the heading scrolls in ── */
+.marker {
+  background-image: linear-gradient(var(--color-brand-sun), var(--color-brand-sun));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 100% 0.32em;
+  padding-inline: 0.05em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .marker {
+      animation: mm-marker linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+
+@keyframes mm-marker {
+  from {
+    background-size: 0% 0.32em;
+  }
+}
+
+/* ── Shop by budget: a native range input dressed as a ruler ── */
+.budget-ruler {
+  position: relative;
+  height: 3.25rem;
+  background:
+    linear-gradient(var(--color-ink), var(--color-ink)) 0 70% / var(--share) 2px no-repeat,
+    linear-gradient(var(--color-line-strong), var(--color-line-strong)) 0 70% / 100% 2px no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        var(--color-line-strong) 0 1px,
+        transparent 1px calc(100% / 18)
+      )
+      0 0 / 100% 70% no-repeat;
+}
+
+.budget-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.budget-range::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+
+.budget-range::-moz-range-track {
+  height: 100%;
+  background: transparent;
+}
+
+.budget-range::-webkit-slider-thumb {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: calc(3.25rem * 0.7 - 0.875rem);
+  border: 3px solid var(--color-canvas);
+  border-radius: 999px;
+  background: var(--color-brand);
+  box-shadow: 0 2px 8px rgb(59 42 53 / 0.3);
+  appearance: none;
+}
+
+.budget-range::-moz-range-thumb {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 3px solid var(--color-canvas);
+  border-radius: 999px;
+  background: var(--color-brand);
+  box-shadow: 0 2px 8px rgb(59 42 53 / 0.3);
+  transform: translateY(calc(3.25rem * 0.2));
+}
+
+.budget-range:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ── Big statement: words fill in as you read down ── */
+.statement-word {
+  /* Never fainter than 3:1 contrast, the minimum for text this large. */
+  opacity: clamp(0.55, calc((var(--p) * 1.5 - var(--k)) * 6), 1);
+}
+
+.statement-key {
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-color: var(--color-brand);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+html:not(.js) .statement-word {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-scene,
+  html.js .scroll-scene:not(.is-in-view) {
+    transform: none;
+  }
+
+  .banner-art-photo {
+    transform: none !important;
+  }
+
+  .rise-char,
+  .marquee-track,
+  .hotspot::after,
+  .moment-card {
+    animation: none;
+  }
+
+  .marquee {
+    overflow-x: auto;
+  }
+
+  .statement-word {
+    opacity: 1;
+  }
+}
+
 /*
  * Scroll reveals (docs/PLAN.md §5.3). Content is visible by default; the `js` class (set by a tiny
  * inline script before first paint) opts into the effect, and a failsafe animation reveals anything
@@ -74,6 +702,18 @@
     opacity 500ms var(--ease-enter),
     transform 500ms var(--ease-enter),
     clip-path 700ms var(--ease-enter);
+}
+
+/* Replay is used for picture-led scenes: they settle on entry and rise gently on exit. */
+html.js .reveal.reveal-replay:not(.is-visible) {
+  opacity: 1;
+  transform: translateY(12px);
+  animation: none;
+}
+
+.reveal.reveal-replay.is-visible {
+  opacity: 1;
+  transform: none;
 }
 
 html.js .reveal:not(.is-visible) {
@@ -97,25 +737,6 @@ html.js .reveal.reveal-wipe:not(.is-visible) {
     opacity: 1;
     transform: none;
     clip-path: none;
-  }
-}
-
-/* Hero headline: line-level rise, once. */
-.hero-line {
-  display: block;
-  animation: mm-line-up 600ms var(--ease-enter) both;
-}
-.hero-line:nth-child(2) {
-  animation-delay: 90ms;
-}
-.hero-line:nth-child(3) {
-  animation-delay: 180ms;
-}
-
-@keyframes mm-line-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.35em);
   }
 }
 

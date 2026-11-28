@@ -3,6 +3,7 @@ import { Toaster } from '@mm/ui';
 import type { Metadata, Viewport } from 'next';
 import { Playfair_Display, Poppins } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { RouteMotion } from '@/components/shell/route-motion';
 import './globals.css';
 
 const playfair = Playfair_Display({
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${playfair.variable} ${poppins.variable}`}>
       <body className="min-h-dvh">
-        {children}
+        <RouteMotion>{children}</RouteMotion>
         {/* On phones, clear the bottom tab bar (and any sticky save bar). */}
         <Toaster position="bottom-right" mobileOffset={{ bottom: 136 }} />
       </body>

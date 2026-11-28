@@ -12,11 +12,14 @@ export function Reveal({
   className,
   variant = 'rise',
   delayMs,
+  replay = false,
 }: {
   children: ReactNode;
   className?: string;
   variant?: 'rise' | 'wipe';
   delayMs?: number;
+  /** Reverses the small rise on scroll-out while keeping content visible. */
+  replay?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -29,21 +32,29 @@ export function Reveal({
     }
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
+        const inView = entries.some((entry) => entry.isIntersecting);
+        if (inView) {
           element.classList.add('is-visible');
-          observer.disconnect();
+          if (!replay) observer.disconnect();
+        } else if (replay) {
+          element.classList.remove('is-visible');
         }
       },
       { threshold: 0.15 },
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [replay]);
 
   return (
     <div
       ref={ref}
-      className={cn('reveal', variant === 'wipe' && 'reveal-wipe', className)}
+      className={cn(
+        'reveal',
+        variant === 'wipe' && 'reveal-wipe',
+        replay && 'reveal-replay',
+        className,
+      )}
       style={delayMs ? { transitionDelay: `${delayMs}ms` } : undefined}
     >
       {children}

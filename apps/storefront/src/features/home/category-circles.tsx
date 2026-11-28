@@ -48,7 +48,7 @@ export function CategoryCircles({ categories }: { categories: NavCategory[] }) {
   return (
     <section aria-labelledby="categories-heading" className="container-wide py-14 lg:py-20">
       <SectionHeading id="categories-heading" title="What are you shopping for today?" />
-      <Reveal>
+      <Reveal replay>
         <ul className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 py-3 sm:mx-0 sm:scroll-px-0 sm:px-0 lg:grid lg:grid-cols-7 lg:gap-6 lg:overflow-visible">
           {items.map(({ key, name, href, audience, icon: Icon }) => (
             <li

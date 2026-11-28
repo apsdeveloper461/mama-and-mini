@@ -1,13 +1,16 @@
-import { Button } from '@mm/ui';
-import Link from 'next/link';
-import { DoodleDivider } from '@/components/decor/doodles';
-import { Reveal } from '@/components/reveal';
 import { ProductRow } from '@/features/catalog/components/product-row';
-import { MamaCareBanner, MiniWorldBanner } from '@/features/home/audience-banners';
+import { MamaCareBanner } from '@/features/home/audience-banners';
+import { CategoryMarquee } from '@/features/home/category-marquee';
 import { CategoryCircles } from '@/features/home/category-circles';
 import { Hero } from '@/features/home/hero';
+import { HowOrderingWorks } from '@/features/home/how-ordering-works';
 import { PhotoReviews } from '@/features/home/photo-reviews';
+import { PromiseStatement } from '@/features/home/promise-statement';
+import { ShopByAge } from '@/features/home/shop-by-age';
+import { ShopByBudget } from '@/features/home/shop-by-budget';
+import { ShopTheMoment } from '@/features/home/shop-the-moment';
 import { TrustStrip } from '@/features/home/trust-strip';
+import { WhatsAppBand } from '@/features/home/whatsapp-band';
 import { getFeaturedReviews } from '@/features/reviews/server/review-data';
 import { getHome, getSite } from '@/lib/store-data';
 import { enabledTrustClaims } from '@/lib/trust';
@@ -36,13 +39,17 @@ export default async function HomePage() {
           products: home.newArrivals,
         };
 
+  const claims = enabledTrustClaims(site.trustClaims);
+
   return (
     <>
       <Hero />
-      <TrustStrip claims={enabledTrustClaims(site.trustClaims)} />
+      <TrustStrip claims={claims} />
+      <CategoryMarquee categories={site.categories} />
       <CategoryCircles categories={site.categories} />
       <ProductRow {...leadRow} />
-      <MiniWorldBanner />
+      <ShopTheMoment />
+      <ShopByAge />
       <MamaCareBanner />
       <ProductRow
         id="under-999-heading"
@@ -52,30 +59,11 @@ export default async function HomePage() {
         products={home.underRs999}
         className="bg-deal lg:rounded-xl"
       />
+      <ShopByBudget categories={site.categories} />
+      <HowOrderingWorks claims={claims.map((claim) => claim.key)} />
       <PhotoReviews reviews={featured.data} />
-
-      <section
-        aria-labelledby="promise-heading"
-        className="container-page py-16 text-center lg:py-24"
-      >
-        <Reveal>
-          <DoodleDivider />
-          <h2
-            id="promise-heading"
-            className="mx-auto mt-6 max-w-2xl font-display text-h1 font-semibold text-ink"
-          >
-            Moms deserve one place they can trust.
-          </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-body text-ink-muted lg:text-[1.0625rem]">
-            From toys that make little ones giggle to kitchen helpers, home décor and self-care that
-            make mama&apos;s day easier, every product is hand-picked for quality and value. Because
-            when Mama smiles, Mini smiles too.
-          </p>
-          <Button asChild variant="secondary" size="lg" className="mt-8">
-            <Link href="/about">Our story</Link>
-          </Button>
-        </Reveal>
-      </section>
+      <WhatsAppBand />
+      <PromiseStatement />
     </>
   );
 }
