@@ -1,10 +1,12 @@
 import { Controller, Get, HttpCode, Inject, Res } from '@nestjs/common';
 import { ApiOkResponse, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { SkipRateLimit } from '../../common/rate-limit/rate-limit';
 import { SQL_CLIENT, type SqlClient } from '../../database/database.module';
 import { Public } from '../../common/security/auth.decorators';
 
 @ApiTags('Health')
+@SkipRateLimit()
 @Public()
 @Controller('health')
 export class HealthController {

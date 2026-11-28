@@ -14,6 +14,7 @@ import { SQL_CLIENT, type SqlClient } from '../../database/database.module';
 import { RATE_LIMITER, RateLimiter, RateLimitRule } from './rate-limiter';
 
 export const RATE_LIMIT_KEY = 'mm:rate-limit';
+const SKIP_RATE_LIMIT_KEY = 'mm:skip-rate-limit';
 
 export interface RateLimitOptions extends RateLimitRule {
   /** Builds the bucket key; defaults to the client IP. Return null to skip this rule. */
@@ -22,6 +23,9 @@ export interface RateLimitOptions extends RateLimitRule {
 
 /** Route-specific limit (applied in addition to the global per-IP default). */
 export const RateLimit = (...rules: RateLimitOptions[]) => SetMetadata(RATE_LIMIT_KEY, rules);
+
+/** Exempts a route or controller from limits that require the database. */
+export const SkipRateLimit = () => SetMetadata(SKIP_RATE_LIMIT_KEY, true);
 
 export const DEFAULT_PUBLIC_RULE: RateLimitRule = {
   name: 'default',
@@ -49,6 +53,14 @@ export class RateLimitGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     if (context.getType() !== 'http') return true;
+    if (
+      this.reflector.getAllAndOverride<boolean>(SKIP_RATE_LIMIT_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ])
+    ) {
+      return true;
+    }
     const req = context.switchToHttp().getRequest<AppRequest>();
     const rules =
       this.reflector.getAllAndOverride<RateLimitOptions[] | undefined>(RATE_LIMIT_KEY, [
