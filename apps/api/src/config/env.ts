@@ -34,7 +34,7 @@ export const envSchema = z
     BFF_KEY_STOREFRONT: secret('BFF_KEY_STOREFRONT'),
     BFF_KEY_ADMIN: secret('BFF_KEY_ADMIN'),
     JOBS_TICK_SECRET: secret('JOBS_TICK_SECRET'),
-    /** App role connection through the Supabase transaction pooler (port 6543). */
+    /** The API role's connection, through the database's connection pooler (Neon: the "-pooler" host). */
     DATABASE_URL: z.url(),
     DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(20).default(5),
     JWT_ISSUER: z.string().min(3).default('mama-and-mini-api'),
@@ -52,10 +52,8 @@ export const envSchema = z
     /** The storefront's cache refresh endpoint; when unset, pages refresh on their own timer. */
     STOREFRONT_REVALIDATE_URL: z.url().optional(),
     REVALIDATE_SECRET: z.string().min(32).optional(),
-    /** Where product images live: Supabase or any S3-compatible storage when deployed, the local disk in development. */
-    STORAGE_DRIVER: z.enum(['supabase', 's3', 'local']).optional(),
-    SUPABASE_URL: z.url().optional(),
-    SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
+    /** Where product images live: S3-compatible storage (Neon) when deployed, the local disk in development. */
+    STORAGE_DRIVER: z.enum(['s3', 'local']).optional(),
     /** S3-compatible storage (Neon Object Storage, Cloudflare R2, AWS S3): the endpoint, e.g. a Neon branch's storage address. */
     S3_ENDPOINT: z.url().optional(),
     S3_REGION: z.string().min(1).default('us-east-1'),
@@ -80,22 +78,11 @@ export const envSchema = z
     EMAIL_FROM_SECURITY: z.string().default('Mama & Mini Security <security@mamaandmini.pk>'),
     EMAIL_FROM_ORDERS: z.string().default('Mama & Mini <orders@mamaandmini.pk>'),
     EMAIL_REPLY_TO: z.email().optional(),
-    UPSTASH_REDIS_REST_URL: z.url().optional(),
-    UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
     SWAGGER_ENABLED: booleanString,
   })
   .superRefine((env, ctx) => {
     const deployed = env.APP_ENV === 'staging' || env.APP_ENV === 'production';
-    if (deployed && (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['UPSTASH_REDIS_REST_URL'],
-        message:
-          'Upstash Redis is required in staging and production (rate limits must be shared).',
-      });
-    }
-    // Staging may run without Resend: emails then go to the function log (email.module.ts).
-    if (env.APP_ENV === 'production' && !env.RESEND_API_KEY) {
+    if (deployed && !env.RESEND_API_KEY) {
       ctx.addIssue({
         code: 'custom',
         path: ['RESEND_API_KEY'],
@@ -108,14 +95,7 @@ export const envSchema = z
         code: 'custom',
         path: ['STORAGE_DRIVER'],
         message:
-          'Staging and production store images in Supabase or S3-compatible storage, not on disk.',
-      });
-    }
-    if (driver === 'supabase' && (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['SUPABASE_URL'],
-        message: 'SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are needed for Supabase Storage.',
+          'Staging and production store images in S3-compatible storage (e.g. Neon), not on disk.',
       });
     }
     if (
@@ -158,15 +138,15 @@ export const envSchema = z
     STORAGE_DRIVER: defaultDriver(env),
   }));
 
-/** Unset: S3 when an endpoint is given, Supabase when deployed, otherwise the local disk. */
+/** Unset: S3 when an endpoint is given or when deployed, otherwise the local disk. */
 function defaultDriver(env: {
-  STORAGE_DRIVER?: 'supabase' | 's3' | 'local';
+  STORAGE_DRIVER?: 's3' | 'local';
   S3_ENDPOINT?: string;
   APP_ENV: string;
-}): 'supabase' | 's3' | 'local' {
+}): 's3' | 'local' {
   if (env.STORAGE_DRIVER) return env.STORAGE_DRIVER;
   if (env.S3_ENDPOINT) return 's3';
-  return env.APP_ENV === 'staging' || env.APP_ENV === 'production' ? 'supabase' : 'local';
+  return env.APP_ENV === 'staging' || env.APP_ENV === 'production' ? 's3' : 'local';
 }
 
 export type Env = z.infer<typeof envSchema>;

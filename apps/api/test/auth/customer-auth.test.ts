@@ -3,7 +3,7 @@ import { eq, sql } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 import { RATE_LIMITER } from '../../src/common/rate-limit/rate-limiter';
-import type { MemoryRateLimiter } from '../../src/common/rate-limit/rate-limiter';
+import type { RateLimiter } from '../../src/common/rate-limit/rate-limiter';
 import { DATABASE, type Database } from '../../src/database/database.module';
 import { runMigrations } from '../../src/database/migrate';
 import { authTokens, customerSessions, customers } from '../../src/database/schema';
@@ -74,7 +74,7 @@ describe.runIf(available)('customer accounts (PLAN §10.1, §10.3)', () => {
   });
 
   beforeEach(() => {
-    (app.get(RATE_LIMITER) as MemoryRateLimiter).reset();
+    (app.get(RATE_LIMITER) as RateLimiter).reset();
   });
 
   it('registers, signs in at once and confirms the email from the emailed link', async () => {
@@ -151,7 +151,7 @@ describe.runIf(available)('customer accounts (PLAN §10.1, §10.3)', () => {
         .send({ email: 'locked@example.com', password: `wrong ${i}` })
         .expect(401);
     }
-    (app.get(RATE_LIMITER) as MemoryRateLimiter).reset();
+    (app.get(RATE_LIMITER) as RateLimiter).reset();
     const locked = await store('post', '/v1/store/auth/login')
       .send({ email: 'locked@example.com', password: PASSWORD })
       .expect(423);

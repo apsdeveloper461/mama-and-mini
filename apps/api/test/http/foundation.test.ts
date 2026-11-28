@@ -2,7 +2,7 @@ import { Body, Controller, Get, Post } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { createZodDto } from 'nestjs-zod';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { z } from 'zod';
 import { AppError } from '../../src/common/errors/app-error';
 import { RateLimit } from '../../src/common/rate-limit/rate-limit';
@@ -13,12 +13,18 @@ import {
   SecretAuth,
 } from '../../src/common/security/auth.decorators';
 import { ACCESS_TOKEN_VERIFIER, AccessTokenVerifier } from '../../src/common/security/principal';
+import { runMigrations } from '../../src/database/migrate';
+import { createTempDatabase } from '../helpers/temp-database';
 import { ADMIN_KEY, JOBS_SECRET, STOREFRONT_KEY, createTestApp } from '../helpers/test-app';
 
 class ProbeBody extends createZodDto(z.object({ email: z.email() }).strict()) {}
 
 @Controller('probe')
 class ProbeController {
+  @Public() @Get('cached-read') cachedRead() {
+    return { ok: true };
+  }
+
   @Public() @Get('public') publicRoute() {
     return { ok: true };
   }
@@ -96,18 +102,28 @@ const fakeVerifier: AccessTokenVerifier = {
   },
 };
 
-describe('API foundation (guards, errors, limits)', () => {
+// Rate limits are counted in Postgres, so even these HTTP basics need a migrated database.
+describe.runIf(inject('databaseAvailable'))('API foundation (guards, errors, limits)', () => {
   let app: NestExpressApplication;
+  let drop: () => Promise<void>;
+  let originalUrl: string | undefined;
 
   beforeAll(async () => {
+    const temp = await createTempDatabase();
+    drop = temp.drop;
+    await runMigrations(temp.url);
+    originalUrl = process.env.DATABASE_URL;
+    process.env.DATABASE_URL = temp.url;
     app = await createTestApp({
       controllers: [ProbeController, AdminProbeController, InternalProbeController],
       overrides: [{ provide: ACCESS_TOKEN_VERIFIER, useValue: fakeVerifier }],
     });
-  });
+  }, 120_000);
 
   afterAll(async () => {
-    await app.close();
+    await app?.close();
+    process.env.DATABASE_URL = originalUrl;
+    await drop?.();
   });
 
   const http = () => request(app.getHttpServer());
@@ -197,12 +213,12 @@ describe('API foundation (guards, errors, limits)', () => {
   it('gives cached storefront reads their own bucket, but keeps per-shopper limits', async () => {
     // A BFF calling for everyone (no shopper IP) isn't held to one shopper's 300 a minute…
     for (let i = 0; i < 301; i++) {
-      await http().get('/v1/health').set('x-mm-bff-key', STOREFRONT_KEY).expect(200);
+      await http().get('/v1/probe/cached-read').set('x-mm-bff-key', STOREFRONT_KEY).expect(200);
     }
     // …but a forwarded shopper is, and a direct caller can't claim to be the server.
     const shopper = () =>
       http()
-        .get('/v1/health')
+        .get('/v1/probe/cached-read')
         .set('x-mm-bff-key', STOREFRONT_KEY)
         .set('x-mm-client-ip', '203.0.113.7');
     for (let i = 0; i < 300; i++) await shopper().expect(200);

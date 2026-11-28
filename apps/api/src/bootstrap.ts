@@ -28,7 +28,7 @@ export function configureApp(app: NestExpressApplication): void {
     credentials: false,
     maxAge: 600,
   };
-  // Local image storage stands in for Supabase, which the admin uploads to from the browser.
+  // Local image storage stands in for S3 storage, which the browser uploads to directly.
   const localUploads = {
     origin: [new URL(config.env.ADMIN_APP_URL).origin, config.env.STOREFRONT_ORIGIN],
     methods: ['GET', 'HEAD', 'PUT'],

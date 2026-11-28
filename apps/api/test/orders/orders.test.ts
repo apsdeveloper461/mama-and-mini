@@ -12,7 +12,7 @@ import type {
 import { count, eq, inArray } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
-import { RATE_LIMITER, type MemoryRateLimiter } from '../../src/common/rate-limit/rate-limiter';
+import { RATE_LIMITER, type RateLimiter } from '../../src/common/rate-limit/rate-limiter';
 import { DATABASE, type Database } from '../../src/database/database.module';
 import { runMigrations } from '../../src/database/migrate';
 import {
@@ -183,7 +183,7 @@ describe.runIf(available)('admin orders (PLAN §3.5, §6.4)', () => {
   });
 
   beforeEach(() => {
-    (app.get(RATE_LIMITER) as MemoryRateLimiter).reset();
+    (app.get(RATE_LIMITER) as RateLimiter).reset();
   });
 
   it('takes an order from placed to delivered, emailing the customer at each step', async () => {

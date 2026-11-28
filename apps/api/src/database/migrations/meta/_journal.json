@@ -50,6 +50,20 @@
       "when": 1795350848302,
       "tag": "0006_customer_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795461394856,
+      "tag": "0007_maintenance_for_api",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795862398839,
+      "tag": "0008_rate_limits",
+      "breakpoints": true
     }
   ]
 }

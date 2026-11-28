@@ -35,7 +35,7 @@ interface UploadClaim {
 
 /**
  * Development and test storage: files on the local disk, uploads through a signed URL on this API
- * (mirroring Supabase's signed uploads). Never used in staging or production (env validation).
+ * (mirroring S3 presigned uploads). Never used in staging or production (env validation).
  */
 export class LocalDiskStorage implements ObjectStorage {
   private readonly root: string;
@@ -129,7 +129,7 @@ async function readBody(req: AppRequest, limit: number): Promise<Buffer> {
 }
 
 /**
- * Stand-in for Supabase's signed uploads and public URLs. Both routes answer 404 unless the local
+ * Stand-in for S3 presigned uploads and public URLs. Both routes answer 404 unless the local
  * driver is active, so in staging and production they do nothing.
  */
 @ApiExcludeController()

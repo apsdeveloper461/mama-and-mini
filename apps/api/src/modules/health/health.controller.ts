@@ -1,7 +1,7 @@
 import { Controller, Get, HttpCode, Inject, Res } from '@nestjs/common';
 import { ApiOkResponse, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { RATE_LIMITER, RateLimiter } from '../../common/rate-limit/rate-limiter';
+import { SkipRateLimit } from '../../common/rate-limit/rate-limit';
 import { SQL_CLIENT, type SqlClient } from '../../database/database.module';
 import { Public } from '../../common/security/auth.decorators';
 
@@ -9,11 +9,9 @@ import { Public } from '../../common/security/auth.decorators';
 @Public()
 @Controller('health')
 export class HealthController {
-  constructor(
-    @Inject(RATE_LIMITER) private readonly limiter: RateLimiter,
-    @Inject(SQL_CLIENT) private readonly sql: SqlClient,
-  ) {}
+  constructor(@Inject(SQL_CLIENT) private readonly sql: SqlClient) {}
 
+  @SkipRateLimit()
   @Get()
   @HttpCode(200)
   @ApiOkResponse({ description: 'The API process is running.' })
@@ -29,7 +27,6 @@ export class HealthController {
   ): Promise<{ status: 'ok' | 'degraded'; checks: Record<string, boolean> }> {
     const checks: Record<string, boolean> = {
       database: await this.sql`select 1`.then(() => true).catch(() => false),
-      rateLimiter: await this.limiter.ping().catch(() => false),
     };
     const healthy = Object.values(checks).every(Boolean);
     res.status(healthy ? 200 : 503);

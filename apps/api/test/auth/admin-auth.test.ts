@@ -7,7 +7,7 @@ import { SignJWT, importPKCS8 } from 'jose';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { RATE_LIMITER } from '../../src/common/rate-limit/rate-limiter';
-import type { MemoryRateLimiter } from '../../src/common/rate-limit/rate-limiter';
+import type { RateLimiter } from '../../src/common/rate-limit/rate-limiter';
 import { AdminAuth } from '../../src/common/security/auth.decorators';
 import { DATABASE, type Database } from '../../src/database/database.module';
 import { runMigrations } from '../../src/database/migrate';
@@ -99,7 +99,7 @@ describe.runIf(available)('admin authentication (PLAN §10.2–10.4)', () => {
   });
 
   beforeEach(() => {
-    (app.get(RATE_LIMITER) as MemoryRateLimiter).reset();
+    (app.get(RATE_LIMITER) as RateLimiter).reset();
   });
 
   it('signs in with password + emailed code and returns the admin with permissions', async () => {
@@ -221,7 +221,7 @@ describe.runIf(available)('admin authentication (PLAN §10.2–10.4)', () => {
         .send({ email: 'lock@example.com', password: `nope-${i}-wrong` })
         .expect(401);
     }
-    (app.get(RATE_LIMITER) as MemoryRateLimiter).reset();
+    (app.get(RATE_LIMITER) as RateLimiter).reset();
     const locked = await admin('post', '/v1/admin/auth/login')
       .send({ email: 'lock@example.com', password: PASSWORD })
       .expect(423);
