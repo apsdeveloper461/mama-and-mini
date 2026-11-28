@@ -2,6 +2,7 @@ import { EmptyState } from '@mm/ui/server';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { HeartDoodle } from '@/components/decor/doodles';
+import { RiseText } from '@/components/motion/rise-text';
 import { CartView } from '@/features/cart/components/cart-view';
 import { readCart } from '@/features/cart/server/cart-session';
 import { ProductRow } from '@/features/catalog/components/product-row';
@@ -42,7 +43,12 @@ export default async function CartPage() {
 
   return (
     <div className="container-wide pt-6 pb-16">
-      <h1 className="font-display text-h1 font-semibold text-ink">Your cart</h1>
+      <p className="label-mono text-ink-muted">
+        {cart.itemCount} {cart.itemCount === 1 ? 'item' : 'items'} · Cash on delivery
+      </p>
+      <h1 className="mt-1 overflow-clip pb-1 font-display text-[clamp(2.25rem,6vw,4.5rem)] leading-[1.02] text-ink">
+        <RiseText text="Your cart" />
+      </h1>
       <div className="mt-6">
         <CartView initial={cart} whatsappBase={whatsappHref()} />
       </div>

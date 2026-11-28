@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  checkoutAddressSchema,
   placeOrderRequestSchema,
   type CheckoutQuote,
   type MyAddress,
@@ -20,12 +21,13 @@ import {
   cn,
 } from '@mm/ui';
 import { formatPKR } from '@mm/utils';
-import { Banknote, ImageOff, PackageCheck, PhoneCall } from 'lucide-react';
+import { Banknote, Check, ImageOff, PackageCheck, PhoneCall } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useTransition, type FormEvent } from 'react';
 import { useCart } from '@/features/cart/components/cart-provider';
 import { getQuote, placeOrder } from '../server/actions';
+import { CheckoutSteps } from './checkout-steps';
 import { PromoField } from './promo-field';
 
 const FORM_ID = 'checkout-form';
@@ -208,6 +210,17 @@ export function CheckoutForm({
     submit();
   };
 
+  // Which steps are filled in correctly, for the step ticks (the server still checks everything).
+  const contactDone = placeOrderRequestSchema.shape.contact.safeParse({
+    name,
+    phone,
+    email,
+  }).success;
+  const addressDone =
+    checkoutAddressSchema.safeParse({ cityId, area, line1, landmark, postalCode }).success &&
+    quote.delivery?.available === true;
+  const steps = [contactDone, addressDone, contactDone && addressDone];
+
   const blocking = quote.problems.filter((p) => p.code !== 'SHIPPING_UNAVAILABLE' || cityId);
   const deliveryLine = quote.delivery
     ? quote.delivery.available
@@ -230,12 +243,14 @@ export function CheckoutForm({
     <>
       <div className="grid gap-8 pb-28 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12 lg:pb-0">
         <form id={FORM_ID} onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
+          <CheckoutSteps done={steps} />
           <OrderSummaryMobile quote={quote} deliveryLine={deliveryLine} />
           <FormErrorSummary errors={summary} focusKey={attempt} />
 
           <Section
             number={1}
             title="Your details"
+            done={steps[0]}
             aside={
               signedIn ? null : (
                 <Link
@@ -287,7 +302,7 @@ export function CheckoutForm({
             </Field>
           </Section>
 
-          <Section number={2} title="Delivery address">
+          <Section number={2} title="Delivery address" done={steps[1]}>
             {savedAddresses.length > 0 ? (
               <Field
                 id="co-saved"
@@ -398,7 +413,7 @@ export function CheckoutForm({
             </div>
           </Section>
 
-          <Section number={3} title="Delivery and payment">
+          <Section number={3} title="Delivery and payment" done={steps[2]}>
             <div className="rounded-lg border border-line-strong bg-surface p-4" aria-live="polite">
               {quoting ? (
                 <p className="text-small text-ink-muted">Checking delivery…</p>
@@ -515,23 +530,35 @@ function Section({
   number,
   title,
   aside,
+  done = false,
   children,
 }: {
   number: number;
   title: string;
   aside?: React.ReactNode;
+  /** Filled in correctly: the number becomes a tick. */
+  done?: boolean;
   children: React.ReactNode;
 }) {
   const id = `checkout-step-${number}`;
   return (
-    <section aria-labelledby={id} className="rounded-lg border border-line bg-surface p-5">
+    <section
+      aria-labelledby={id}
+      className={cn(
+        'scroll-mt-36 rounded-xl border bg-surface p-5 transition-[border-color,box-shadow] duration-300 focus-within:shadow-e1 sm:p-6',
+        done ? 'border-success/40' : 'border-line',
+      )}
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id={id} className="flex items-center gap-3 text-h3 font-semibold text-ink">
           <span
             aria-hidden
-            className="grid size-7 place-items-center rounded-full bg-ink text-small text-inverse"
+            className={cn(
+              'grid size-7 place-items-center rounded-full text-small text-inverse transition-colors duration-300',
+              done ? 'bg-success' : 'bg-ink',
+            )}
           >
-            {number}
+            {done ? <Check className="size-4 animate-pop" strokeWidth={3} /> : number}
           </span>
           {title}
         </h2>

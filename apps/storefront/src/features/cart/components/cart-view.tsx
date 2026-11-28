@@ -3,7 +3,15 @@
 import type { StoreCart, StoreCartLine } from '@mm/contracts';
 import { Alert, Button, Price, QuantityStepper, cn, notify } from '@mm/ui';
 import { formatPKR } from '@mm/utils';
-import { ImageOff, MessageCircle, Trash2 } from 'lucide-react';
+import {
+  ArrowRight,
+  Banknote,
+  ImageOff,
+  MessageCircle,
+  PackageCheck,
+  PhoneCall,
+  Trash2,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { addToCart, removeCartLine, updateCartLine } from '../server/actions';
@@ -96,7 +104,7 @@ export function CartView({
             Some items changed since you added them. We&apos;ve marked what&apos;s different below.
           </Alert>
         ) : null}
-        <ul className="divide-y divide-line border-y border-line" aria-busy={pending}>
+        <ul className="flex flex-col gap-3" aria-busy={pending}>
           {buyable.map((line) => (
             <CartLineRow
               key={line.variantId}
@@ -118,7 +126,7 @@ export function CartView({
             <p className="mt-1 text-small text-ink-muted">
               These sold out or were taken off sale, so they aren&apos;t in your total.
             </p>
-            <ul className="mt-3 divide-y divide-line border-y border-line">
+            <ul className="mt-3 flex flex-col gap-3">
               {gone.map((line) => (
                 <CartLineRow
                   key={line.variantId}
@@ -133,8 +141,8 @@ export function CartView({
       </div>
 
       <aside aria-labelledby="summary-title" className="lg:sticky lg:top-24 lg:self-start">
-        <div className="rounded-lg border border-line bg-surface p-5">
-          <h2 id="summary-title" className="text-h3 font-semibold text-ink">
+        <div className="rounded-xl border border-line bg-surface p-5 shadow-e1 lg:p-6">
+          <h2 id="summary-title" className="font-display text-h2 text-ink">
             Order summary
           </h2>
           <dl className="mt-4 flex flex-col gap-2 text-small">
@@ -161,7 +169,10 @@ export function CartView({
             className="mt-5"
             aria-describedby={cart.hasIssues ? 'checkout-note' : undefined}
           >
-            <Link href="/checkout">Checkout · {formatPKR(cart.subtotalMinor)}</Link>
+            <Link href="/checkout">
+              Checkout · {formatPKR(cart.subtotalMinor)}
+              <ArrowRight aria-hidden />
+            </Link>
           </Button>
           <p className="mt-2 text-center text-meta text-ink-muted">
             Cash on delivery. Delivery fee added at checkout.
@@ -184,7 +195,22 @@ export function CartView({
               </a>
             </Button>
           ) : null}
-          <p className="mt-4 text-center text-small">
+          {/* What happens next, so paying on delivery feels safe. */}
+          <ul className="mt-5 flex flex-col gap-2.5 border-t border-line pt-5 text-small text-ink">
+            <li className="flex items-start gap-2.5">
+              <Banknote aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
+              Pay in cash when it arrives. No card needed.
+            </li>
+            <li className="flex items-start gap-2.5">
+              <PhoneCall aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
+              We call or WhatsApp you to confirm before we pack.
+            </li>
+            <li className="flex items-start gap-2.5">
+              <PackageCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
+              Packed with care and sent to your door.
+            </li>
+          </ul>
+          <p className="mt-5 text-center text-small">
             <Link href="/" className="text-link underline underline-offset-4">
               Keep shopping
             </Link>
@@ -208,20 +234,33 @@ function CartLineRow({
 }) {
   const unavailable = line.status === 'unavailable';
   return (
-    <li className={cn('flex gap-4 py-4', busy && 'opacity-60')}>
-      <Link href={`/p/${line.slug}`} tabIndex={-1} aria-hidden className="shrink-0">
+    <li
+      className={cn(
+        'group flex gap-4 rounded-xl border border-line bg-surface p-3 transition-[box-shadow,opacity] duration-200 hover:shadow-e1 sm:p-4',
+        busy && 'opacity-60',
+      )}
+    >
+      <Link
+        href={`/p/${line.slug}`}
+        tabIndex={-1}
+        aria-hidden
+        className="shrink-0 overflow-hidden rounded-lg"
+      >
         {line.imageUrl ? (
           // A small rendition chosen by the API.
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={line.imageUrl}
             alt=""
-            width={80}
-            height={80}
-            className={cn('size-20 rounded-md bg-canvas object-cover', unavailable && 'opacity-60')}
+            width={96}
+            height={96}
+            className={cn(
+              'size-20 bg-canvas object-cover transition-transform duration-500 ease-enter group-hover:scale-105 sm:size-24',
+              unavailable && 'opacity-60',
+            )}
           />
         ) : (
-          <span className="grid size-20 place-items-center rounded-md bg-surface-muted text-ink-subtle">
+          <span className="grid size-20 place-items-center bg-surface-muted text-ink-subtle sm:size-24">
             <ImageOff className="size-6" strokeWidth={1.5} />
           </span>
         )}
@@ -231,7 +270,7 @@ function CartLineRow({
           <div className="min-w-0">
             <Link
               href={`/p/${line.slug}`}
-              className="font-medium text-ink underline-offset-4 hover:underline"
+              className="font-display text-lg text-ink underline-offset-4 hover:underline"
             >
               {line.title}
             </Link>
