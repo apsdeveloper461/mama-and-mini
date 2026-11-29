@@ -21,9 +21,7 @@ export function SectionHeading({
   return (
     <div className={cn('flex items-end justify-between gap-4', className)}>
       <div>
-        {kicker ? (
-          <p className="text-small font-semibold tracking-wide text-link uppercase">{kicker}</p>
-        ) : null}
+        {kicker ? <p className="text-small font-medium text-link">{kicker}</p> : null}
         <h2
           id={id}
           className={cn('mt-1 text-h2 font-semibold text-ink', kids ? 'font-kids' : 'font-display')}
