@@ -82,8 +82,8 @@ export function ProductCard({
     <article
       className={cn(
         'group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface',
-        'transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-e2 active:translate-y-0',
-        'focus-within:shadow-e2 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+        'transition-[border-color,box-shadow] duration-200 hover:border-line-strong hover:shadow-e2',
+        'focus-within:border-line-strong focus-within:shadow-e2 motion-reduce:transition-none',
         className,
       )}
     >

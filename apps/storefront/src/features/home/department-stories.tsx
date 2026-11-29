@@ -75,7 +75,7 @@ export function DepartmentStories({ categories }: { categories: NavCategory[] })
         <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-16">
           {/* Wide screens: one photo, pinned, crossfading as the list scrolls. */}
           <div className="hidden lg:block">
-            <div className="sticky top-28 aspect-[4/5] overflow-hidden rounded-xl bg-surface-muted shadow-e2">
+            <div className="relative sticky top-28 aspect-[4/5] overflow-hidden rounded-xl bg-surface-muted shadow-e2">
               {stories.map((story, index) => (
                 <Image
                   key={story.slug}
@@ -85,7 +85,7 @@ export function DepartmentStories({ categories }: { categories: NavCategory[] })
                   fill
                   sizes="45vw"
                   className={cn(
-                    'object-cover transition-[opacity,transform] duration-700 ease-enter motion-reduce:transition-none',
+                    'object-cover transition-[opacity,transform] duration-300 ease-enter motion-reduce:transition-none',
                     index === active ? 'scale-100 opacity-100' : 'scale-105 opacity-0',
                   )}
                 />
@@ -105,7 +105,7 @@ export function DepartmentStories({ categories }: { categories: NavCategory[] })
                 }}
                 data-index={index}
                 className={cn(
-                  'flex flex-col justify-center border-t-2 py-8 transition-colors duration-500 lg:min-h-[70svh]',
+                  'flex flex-col justify-center border-t-2 py-8 transition-colors duration-200 lg:min-h-[70svh]',
                   // The current row is marked by a dark rule and a rose number (text keeps full contrast).
                   index === active ? 'border-ink' : 'border-line',
                 )}
