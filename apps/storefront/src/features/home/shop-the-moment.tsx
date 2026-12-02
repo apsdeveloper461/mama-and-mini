@@ -75,9 +75,9 @@ export function ShopTheMoment() {
           <p className="label-mono text-ink-muted">Shop the moment</p>
           <h2
             id="moment-heading"
-            className="rise-in mt-3 max-w-xl font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05] text-ink"
+            className="rise-in mt-3 max-w-xl font-display font-extrabold text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05] text-ink"
           >
-            One afternoon, <span className="text-brand italic">everything</span> in it.
+            One afternoon, <span className="text-brand">everything</span> in it.
           </h2>
         </div>
         <div className="max-w-sm">
@@ -124,7 +124,7 @@ export function ShopTheMoment() {
             aria-live="polite"
           >
             <div>
-              <p className="font-display text-h3 text-ink">{spot.name}</p>
+              <p className="font-display font-extrabold text-h3 text-ink">{spot.name}</p>
               <p className="mt-1 text-meta text-ink-muted">{spot.note}</p>
             </div>
             <Link
@@ -150,8 +150,8 @@ export function ShopTheMoment() {
                 <span
                   className={
                     candidate.id === active
-                      ? 'font-display text-xl text-accent italic'
-                      : 'font-display text-xl text-ink transition-colors group-hover:text-accent'
+                      ? 'font-display text-xl font-bold text-accent'
+                      : 'font-display font-extrabold text-xl text-ink transition-colors group-hover:text-accent'
                   }
                 >
                   {candidate.name}

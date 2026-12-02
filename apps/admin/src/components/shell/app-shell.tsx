@@ -79,18 +79,23 @@ function Wordmark({ collapsed }: { collapsed: boolean | null }) {
   return (
     <Link
       href="/"
-      className="flex min-h-11 items-center gap-2 font-display text-h3 font-semibold text-ink"
+      className="flex min-h-11 items-center gap-2 font-display text-h3 font-extrabold text-ink"
     >
       <span
         aria-hidden
-        className="grid size-9 place-items-center rounded-full bg-mama text-small text-brand"
+        className="grid size-9 shrink-0 place-items-center rounded-[0.75rem] bg-action shadow-e1"
       >
-        M
+        <svg viewBox="0 0 24 24" className="size-5">
+          <path
+            className="fill-brand-sun"
+            d="M12 20.5s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.6-7.5 10-7.5 10Z"
+          />
+        </svg>
       </span>
       <span
         className={cn(collapsed === true && 'sr-only', collapsed === null && 'lg:max-xl:sr-only')}
       >
-        Mama <span className="text-brand-sun">&amp;</span> Mini
+        Mama <span className="text-brand">&amp;</span> Mini
       </span>
     </Link>
   );
@@ -134,12 +139,15 @@ function NavList({
                     className={cn(
                       'flex min-h-10 items-center gap-3 rounded-md px-3 text-small font-medium transition-colors',
                       active
-                        ? 'bg-mama text-ink'
+                        ? 'bg-action text-action-ink shadow-e1'
                         : 'text-ink-muted hover:bg-surface-muted hover:text-ink',
                       collapsed && 'justify-center px-0',
                     )}
                   >
-                    <Icon aria-hidden className={cn('size-5 shrink-0', active && 'text-accent')} />
+                    <Icon
+                      aria-hidden
+                      className={cn('size-5 shrink-0', active && 'text-brand-sun')}
+                    />
                     <span className={cn(collapsed && 'sr-only')}>{item.label}</span>
                   </Link>
                 </li>
@@ -265,7 +273,7 @@ function UserMenu({ user }: { user: ShellUser }) {
         >
           <span
             aria-hidden
-            className="grid size-9 place-items-center rounded-full bg-mama text-small font-semibold text-accent"
+            className="grid size-9 place-items-center rounded-full bg-mini text-small font-semibold text-success"
           >
             {initial}
           </span>

@@ -26,10 +26,9 @@ describe('design token contrast (WCAG AA)', () => {
     },
   );
 
-  it('documents why brand rose and mint are not used for body text', () => {
-    expect(contrastRatio(brand.rosePink, brand.cream)).toBeLessThan(4.5);
-    expect(contrastRatio('#FFFFFF', brand.rosePink)).toBeLessThan(4.5);
-    expect(contrastRatio(brand.freshMint, brand.cream)).toBeLessThan(3);
+  it('keeps the brand yellow for large marks and ink-on-yellow, never yellow text on white', () => {
+    expect(contrastRatio(brand.sunnyYellow, '#FFFFFF')).toBeLessThan(3);
+    expect(contrastRatio(brand.navy, brand.sunnyYellow)).toBeGreaterThan(7);
   });
 });
 
@@ -40,15 +39,15 @@ describe('token integrity', () => {
     }
   });
 
-  it('keeps the brand hexes from the Brand Guide', () => {
+  it('keeps the brand hexes of the fresh-market theme', () => {
     expect(brand).toEqual({
-      rosePink: '#EF5675',
-      freshMint: '#63C5AE',
-      sunnyYellow: '#F8B84E',
-      plumGrey: '#3B2A35',
-      cream: '#FFF9F4',
-      blushTint: '#FFE9EE',
-      mintTint: '#E6F6F1',
+      leafGreen: '#0C7A32',
+      freshGreen: '#18943A',
+      deepGreen: '#053B1B',
+      lime: '#9BCB3C',
+      sunnyYellow: '#FFC83D',
+      navy: '#101828',
+      blush: '#FFEEF2',
     });
   });
 });

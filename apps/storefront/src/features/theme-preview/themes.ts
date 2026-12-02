@@ -38,6 +38,8 @@ export type Theme = {
 
 /** Heading fonts on offer: CSS variable set by next/font in app/layout.tsx. */
 export const DISPLAY_FONTS = [
+  { id: 'bricolage', label: 'Bricolage Grotesque', variable: '--font-bricolage' },
+  { id: 'poppins-bold', label: 'Poppins (bold)', variable: '--font-poppins' },
   { id: 'playfair', label: 'Playfair Display', variable: '--font-playfair' },
   { id: 'fraunces', label: 'Fraunces', variable: '--font-fraunces' },
   { id: 'cormorant', label: 'Cormorant Garamond', variable: '--font-cormorant' },
@@ -48,6 +50,7 @@ export const DISPLAY_FONTS = [
 
 /** Body fonts on offer. */
 export const SANS_FONTS = [
+  { id: 'jakarta', label: 'Plus Jakarta Sans', variable: '--font-jakarta' },
   { id: 'poppins', label: 'Poppins', variable: '--font-poppins' },
   { id: 'dm-sans', label: 'DM Sans', variable: '--font-dm-sans' },
   { id: 'nunito-sans', label: 'Nunito Sans', variable: '--font-nunito-sans' },
@@ -57,8 +60,42 @@ export const SANS_FONTS = [
 export const THEMES: Theme[] = [
   {
     id: 'current',
-    name: 'Rose & Mint (current)',
-    mood: 'The brand guide as it is today.',
+    name: 'Fresh Market (new)',
+    mood: 'Leafy green and sunny yellow on clean white, like a busy, trusted local store.',
+    colors: {
+      canvas: '#FFFFFF',
+      ink: '#101828',
+      brand: '#18943A',
+      action: '#0C7A32',
+      accent: '#C4153A',
+      link: '#0C7A32',
+      mama: '#FFEEF2',
+      mini: '#EAF7EE',
+      sun: '#FFC83D',
+    },
+    fonts: { display: 'bricolage', sans: 'jakarta' },
+  },
+  {
+    id: 'navy-market',
+    name: 'Navy Market',
+    mood: 'Trustworthy navy and cobalt blue with a pink spark.',
+    colors: {
+      canvas: '#FFFFFF',
+      ink: '#0F1B2D',
+      brand: '#1D5FD1',
+      action: '#1450B8',
+      accent: '#C0185C',
+      link: '#1450B8',
+      mama: '#FDEEF4',
+      mini: '#EEF4FF',
+      sun: '#FFC83D',
+    },
+    fonts: { display: 'bricolage', sans: 'jakarta' },
+  },
+  {
+    id: 'rose-mint',
+    name: 'Rose & Mint (old)',
+    mood: 'The previous brand look, for comparison.',
     colors: {
       canvas: '#FFF9F4',
       ink: '#3B2A35',
@@ -239,11 +276,9 @@ export function themeVariables(colors: ThemeColors, fonts: ThemeFonts): Record<s
     '--color-mini': colors.mini,
     '--color-deal': mix(colors.sun, 18),
     '--color-focus': colors.ink,
-    // Dark sections (ordering steps, footer) follow the theme's ink.
-    '--color-plum-900': colors.ink,
-    '--color-plum-600': mix(colors.ink, 74),
-    '--color-plum-200': mix(colors.canvas, 75, colors.ink),
-    '--font-display': `var(${fontVar(DISPLAY_FONTS, fonts.display)}), Georgia, serif`,
+    // Dark green bands (hero, ordering steps) follow the theme: a deep shade of its button colour.
+    '--color-brand-deep': `color-mix(in srgb, ${colors.action} 45%, black)`,
+    '--font-display': `var(${fontVar(DISPLAY_FONTS, fonts.display)}), system-ui, sans-serif`,
     '--font-sans': `var(${fontVar(SANS_FONTS, fonts.sans)}), system-ui, sans-serif`,
   };
 }

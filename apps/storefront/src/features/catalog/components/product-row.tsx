@@ -1,6 +1,6 @@
 import type { StoreProductCard } from '@mm/contracts';
 import { cn } from '@mm/ui/server';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { SectionHeading } from '@/features/home/section-heading';
 import { ProductCard } from './product-card';
 import { RowScroller } from './row-scroller';
@@ -13,6 +13,8 @@ export function ProductRow({
   id,
   title,
   kicker,
+  description,
+  tone,
   action,
   products,
   className,
@@ -20,6 +22,8 @@ export function ProductRow({
   id: string;
   title: ReactNode;
   kicker?: string;
+  description?: ReactNode;
+  tone?: ComponentProps<typeof SectionHeading>['tone'];
   action?: { label: string; href: string };
   products: StoreProductCard[];
   className?: string;
@@ -28,8 +32,15 @@ export function ProductRow({
   const label = typeof title === 'string' ? title : id;
   return (
     <section aria-labelledby={id} className={cn('container-wide py-12 lg:py-16', className)}>
-      <SectionHeading id={id} title={title} kicker={kicker} action={action} />
-      <div className="mt-6">
+      <SectionHeading
+        id={id}
+        title={title}
+        kicker={kicker}
+        description={description}
+        tone={tone}
+        action={action}
+      />
+      <div className="mt-8">
         <RowScroller label={label}>
           {products.map((card) => (
             <li

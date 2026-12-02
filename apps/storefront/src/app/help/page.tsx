@@ -223,7 +223,7 @@ export default function HelpPage() {
       <JsonLd data={faqStructuredData(GROUPS.flatMap((group) => group.faqs))} />
       {GROUPS.map((group) => (
         <section key={group.id} id={group.id} className="scroll-mt-28">
-          <h2 className="mb-4 font-display text-h3 font-semibold text-ink">{group.title}</h2>
+          <h2 className="mb-4 font-display text-h3 font-extrabold text-ink">{group.title}</h2>
           <FaqList faqs={group.faqs} />
         </section>
       ))}

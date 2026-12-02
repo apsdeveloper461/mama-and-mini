@@ -14,7 +14,7 @@ export default async function TrackPage({ searchParams }: Props) {
     typeof order === 'string' && /^MM-\d{4,10}$/i.test(order) ? order.toUpperCase() : '';
   return (
     <div className="container-page max-w-3xl pt-8 pb-16">
-      <h1 className="font-display text-h1 font-semibold text-ink">Track your order</h1>
+      <h1 className="font-display text-h1 font-extrabold text-ink">Track your order</h1>
       <p className="mt-2 text-body text-ink-muted">
         Enter your order number and the mobile number you used. No account needed.
       </p>

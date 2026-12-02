@@ -142,7 +142,7 @@ export function CartView({
 
       <aside aria-labelledby="summary-title" className="lg:sticky lg:top-24 lg:self-start">
         <div className="rounded-xl border border-line bg-surface p-5 shadow-e1 lg:p-6">
-          <h2 id="summary-title" className="font-display text-h2 text-ink">
+          <h2 id="summary-title" className="font-display font-extrabold text-h2 text-ink">
             Order summary
           </h2>
           <dl className="mt-4 flex flex-col gap-2 text-small">
@@ -270,7 +270,7 @@ function CartLineRow({
           <div className="min-w-0">
             <Link
               href={`/p/${line.slug}`}
-              className="font-display text-lg text-ink underline-offset-4 hover:underline"
+              className="font-display font-extrabold text-lg text-ink underline-offset-4 hover:underline"
             >
               {line.title}
             </Link>

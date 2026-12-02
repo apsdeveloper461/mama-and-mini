@@ -38,7 +38,7 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
           <span className="grid size-12 place-items-center rounded-full bg-mini text-success">
             <MailCheck aria-hidden className="size-6" />
           </span>
-          <h1 className="font-display text-h2 font-semibold text-ink">Check your email</h1>
+          <h1 className="font-display text-h2 font-extrabold text-ink">Check your email</h1>
           <p className="text-small text-ink-muted">
             We sent a 6-digit code to{' '}
             <span className="font-semibold text-ink">{state.maskedEmail}</span>.{' '}
@@ -89,10 +89,10 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
       <div>
-        <p className="font-display text-[1.5rem] leading-tight font-semibold text-brand">
-          Mama <span className="text-brand-sun">&amp;</span> Mini
+        <p className="font-display text-[1.5rem] leading-tight font-extrabold text-ink">
+          Mama <span className="text-brand">&amp;</span> Mini
         </p>
-        <h1 className="mt-2 font-display text-h2 font-semibold text-ink">Sign in to the admin</h1>
+        <h1 className="mt-2 font-display text-h2 font-extrabold text-ink">Sign in to the admin</h1>
       </div>
       {notice && !state.error ? <Alert tone="info">{notice}</Alert> : null}
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}

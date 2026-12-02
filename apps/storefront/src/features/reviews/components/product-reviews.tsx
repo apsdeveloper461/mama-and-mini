@@ -21,7 +21,7 @@ export function ProductReviews({
   const { summary } = reviews;
   return (
     <section id="reviews" aria-labelledby="reviews-heading" className="mt-10 scroll-mt-36 lg:mt-14">
-      <h2 id="reviews-heading" className="font-display text-h2 font-semibold text-ink">
+      <h2 id="reviews-heading" className="font-display text-h2 font-extrabold text-ink">
         Customer reviews
       </h2>
 
@@ -44,7 +44,7 @@ export function ProductReviews({
         <>
           <div className="mt-4 grid gap-6 rounded-xl border border-line bg-surface p-5 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-10">
             <div className="flex flex-col gap-1">
-              <p className="font-display text-display font-semibold text-ink tabular-nums">
+              <p className="font-display text-display font-extrabold text-ink tabular-nums">
                 {summary.average.toFixed(1)}
               </p>
               <Rating value={summary.average} size="md" />

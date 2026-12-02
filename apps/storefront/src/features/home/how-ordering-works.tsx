@@ -50,25 +50,25 @@ function steps(claims: TrustClaimKey[]): Step[] {
  */
 export function HowOrderingWorks({ claims }: { claims: TrustClaimKey[] }) {
   return (
-    <ScrollStage className="steps-stage bg-ink text-canvas" aria-labelledby="steps-heading">
+    <ScrollStage className="steps-stage bg-brand-deep text-inverse" aria-labelledby="steps-heading">
       <div className="steps-sticky py-16 lg:py-0">
         <div className="container-wide">
-          <p className="label-mono text-plum-200">How ordering works</p>
+          <p className="label-mono text-inverse/80">How ordering works</p>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-6">
             <h2
               id="steps-heading"
-              className="rise-in max-w-2xl font-display text-[clamp(2rem,4.5vw,3.75rem)] leading-[1.05]"
+              className="rise-in max-w-2xl font-display font-extrabold text-[clamp(2rem,4.5vw,3.75rem)] leading-[1.05]"
             >
-              Pay when it arrives, <span className="text-brand-sun italic">not before.</span>
+              Pay when it arrives, <span className="text-brand-sun">not before.</span>
             </h2>
-            <p className="max-w-xs text-small text-plum-200">
+            <p className="max-w-xs text-small text-inverse/80">
               {claims.includes('nationwideDelivery')
                 ? 'Cash on delivery all over Pakistan, '
                 : 'Cash on delivery, '}
               with a call from us before anything ships.
             </p>
           </div>
-          <div className="mt-8 h-px w-full bg-plum-600" aria-hidden="true">
+          <div className="mt-8 h-px w-full bg-inverse/20" aria-hidden="true">
             <div className="steps-progress h-px w-full bg-brand-sun" />
           </div>
         </div>
@@ -83,18 +83,18 @@ export function HowOrderingWorks({ claims }: { claims: TrustClaimKey[] }) {
             {steps(claims).map(({ kicker, title, body, icon: Icon }, index) => (
               <li
                 key={title}
-                className="flex w-[80vw] max-w-[26rem] shrink-0 flex-col justify-between gap-10 rounded-xl border border-plum-600 bg-plum-900 p-6 lg:min-h-[22rem] lg:w-[30vw] lg:p-8"
+                className="flex w-[80vw] max-w-[26rem] shrink-0 flex-col justify-between gap-10 rounded-xl border border-inverse/20 bg-inverse/10 p-6 lg:min-h-[22rem] lg:w-[30vw] lg:p-8"
               >
                 <div className="flex items-start justify-between">
-                  <span className="font-display text-[clamp(3.5rem,7vw,6rem)] leading-none text-canvas">
+                  <span className="font-display font-extrabold text-[clamp(3.5rem,7vw,6rem)] leading-none text-canvas">
                     {index + 1}
                   </span>
                   <Icon aria-hidden className="size-7 text-brand-sun" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <p className="label-mono text-plum-200">{kicker}</p>
-                  <h3 className="mt-2 font-display text-h2 text-canvas">{title}</h3>
-                  <p className="mt-2 text-small text-plum-200">{body}</p>
+                  <p className="label-mono text-inverse/80">{kicker}</p>
+                  <h3 className="mt-2 font-display font-extrabold text-h2 text-canvas">{title}</h3>
+                  <p className="mt-2 text-small text-inverse/80">{body}</p>
                 </div>
               </li>
             ))}

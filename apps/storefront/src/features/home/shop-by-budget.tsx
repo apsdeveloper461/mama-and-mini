@@ -27,7 +27,7 @@ export function ShopByBudget({ categories }: { categories: NavCategory[] }) {
           <p className="label-mono text-ink-muted">Shop by budget</p>
           <h2
             id="budget-heading"
-            className="rise-in mt-3 font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05] text-ink"
+            className="rise-in mt-3 font-display font-extrabold text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05] text-ink"
           >
             Set a budget, <span className="marker">we’ll find the rest.</span>
           </h2>
@@ -42,7 +42,7 @@ export function ShopByBudget({ categories }: { categories: NavCategory[] }) {
             <span className="label-mono text-ink-muted">Up to</span>
             <output
               htmlFor={inputId}
-              className="font-display text-[clamp(3.5rem,9vw,7rem)] leading-none tabular-nums"
+              className="font-display font-extrabold text-[clamp(3.5rem,9vw,7rem)] leading-none tabular-nums"
             >
               {formatPKR(budget * 100)}
             </output>
@@ -76,7 +76,7 @@ export function ShopByBudget({ categories }: { categories: NavCategory[] }) {
                   href={`${category.href}?price=0-${budget}`}
                   className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-line bg-surface px-4 py-3 transition-colors hover:border-ink"
                 >
-                  <span className="font-display text-lg text-ink">
+                  <span className="font-display font-extrabold text-lg text-ink">
                     {category.name}
                     <span className="sr-only"> under {formatPKR(budget * 100)}</span>
                   </span>

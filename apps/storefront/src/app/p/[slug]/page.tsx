@@ -185,7 +185,7 @@ export default async function ProductPage({ params }: Props) {
                   </div>
                 ) : null}
                 <h1
-                  className={`overflow-clip pb-1 text-[clamp(2rem,4vw,3.25rem)] leading-[1.05] text-ink ${kids ? 'font-kids font-semibold' : 'font-display'}`}
+                  className={`overflow-clip pb-1 text-[clamp(2rem,4vw,3.25rem)] leading-[1.05] text-ink ${kids ? 'font-kids font-extrabold' : 'font-display'}`}
                 >
                   {/* Re-keyed so the letters rise again when moving between products. */}
                   <RiseText key={product.id} text={product.title} />

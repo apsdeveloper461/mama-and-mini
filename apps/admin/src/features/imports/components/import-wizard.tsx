@@ -49,7 +49,7 @@ function Step({
       <h2 id={id} className="flex items-center gap-3 text-h3 font-semibold text-ink">
         <span
           aria-hidden
-          className="grid size-8 place-items-center rounded-full bg-mama text-small font-semibold text-accent"
+          className="grid size-8 place-items-center rounded-full bg-mini text-small font-semibold text-success"
         >
           {number}
         </span>

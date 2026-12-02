@@ -1,6 +1,6 @@
 import type { StoreImage, StoreProductCard } from '@mm/contracts';
 import { Badge, Price, cn, type BadgeProps } from '@mm/ui/server';
-import { ImageOff } from 'lucide-react';
+import { ArrowRight, ImageOff } from 'lucide-react';
 import Link from 'next/link';
 
 /** Card widths at each breakpoint, so the browser downloads the smallest rendition that fits. */
@@ -13,7 +13,7 @@ type CardBadge = { label: string; tone: NonNullable<BadgeProps['tone']> };
 export function cardBadges(card: StoreProductCard): CardBadge[] {
   const badges: CardBadge[] = [];
   if (!card.inStock) badges.push({ label: 'Out of stock', tone: 'muted' });
-  if (card.discountPercent) badges.push({ label: `Sale −${card.discountPercent}%`, tone: 'sale' });
+  if (card.discountPercent) badges.push({ label: `Save ${card.discountPercent}%`, tone: 'sale' });
   if (card.isBestseller) badges.push({ label: 'Bestseller', tone: 'bestseller' });
   if (card.isNew) badges.push({ label: 'New', tone: 'new' });
   return badges.slice(0, 2);
@@ -60,7 +60,7 @@ export function ProductImage({
 }
 
 /**
- * Photo-first product card on cream (docs/PLAN.md §2.1, §5.4): 1:1 photo, up to two honest badges,
+ * Photo-first product card (docs/PLAN.md §2.1, §5.4): 1:1 photo, up to two honest badges,
  * a two-line title and the current price with its regular price when on sale. The whole card is
  * one link; wishlist and quick add join with those features.
  */
@@ -81,18 +81,17 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface',
-        'transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-e2 active:translate-y-0',
-        'focus-within:shadow-e2 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+        'group relative flex h-full flex-col rounded-lg bg-surface p-2',
+        'transition-[box-shadow] duration-200 hover:shadow-e2 focus-within:shadow-e2 motion-reduce:transition-none',
         className,
       )}
     >
-      <div className="product-card-media relative aspect-square overflow-hidden bg-canvas">
+      <div className="product-card-media relative aspect-square overflow-hidden rounded-md bg-surface-muted">
         <ProductImage
           image={card.image}
           sizes={sizes}
           priority={priority}
-          className={cn('size-full', !card.inStock && 'opacity-70')}
+          className={cn('size-full mix-blend-multiply', !card.inStock && 'opacity-70')}
         />
         {badges.length > 0 ? (
           <ul className="absolute top-2 left-2 flex flex-col items-start gap-1">
@@ -103,15 +102,9 @@ export function ProductCard({
             ))}
           </ul>
         ) : null}
-        <span
-          aria-hidden="true"
-          className="product-card-hint absolute right-2 bottom-2 rounded-full bg-surface/95 px-3 py-1 text-meta font-medium text-ink shadow-e1"
-        >
-          View
-        </span>
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
-        <h3 className="line-clamp-2 text-[0.9375rem] leading-snug font-medium text-ink">
+      <div className="flex flex-1 flex-col gap-2 px-1 pt-3 pb-1">
+        <h3 className="line-clamp-2 text-[0.9375rem] leading-snug font-semibold text-ink">
           <Link
             href={`/p/${card.slug}`}
             className="after:absolute after:inset-0 focus-visible:outline-none after:focus-visible:rounded-lg after:focus-visible:ring-2 after:focus-visible:ring-ink after:focus-visible:ring-offset-2"
@@ -119,9 +112,18 @@ export function ProductCard({
             {card.title}
           </Link>
         </h3>
-        <div className="mt-auto">
-          {card.hasOptions ? <p className="text-meta text-ink-muted">From</p> : null}
-          <Price amountMinor={card.priceMinor} compareAtMinor={card.compareAtMinor} />
+        <div className="mt-auto flex items-end justify-between gap-2">
+          <div className="min-w-0">
+            {card.hasOptions ? <p className="text-meta text-ink-muted">From</p> : null}
+            <Price amountMinor={card.priceMinor} compareAtMinor={card.compareAtMinor} />
+          </div>
+          {/* Decorative: the whole card is the link. */}
+          <span
+            aria-hidden="true"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-inverse transition-[background-color,transform] duration-200 group-hover:-rotate-45 group-hover:bg-action motion-reduce:transition-none"
+          >
+            <ArrowRight className="size-4" />
+          </span>
         </div>
       </div>
     </article>

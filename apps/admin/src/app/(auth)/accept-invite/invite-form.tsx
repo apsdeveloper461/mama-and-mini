@@ -10,10 +10,10 @@ export function InviteForm({ token }: { token: string }) {
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
       <div>
-        <p className="font-display text-[1.5rem] leading-tight font-semibold text-brand">
-          Mama <span className="text-brand-sun">&amp;</span> Mini
+        <p className="font-display text-[1.5rem] leading-tight font-extrabold text-ink">
+          Mama <span className="text-brand">&amp;</span> Mini
         </p>
-        <h1 className="mt-2 font-display text-h2 font-semibold text-ink">Set your password</h1>
+        <h1 className="mt-2 font-display text-h2 font-extrabold text-ink">Set your password</h1>
         <p className="mt-1 text-small text-ink-muted">
           You&apos;ll use it with your email to sign in to the admin.
         </p>

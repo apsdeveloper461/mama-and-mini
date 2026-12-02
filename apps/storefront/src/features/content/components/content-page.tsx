@@ -46,7 +46,7 @@ export function ContentPage({
         {kicker ? (
           <p className="text-small font-semibold tracking-wide text-link uppercase">{kicker}</p>
         ) : null}
-        <h1 className="mt-1 font-display text-h1 font-semibold text-ink">{title}</h1>
+        <h1 className="mt-1 font-display text-h1 font-extrabold text-ink">{title}</h1>
         <div className="mt-3 text-body text-ink-muted lg:text-[1.0625rem]">{intro}</div>
         {meta ? <p className="mt-3 text-meta text-ink-muted">{meta}</p> : null}
       </header>
@@ -77,7 +77,7 @@ export function ContentPage({
             {children}
             {sections.map((section) => (
               <section key={section.id} id={section.id} className="scroll-mt-28">
-                <h2 className="font-display text-h3 font-semibold text-ink">{section.title}</h2>
+                <h2 className="font-display text-h3 font-extrabold text-ink">{section.title}</h2>
                 <div className="prose-content mt-3">{section.body}</div>
               </section>
             ))}
@@ -86,7 +86,7 @@ export function ContentPage({
           {showHelp ? (
             <aside className="mt-12 flex max-w-3xl flex-col gap-4 rounded-lg bg-mini p-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="font-display text-h3 font-semibold text-ink">
+                <h2 className="font-display text-h3 font-extrabold text-ink">
                   Still have a question?
                 </h2>
                 <p className="mt-1 text-small text-ink-muted">

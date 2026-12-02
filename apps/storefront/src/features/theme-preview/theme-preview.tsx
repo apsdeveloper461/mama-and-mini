@@ -140,7 +140,7 @@ export function ThemePreview() {
         >
           <header className="flex items-start justify-between gap-3 border-b border-line p-4">
             <div>
-              <p className="font-display text-xl">Try a look</p>
+              <p className="font-display font-extrabold text-xl">Try a look</p>
               <p className="text-meta text-ink-muted">
                 Preview only: changes stay on this device. Showing <strong>{name}</strong>.
               </p>

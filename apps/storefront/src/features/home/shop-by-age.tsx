@@ -15,7 +15,7 @@ export function ShopByAge() {
       <div className="container-wide">
         <h2
           id="shop-by-age-heading"
-          className="rise-in font-display text-[clamp(1.75rem,3.5vw,2.75rem)] leading-tight text-ink"
+          className="rise-in font-display font-extrabold text-[clamp(1.75rem,3.5vw,2.75rem)] leading-tight text-ink"
         >
           Who are you <span className="marker">shopping for?</span>
         </h2>
@@ -29,7 +29,9 @@ export function ShopByAge() {
                   className="group flex h-full flex-col items-start gap-1 rounded-xl border border-transparent bg-surface p-5 shadow-e1 transition-[border-color,transform] duration-200 hover:-translate-y-1 hover:border-brand-mint lg:p-6"
                 >
                   <Icon aria-hidden className="size-8 text-success" strokeWidth={1.5} />
-                  <span className="mt-3 font-display text-xl text-ink">{age.label}</span>
+                  <span className="mt-3 font-display font-extrabold text-xl text-ink">
+                    {age.label}
+                  </span>
                   <span className="text-meta text-ink-muted">{age.range}</span>
                 </Link>
               </li>

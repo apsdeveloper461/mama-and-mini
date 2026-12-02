@@ -25,7 +25,7 @@ export const SemanticColours: StoryObj = {
                 {semanticColors[token]} · {hex}
               </p>
               <p className="text-ink-muted">
-                on cream {contrastRatio(hex, palette.cream).toFixed(1)}:1
+                on white {contrastRatio(hex, palette.white).toFixed(1)}:1
               </p>
             </div>
           </div>
@@ -38,9 +38,9 @@ export const SemanticColours: StoryObj = {
 export const Typography: StoryObj = {
   render: () => (
     <div className="space-y-4">
-      <p className="font-display text-display text-brand">Everything Mama loves</p>
-      <h1 className="font-display text-h1 text-ink">Heading 1 — Playfair Display</h1>
-      <h2 className="font-display text-h2 text-ink">Heading 2 — Playfair Display</h2>
+      <p className="font-display font-extrabold text-display text-brand">Everything Mama loves</p>
+      <h1 className="font-display font-extrabold text-h1 text-ink">Heading 1 — Playfair Display</h1>
+      <h2 className="font-display font-extrabold text-h2 text-ink">Heading 2 — Playfair Display</h2>
       <h3 className="text-h3 font-semibold text-ink">Heading 3 — Poppins semibold</h3>
       <p className="font-kids text-h2 text-success">Mini World — Fredoka</p>
       <p className="max-w-prose text-body text-ink">

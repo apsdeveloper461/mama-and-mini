@@ -85,13 +85,13 @@ export function ListingView({
       <div className="container-wide pt-4 pb-16 lg:pt-6">
         <Breadcrumb items={breadcrumb} linkComponent={Link} />
 
-        <header className="mt-4 grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
+        <header className="mt-4 grid items-center gap-6 overflow-hidden rounded-xl bg-mini p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_auto] lg:p-10">
           <div className="max-w-3xl">
-            {kicker ? <p className="label-mono text-ink-muted">{kicker}</p> : null}
+            {kicker ? <p className="label-mono text-success">{kicker}</p> : null}
             <h1
               className={cn(
-                'mt-1 overflow-clip pb-1 text-[clamp(2.25rem,6vw,4.5rem)] leading-[1.02] text-ink',
-                kids ? 'font-kids font-semibold' : 'font-display',
+                'mt-1 overflow-clip pb-1 text-[clamp(2.25rem,5vw,4rem)] leading-[1.02] font-extrabold tracking-tight text-ink',
+                kids ? 'font-kids' : 'font-display',
               )}
             >
               {/* Re-keyed so the letters rise again when moving between listings. */}
@@ -102,7 +102,7 @@ export function ListingView({
             ) : null}
           </div>
           {image ? (
-            <div className="rise-in relative hidden aspect-[16/10] w-[min(26rem,36vw)] overflow-hidden rounded-xl shadow-e2 md:block">
+            <div className="rise-in relative hidden aspect-[16/10] w-[min(24rem,34vw)] overflow-hidden rounded-lg shadow-e3 md:block md:rotate-2">
               <Image
                 src={image.src}
                 alt={image.alt}

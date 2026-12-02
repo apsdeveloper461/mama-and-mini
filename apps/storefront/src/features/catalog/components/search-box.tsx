@@ -163,7 +163,8 @@ export function SearchBox({
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
           className={cn(
-            'h-12 w-full rounded-full border border-line-input bg-surface pr-4 pl-12 text-body text-ink placeholder:text-ink-muted hover:border-ink focus:border-ink focus:outline-none',
+            'h-12 w-full rounded-full border-[1.5px] border-line-input bg-surface pl-12 text-body text-ink placeholder:text-ink-muted transition-colors hover:border-ink focus:border-action focus:outline-none',
+            withButton ? 'pr-4' : 'pr-14',
             inputClassName,
           )}
         />
@@ -171,6 +172,15 @@ export function SearchBox({
           aria-hidden
           className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-muted"
         />
+        {withButton ? null : (
+          <button
+            type="submit"
+            aria-label="Search"
+            className="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-action text-action-ink transition-colors hover:bg-action-hover"
+          >
+            <Search aria-hidden className="size-4" />
+          </button>
+        )}
       </div>
       {withButton ? (
         <Button type="submit" size="lg" leadingIcon={<Search />}>

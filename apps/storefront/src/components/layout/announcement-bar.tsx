@@ -51,7 +51,7 @@ export function AnnouncementBar({ text, href }: { text: string; href: string | n
         hidden={dismissed}
         data-key={key}
         suppressHydrationWarning
-        className="bg-ink text-inverse"
+        className="bg-brand-deep text-inverse"
       >
         <div className="container-page flex min-h-11 items-center gap-2">
           <p className="flex-1 text-center text-meta sm:text-small">

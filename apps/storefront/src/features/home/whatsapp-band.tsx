@@ -19,9 +19,9 @@ export function WhatsAppBand() {
           <p className="label-mono">Need a hand?</p>
           <h2
             id="help-heading"
-            className="rise-in mt-3 font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05]"
+            className="rise-in mt-3 font-display font-extrabold text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05]"
           >
-            Not sure what to pick? <span className="italic">Ask a real person.</span>
+            Not sure what to pick? <span className="text-brand-deep">Ask a real person.</span>
           </h2>
         </div>
         <div>
@@ -29,7 +29,7 @@ export function WhatsAppBand() {
             href={href}
             target={external ? '_blank' : undefined}
             rel={external ? 'noopener noreferrer' : undefined}
-            className="group inline-flex items-center gap-3 font-display text-[clamp(1.75rem,4vw,3rem)] leading-none underline decoration-2 underline-offset-8 hover:decoration-4"
+            className="group inline-flex items-center gap-3 font-display font-extrabold text-[clamp(1.75rem,4vw,3rem)] leading-none underline decoration-2 underline-offset-8 hover:decoration-4"
           >
             <MessageCircle aria-hidden className="size-9 shrink-0" strokeWidth={1.5} />
             {number ?? 'Message us on WhatsApp'}

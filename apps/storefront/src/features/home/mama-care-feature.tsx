@@ -25,9 +25,9 @@ export function MamaCareFeature() {
         <p className="label-mono text-canvas/80">Mama Care</p>
         <h2
           id="mama-care-heading"
-          className="mt-3 max-w-3xl font-display text-[clamp(2.75rem,8vw,7rem)] leading-[0.95] text-canvas"
+          className="mt-3 max-w-3xl font-display font-extrabold text-[clamp(2.75rem,8vw,7rem)] leading-[0.95] text-canvas"
         >
-          A little time <span className="italic">for you.</span>
+          A little time <span className="text-brand-sun">for you.</span>
         </h2>
         <p className="mt-5 max-w-md text-body text-canvas/90">
           Skincare, hair care, wellness and nursing essentials, chosen for mothers who give their
