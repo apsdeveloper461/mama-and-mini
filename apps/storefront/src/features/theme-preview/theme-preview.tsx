@@ -30,6 +30,7 @@ const COLOR_FIELDS: Array<{ key: keyof ThemeColors; label: string }> = [
   { key: 'mama', label: 'Mama tint' },
   { key: 'mini', label: 'Mini tint' },
   { key: 'sun', label: 'Highlight' },
+  { key: 'deep', label: 'Dark bands' },
 ];
 
 function apply(choice: Choice | null) {
@@ -207,7 +208,7 @@ export function ThemePreview() {
                     {label}
                     <input
                       type="color"
-                      value={choice.colors[key]}
+                      value={choice.colors[key] ?? CURRENT.colors[key] ?? '#000000'}
                       onChange={(event) => editColor(key, event.target.value.toUpperCase())}
                       className="h-9 w-full cursor-pointer rounded-md border border-line bg-surface"
                     />

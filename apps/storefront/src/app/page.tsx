@@ -50,7 +50,7 @@ export default async function HomePage() {
         id="new-arrivals-heading"
         title="Just arrived"
         kicker="Just unboxed"
-        tone="rose"
+        tone="mint"
         description="Fresh picks, checked and packed for quick dispatch."
         action={{ label: 'View all new arrivals', href: '/collections/new-arrivals' }}
         products={home.newArrivals}

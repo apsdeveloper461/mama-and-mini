@@ -442,46 +442,96 @@ button:focus-visible .lucide-arrow-right {
   animation: mm-scale-in 220ms var(--ease-enter) both;
 }
 
-/* ── How ordering works: a sideways track pinned while you scroll ── */
+/* ── How ordering works: a numbered timeline ── */
 .steps-track {
+  position: relative;
   display: flex;
   gap: 1rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   padding-bottom: 0.5rem;
+  scrollbar-width: none;
 }
 
-.steps-track > * {
+.steps-track::-webkit-scrollbar {
+  display: none;
+}
+
+.step-item {
+  display: flex;
+  flex-direction: column;
+  width: min(80vw, 20rem);
+  flex-shrink: 0;
   scroll-snap-align: start;
 }
 
-.steps-progress {
-  transform-origin: left;
-  transform: scaleX(var(--p));
+@media (min-width: 1024px) {
+  .steps-track {
+    --gap: 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gap);
+    overflow: visible;
+  }
+
+  .step-item {
+    width: auto;
+  }
+
+  /* The line through the step numbers, from the centre of the first circle to the last. */
+  .steps-track::before,
+  .steps-track::after {
+    content: '';
+    position: absolute;
+    top: calc(1.75rem - 1px);
+    left: 1.75rem;
+    width: calc((100% + var(--gap)) * 0.75);
+    height: 2px;
+    border-radius: 2px;
+  }
+
+  .steps-track::before {
+    background: color-mix(in srgb, var(--color-inverse) 20%, transparent);
+  }
+
+  .steps-track::after {
+    background: var(--color-brand-sun);
+    transform-origin: left;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .steps-track::after {
+        animation: mm-steps-line linear both;
+        animation-timeline: view();
+        animation-range: entry 40% cover 60%;
+      }
+
+      /* Cards rise in one after another (movement only, so text is never half-faded). */
+      .step-card {
+        animation: mm-step-rise linear both;
+        animation-timeline: view();
+        animation-range: entry calc(var(--i) * 12%) entry calc(70% + var(--i) * 12%);
+      }
+    }
+  }
 }
 
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  html.js .steps-stage {
-    height: 300svh;
+@keyframes mm-steps-line {
+  from {
+    transform: scaleX(0);
   }
-
-  html.js .steps-sticky {
-    position: sticky;
-    top: 0;
-    padding-top: var(--hh, 0px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    height: 100svh;
-    overflow: hidden;
+  to {
+    transform: scaleX(1);
   }
+}
 
-  html.js .steps-track {
-    width: max-content;
-    overflow: visible;
-    scroll-snap-type: none;
-    /* Slides the whole track left by exactly its overflow as --p goes 0 → 1. */
-    transform: translateX(calc(var(--p) * (100vw - 100% - 4rem)));
+@keyframes mm-step-rise {
+  from {
+    transform: translateY(2.5rem);
+  }
+  to {
+    transform: translateY(0);
   }
 }
 

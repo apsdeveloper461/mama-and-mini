@@ -51,7 +51,7 @@ export function DoodleDivider({ className }: { className?: string }) {
   return (
     <div
       aria-hidden
-      className={`flex items-center justify-center gap-2 text-rose-100 ${className ?? ''}`}
+      className={`flex items-center justify-center gap-2 text-brand-mint ${className ?? ''}`}
     >
       <StarDoodle className="size-4" />
       <HeartDoodle className="size-5" />

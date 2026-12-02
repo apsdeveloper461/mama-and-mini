@@ -2,7 +2,7 @@ import { cn } from '@mm/ui/server';
 import Link from 'next/link';
 
 /**
- * Wordmark: a green badge with a sunny heart, then "Mama & Mini" in the bold display face.
+ * Wordmark: a raspberry badge with a sunny heart, then "Mama & Mini" in the bold display face.
  * Replaced by the final logo artwork once it is produced (docs/PLAN.md C1).
  * The visible words form the link's accessible name (WCAG 2.5.3 label in name).
  */

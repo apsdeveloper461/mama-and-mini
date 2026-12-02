@@ -7,7 +7,7 @@ import { ProductImage } from '@/features/catalog/components/product-card';
 import type { NavCategory } from '@/lib/site';
 
 /**
- * Hero: a deep-green to lime band. The offer and two clear actions sit on the left; on the right,
+ * Hero: a deep plum to raspberry band. The offer and two clear actions sit on the left; on the right,
  * columns of real products drift slowly up and down (they pause under the pointer and stand still
  * under reduced motion). The second copy in each column exists only to make the loop seamless and
  * is hidden from assistive technology and the keyboard.

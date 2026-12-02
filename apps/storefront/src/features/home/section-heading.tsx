@@ -4,8 +4,8 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 const kickerTone = {
-  green: 'bg-mini text-success',
-  rose: 'bg-mama text-accent',
+  brand: 'bg-mama text-accent',
+  mint: 'bg-mini text-success',
   sun: 'bg-brand-sun text-ink',
 } as const;
 
@@ -19,7 +19,7 @@ export function SectionHeading({
   kicker,
   description,
   action,
-  tone = 'green',
+  tone = 'brand',
   className,
 }: {
   id: string;

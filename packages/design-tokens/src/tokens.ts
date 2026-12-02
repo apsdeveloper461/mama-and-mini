@@ -1,20 +1,22 @@
 /**
  * Mama & Mini design tokens — the single source of truth for colour, type, radius, elevation and motion.
  *
- * "Fresh market" theme: a leafy green for actions and brand moments, sunny yellow for the things
- * shoppers should notice (offers, the hero's call to action), navy ink on clean white, and soft
- * tints (blush, mint, butter, sky) for section bands. App code must use the semantic tokens, never
- * primitives or raw hex values.
+ * "Raspberry sunshine" theme: a warm raspberry for actions and brand moments (care, love and
+ * trust, grown-up rather than babyish), sunny yellow for what shoppers should notice (offers, the
+ * hero highlight), deep plum for full-bleed bands, navy ink on clean white for easy reading, and
+ * soft tints (blush, mint, butter, sky) for section bands. Green is kept for success and savings.
+ * App code must use the semantic tokens, never primitives or raw hex values.
  */
 
 export const brand = {
-  leafGreen: '#0C7A32',
-  freshGreen: '#18943A',
-  deepGreen: '#053B1B',
-  lime: '#9BCB3C',
+  raspberry: '#C2185B',
+  berry: '#E0457B',
+  deepPlum: '#3A0B2B',
+  peach: '#FFA38A',
   sunnyYellow: '#FFC83D',
   navy: '#101828',
-  blush: '#FFEEF2',
+  blush: '#FFF0F5',
+  leafGreen: '#0C7A32',
 } as const;
 
 export const palette = {
@@ -28,18 +30,17 @@ export const palette = {
   'gray-900': brand.navy,
   'green-50': '#EAF7EE',
   'green-100': '#CDEDD7',
-  'green-600': brand.freshGreen,
   'green-700': brand.leafGreen,
-  'green-800': '#08632A',
-  'green-900': '#064E22',
-  'green-950': brand.deepGreen,
-  'lime-400': brand.lime,
+  'berry-500': brand.berry,
+  'berry-600': brand.raspberry,
+  'berry-700': '#A3134C',
+  'berry-800': '#850F3E',
+  'plum-950': brand.deepPlum,
+  'peach-300': brand.peach,
   'sun-50': '#FFF8E1',
   'sun-400': brand.sunnyYellow,
   'sun-800': '#7A5200',
-  'rose-50': brand.blush,
-  'rose-100': '#FFD6DF',
-  'rose-700': '#C4153A',
+  'berry-50': brand.blush,
   'sky-50': '#EEF4FF',
   'danger-50': '#FEF0EE',
   'danger-700': '#B42318',
@@ -52,7 +53,7 @@ export const semanticColors = {
   canvas: 'white',
   surface: 'white',
   'surface-muted': 'gray-50',
-  mama: 'rose-50',
+  mama: 'berry-50',
   mini: 'green-50',
   deal: 'sun-50',
   /** Cool band for offers and info panels. */
@@ -62,18 +63,19 @@ export const semanticColors = {
   /** Non-text only (icons, decorative marks). */
   'ink-subtle': 'gray-500',
   inverse: 'white',
-  action: 'green-700',
-  'action-hover': 'green-800',
-  'action-pressed': 'green-900',
+  action: 'berry-600',
+  'action-hover': 'berry-700',
+  'action-pressed': 'berry-800',
   'action-ink': 'white',
-  brand: 'green-600',
-  /** The dark end of the hero gradient and other full-bleed green bands. */
-  'brand-deep': 'green-950',
-  'brand-mint': 'lime-400',
+  brand: 'berry-500',
+  /** The dark end of the hero gradient and other full-bleed bands (footer, ordering steps). */
+  'brand-deep': 'plum-950',
+  /** Warm glow in the hero gradient (name kept from the first brand guide). */
+  'brand-mint': 'peach-300',
   'brand-sun': 'sun-400',
-  accent: 'rose-700',
-  link: 'green-700',
-  'link-hover': 'green-900',
+  accent: 'berry-700',
+  link: 'berry-700',
+  'link-hover': 'berry-800',
   line: 'gray-100',
   'line-strong': 'gray-200',
   'line-input': 'gray-500',
@@ -162,9 +164,9 @@ export const contrastPairs: ReadonlyArray<{
   { fg: 'ink-muted', bg: 'deal', min: 4.5, use: 'secondary text on deal bands' },
   { fg: 'action-ink', bg: 'action', min: 4.5, use: 'primary button label' },
   { fg: 'action-ink', bg: 'action-hover', min: 4.5, use: 'primary button hover' },
-  { fg: 'inverse', bg: 'brand-deep', min: 4.5, use: 'text on the green hero' },
+  { fg: 'inverse', bg: 'brand-deep', min: 4.5, use: 'text on the plum hero' },
   { fg: 'brand-sun', bg: 'brand-deep', min: 4.5, use: 'highlighted hero words' },
-  { fg: 'accent', bg: 'canvas', min: 4.5, use: 'sale prices' },
+  { fg: 'accent', bg: 'canvas', min: 4.5, use: 'sale prices and accents' },
   { fg: 'accent', bg: 'mama', min: 4.5, use: 'rose text on blush' },
   { fg: 'link', bg: 'canvas', min: 4.5, use: 'links' },
   { fg: 'link', bg: 'mini', min: 4.5, use: 'links on mint bands' },

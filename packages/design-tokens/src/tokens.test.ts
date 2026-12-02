@@ -39,15 +39,16 @@ describe('token integrity', () => {
     }
   });
 
-  it('keeps the brand hexes of the fresh-market theme', () => {
+  it('keeps the brand hexes of the raspberry-sunshine theme', () => {
     expect(brand).toEqual({
-      leafGreen: '#0C7A32',
-      freshGreen: '#18943A',
-      deepGreen: '#053B1B',
-      lime: '#9BCB3C',
+      raspberry: '#C2185B',
+      berry: '#E0457B',
+      deepPlum: '#3A0B2B',
+      peach: '#FFA38A',
       sunnyYellow: '#FFC83D',
       navy: '#101828',
-      blush: '#FFEEF2',
+      blush: '#FFF0F5',
+      leafGreen: '#0C7A32',
     });
   });
 });
