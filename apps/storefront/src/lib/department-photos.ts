@@ -8,12 +8,12 @@ export const DEPARTMENT_PHOTOS: Record<string, { src: string; alt: string }> = {
     alt: 'A little girl in a red dress playing with soft toys and blocks',
   },
   'mama-care': {
-    src: '/images/home/self-care-cream.webp',
-    alt: 'A woman smoothing cream onto her cheek',
+    src: '/images/home/mama-care-selfcare.webp',
+    alt: 'A smiling woman in a towel smoothing cream onto her cheek',
   },
   'kitchen-and-dining': {
-    src: '/images/home/kitchen-cooking.webp',
-    alt: 'A woman cooking colourful vegetables in a pan',
+    src: '/images/home/kitchen-paratha.webp',
+    alt: 'Parathas cooking on a tawa on the stove',
   },
   'home-and-living': {
     src: '/images/home/home-living-room.webp',

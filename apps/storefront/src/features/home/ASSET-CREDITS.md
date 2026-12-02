@@ -5,10 +5,11 @@ not required by the licence; it is included here to credit the photographers.
 
 - Hero (`hero-mother-daughter.webp`): Vivek Kumar, [Woman and child laughing on sofa](https://unsplash.com/photos/woman-and-child-laughing-on-sofa-a-_1PPjnbUg)
 - Mama Care feature (`mama-care-window.webp`): Rohit Dey, [A woman holding a baby looking out a window](https://unsplash.com/photos/a-woman-holding-a-baby-looking-out-a-window-oL4RPAtDy4g)
+- Mama Care feature on phones (`mama-care-mobile.webp`): Rohit Dey, [Mother smiles holding her baby looking over her shoulder](https://unsplash.com/photos/mother-smiles-holding-her-baby-looking-over-her-shoulder-Nz31KAK_ReY)
 - Shop the moment (`mini-world-play.webp`): Vitaly Gariev, [Woman and child building with colorful blocks](https://unsplash.com/photos/woman-and-child-building-with-colorful-blocks-x-00mKy9DdI)
 - Mini World (`toys-play.webp`): Mina Rad, [A little girl in a red dress playing with a stuffed animal](https://unsplash.com/photos/a-little-girl-in-a-red-dress-playing-with-a-stuffed-animal-bqcHxFmV6kM)
-- Mama Care (`self-care-cream.webp`): Leighann Blackwood, [A woman putting cream on her face](https://unsplash.com/photos/a-woman-putting-cream-on-her-face-NdcuSGxKbwE)
-- Kitchen & Dining (`kitchen-cooking.webp`): Sweet Life, [A woman is cooking vegetables](https://unsplash.com/photos/a-woman-is-cooking-vegetables-dQZCfPMrQwE)
+- Mama Care (`mama-care-selfcare.webp`): Kaeme, [A woman with a towel on her head and a jar of cream](https://unsplash.com/photos/a-woman-with-a-towel-on-her-head-and-a-jar-of-cream-on-her-face-WrZutKjrI2U)
+- Kitchen & Dining (`kitchen-paratha.webp`): fuseviews, [A person cooking food on top of a stove](https://unsplash.com/photos/a-person-cooking-food-on-top-of-a-stove-_4fxdSxkBWM)
 - Home & Living (`home-living-room.webp`): SHHOONYA The Design Studio, [Living room with beige sofas](https://unsplash.com/photos/living-room-with-beige-sofas-15cXFq_G5IU)
 - Shop by age, Newborn (`age-newborn.webp`): Pranav Kumar Jain, [Baby in white shirt lying on red hammock](https://unsplash.com/photos/baby-in-white-shirt-lying-on-red-hammock-ZQ9tXLCMSHw)
 - Shop by age, Toddler (`age-toddler.webp`): asif sharif, [Happy baby girl sitting on green grass outdoors](https://unsplash.com/photos/happy-baby-girl-sitting-on-green-grass-outdoors-l1ZBZp2SuaY)

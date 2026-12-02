@@ -187,7 +187,7 @@ button:focus-visible .lucide-arrow-right {
 }
 
 /* Mirrored, so mother and baby sit on the right and the words over the bright window. */
-.feature-photo img {
+.feature-photo .feature-img {
   transform: scale(calc(-1 * (1.18 - var(--p) * 0.18)), calc(1.18 - var(--p) * 0.18));
 }
 
@@ -196,10 +196,35 @@ button:focus-visible .lucide-arrow-right {
   inset: 0;
   background: linear-gradient(
     to top right,
-    rgb(59 42 53 / 0.86),
-    rgb(59 42 53 / 0.45) 55%,
-    rgb(59 42 53 / 0.1)
+    color-mix(in srgb, var(--color-brand-deep) 88%, transparent),
+    color-mix(in srgb, var(--color-brand-deep) 45%, transparent) 55%,
+    color-mix(in srgb, var(--color-brand-deep) 10%, transparent)
   );
+}
+
+/* Phones and tablets: photo on top, words below on the plum band. */
+@media (max-width: 1023px) {
+  .feature-stage {
+    display: block;
+    min-height: 0;
+    background: var(--color-brand-deep);
+  }
+
+  .feature-photo {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    aspect-ratio: 5 / 4;
+  }
+
+  .feature-shade {
+    display: none;
+  }
+
+  .feature-copy {
+    padding-block: 2.5rem 3rem;
+    transform: none;
+  }
 }
 
 .feature-copy {
@@ -230,7 +255,7 @@ button:focus-visible .lucide-arrow-right {
     display: none;
   }
 
-  .feature-photo img {
+  .feature-photo .feature-img {
     transform: scaleX(-1);
   }
 
@@ -450,7 +475,7 @@ button:focus-visible .lucide-arrow-right {
   scroll-snap-type: x mandatory;
   /* Room for the card shadows inside the scroller. */
   padding: 0.25rem 0.25rem 1.5rem;
-  margin: -0.25rem -0.25rem 0;
+  margin-inline: -0.25rem;
   scrollbar-width: none;
 }
 
