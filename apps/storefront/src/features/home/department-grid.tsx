@@ -42,8 +42,8 @@ const SHAPES = [
 ];
 
 /**
- * Departments as a bento grid: the first departments get their lifestyle photo, the rest a soft
- * tint and an icon. Every tile is one link to the department.
+ * Departments as a bento grid of lifestyle photos (a soft tint and an icon when a department has
+ * no photo yet). Every tile is one link to the department.
  */
 export function DepartmentGrid({ categories }: { categories: NavCategory[] }) {
   if (categories.length === 0) return null;
@@ -60,7 +60,7 @@ export function DepartmentGrid({ categories }: { categories: NavCategory[] }) {
       />
       <ul className="mt-8 grid auto-rows-[minmax(11rem,auto)] grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {tiles.map((category, index) => {
-          const photo = index < 4 ? DEPARTMENT_PHOTOS[category.slug] : undefined;
+          const photo = DEPARTMENT_PHOTOS[category.slug];
           const Icon = ICONS[category.slug] ?? Gift;
           return (
             <li key={category.slug} className={SHAPES[index]}>

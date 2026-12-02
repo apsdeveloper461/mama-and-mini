@@ -442,14 +442,15 @@ button:focus-visible .lucide-arrow-right {
   animation: mm-scale-in 220ms var(--ease-enter) both;
 }
 
-/* ── How ordering works: a numbered timeline ── */
+/* ── How ordering works: photo cards with big step numbers ── */
 .steps-track {
-  position: relative;
   display: flex;
   gap: 1rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding-bottom: 0.5rem;
+  /* Room for the card shadows inside the scroller. */
+  padding: 0.25rem 0.25rem 1.5rem;
+  margin: -0.25rem -0.25rem 0;
   scrollbar-width: none;
 }
 
@@ -467,10 +468,9 @@ button:focus-visible .lucide-arrow-right {
 
 @media (min-width: 1024px) {
   .steps-track {
-    --gap: 1.25rem;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--gap);
+    gap: 1.25rem;
     overflow: visible;
   }
 
@@ -478,35 +478,8 @@ button:focus-visible .lucide-arrow-right {
     width: auto;
   }
 
-  /* The line through the step numbers, from the centre of the first circle to the last. */
-  .steps-track::before,
-  .steps-track::after {
-    content: '';
-    position: absolute;
-    top: calc(1.75rem - 1px);
-    left: 1.75rem;
-    width: calc((100% + var(--gap)) * 0.75);
-    height: 2px;
-    border-radius: 2px;
-  }
-
-  .steps-track::before {
-    background: color-mix(in srgb, var(--color-inverse) 20%, transparent);
-  }
-
-  .steps-track::after {
-    background: var(--color-brand-sun);
-    transform-origin: left;
-  }
-
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .steps-track::after {
-        animation: mm-steps-line linear both;
-        animation-timeline: view();
-        animation-range: entry 40% cover 60%;
-      }
-
       /* Cards rise in one after another (movement only, so text is never half-faded). */
       .step-card {
         animation: mm-step-rise linear both;
@@ -517,18 +490,9 @@ button:focus-visible .lucide-arrow-right {
   }
 }
 
-@keyframes mm-steps-line {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
 @keyframes mm-step-rise {
   from {
-    transform: translateY(2.5rem);
+    transform: translateY(3rem);
   }
   to {
     transform: translateY(0);
@@ -774,5 +738,25 @@ html.js .reveal.reveal-wipe:not(.is-visible) {
 @keyframes mm-rise-up {
   from {
     transform: translateY(2rem);
+  }
+}
+
+/* WhatsApp help: the example chat bubbles bob gently, the reply a beat after the question. */
+@media (prefers-reduced-motion: no-preference) {
+  .chat-bubble {
+    animation: mm-bob 6s ease-in-out infinite;
+  }
+  .chat-bubble-late {
+    animation-delay: -3s;
+  }
+}
+
+@keyframes mm-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
   }
 }

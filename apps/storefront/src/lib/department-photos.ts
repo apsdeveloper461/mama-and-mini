@@ -19,4 +19,12 @@ export const DEPARTMENT_PHOTOS: Record<string, { src: string; alt: string }> = {
     src: '/images/home/home-living-room.webp',
     alt: 'A warm living room with beige sofas, cushions and plants',
   },
+  'smart-gadgets': {
+    src: '/images/home/smart-gadgets.webp',
+    alt: 'A smart camera, plug, sensor and bulb on a white table',
+  },
+  'gifts-and-occasions': {
+    src: '/images/home/gifts-box.webp',
+    alt: 'A kraft-paper gift box tied with a pink ribbon',
+  },
 };
