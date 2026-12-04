@@ -28,7 +28,7 @@
     "eslint": "^9.39.0",
     "tsup": "^8.5.0",
     "typescript": "~5.9.3",
-    "@types/node": "^24.0.0"
+    "@types/node": "^24.19.4"
   },
   "dependencies": {}
 }
