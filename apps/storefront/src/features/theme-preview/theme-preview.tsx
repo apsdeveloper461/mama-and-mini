@@ -3,7 +3,6 @@
 
 import { cn, notify } from '@mm/ui';
 import { Check, Copy, Palette, RotateCcw, X } from 'lucide-react';
-import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
   DISPLAY_FONTS,
@@ -16,17 +15,6 @@ import {
 } from './themes';
 
 const STORAGE_KEY = 'mm-theme-preview';
-const HIDE_PREVIEW_ON = [
-  '/c/',
-  '/collections/',
-  '/age/',
-  '/search',
-  '/p/',
-  '/cart',
-  '/checkout',
-  '/order/',
-  '/account',
-];
 
 type Choice = { id: string; colors: ThemeColors; fonts: ThemeFonts };
 
@@ -61,13 +49,7 @@ function apply(choice: Choice | null) {
  * be copied to send to the developer.
  */
 export function ThemePreview() {
-  const pathname = usePathname();
-  return <ThemePreviewPanel key={pathname} pathname={pathname} />;
-}
-
-function ThemePreviewPanel({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
-  const hidden = HIDE_PREVIEW_ON.some((prefix) => pathname.startsWith(prefix));
   const [choice, setChoice] = useState<Choice>({
     id: CURRENT.id,
     colors: CURRENT.colors,
@@ -139,20 +121,18 @@ function ThemePreviewPanel({ pathname }: { pathname: string }) {
 
   return (
     <>
-      {!hidden ? (
-        <button
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-expanded={open}
-          aria-controls="theme-preview-panel"
-          className="fixed right-4 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.5rem)] z-50 inline-flex size-14 items-center justify-center rounded-full bg-ink text-inverse shadow-e3 transition-transform duration-200 hover:scale-105 active:scale-95"
-        >
-          <Palette aria-hidden className="size-6" />
-          <span className="sr-only">{open ? 'Close' : 'Open'} theme preview</span>
-        </button>
-      ) : null}
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-controls="theme-preview-panel"
+        className="fixed right-4 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.5rem)] z-50 inline-flex size-14 items-center justify-center rounded-full bg-ink text-inverse shadow-e3 transition-transform duration-200 hover:scale-105 active:scale-95"
+      >
+        <Palette aria-hidden className="size-6" />
+        <span className="sr-only">{open ? 'Close' : 'Open'} theme preview</span>
+      </button>
 
-      {open && !hidden ? (
+      {open ? (
         <aside
           id="theme-preview-panel"
           aria-label="Theme preview"

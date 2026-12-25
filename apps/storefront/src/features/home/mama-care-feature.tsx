@@ -2,11 +2,15 @@ import { Button } from '@mm/ui';
 import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ScrollStage } from '@/components/motion/scroll-stage';
 
-/** A photo-led Mama Care feature with a still composition and one clear next step. */
+/**
+ * Mama Care (docs/PLAN.md §5.4 Home 6) as a full-screen photo with a large headline. As it scrolls
+ * past, the photo settles from a slight zoom and the words drift up a little more slowly.
+ */
 export function MamaCareFeature() {
   return (
-    <section className="feature-stage" aria-labelledby="mama-care-heading">
+    <ScrollStage className="feature-stage" aria-labelledby="mama-care-heading">
       <div className="feature-photo">
         <Image
           src="/images/home/mama-care-window.webp"
@@ -36,6 +40,6 @@ export function MamaCareFeature() {
           </Link>
         </Button>
       </div>
-    </section>
+    </ScrollStage>
   );
 }
