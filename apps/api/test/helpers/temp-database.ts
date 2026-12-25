@@ -21,6 +21,21 @@ export async function isDatabaseAvailable(): Promise<boolean> {
   }
 }
 
+/**
+ * Creates the `mm_app` role the migrations need, once, before any test file runs. Roles belong to the
+ * whole server, so on a fresh one (every CI run) test files migrating at the same moment would
+ * otherwise all find it missing, and all but one fail to create it.
+ */
+export async function ensureAppRole(): Promise<void> {
+  const admin = postgres(ADMIN_DATABASE_URL, { max: 1, onnotice: () => undefined });
+  try {
+    const existing = await admin`select 1 from pg_roles where rolname = 'mm_app'`;
+    if (existing.length === 0) await admin`create role mm_app nologin`;
+  } finally {
+    await admin.end();
+  }
+}
+
 /** Creates an empty database for one test file and returns its URL plus a cleanup function. */
 export async function createTempDatabase(): Promise<{ url: string; drop: () => Promise<void> }> {
   const name = `mm_test_${randomBytes(5).toString('hex')}`;
