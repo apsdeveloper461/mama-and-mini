@@ -43,7 +43,7 @@ export default async function SearchPage({ searchParams }: Props) {
   if (!state.q) {
     return (
       <div className="container-page py-12">
-        <h1 className="text-center font-display text-h1 font-semibold text-ink">
+        <h1 className="text-center font-display text-h1 font-extrabold text-ink">
           What are you looking for?
         </h1>
         <div className="mt-6 flex justify-center">

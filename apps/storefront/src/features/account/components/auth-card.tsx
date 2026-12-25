@@ -27,7 +27,7 @@ export function AuthCard({
   return (
     <div className="bg-mama/60 px-4 py-10 md:py-16">
       <div className="mx-auto w-full max-w-[440px] rounded-xl border border-line bg-surface p-6 shadow-e1 md:p-8">
-        <h1 className="font-display text-h2 font-semibold text-ink">{title}</h1>
+        <h1 className="font-display text-h2 font-extrabold text-ink">{title}</h1>
         {intro ? <div className="mt-2 text-small text-ink-muted">{intro}</div> : null}
         <div className="mt-6">{children}</div>
       </div>

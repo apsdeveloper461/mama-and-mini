@@ -56,7 +56,7 @@ test.describe('homepage with a stocked catalog', () => {
       expect(bestsellers.getByRole('link', { name: swaddle })).toBeVisible(),
     );
     const card = bestsellers.getByRole('article').filter({ hasText: swaddle });
-    await expect(card.getByText('Sale −20%')).toBeVisible();
+    await expect(card.getByText('Save 20%')).toBeVisible();
     await expect(card.getByText('Rs 1,160')).toBeVisible();
     await expect(card.locator('s')).toHaveText(/Rs 1,450/);
     await expect(card.getByRole('link', { name: swaddle })).toHaveAttribute(

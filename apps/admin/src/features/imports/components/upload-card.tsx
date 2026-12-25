@@ -74,7 +74,7 @@ export function UploadCard() {
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={`mt-4 flex flex-col items-center gap-3 rounded-md border-2 border-dashed p-6 text-center ${
-          dragging ? 'border-accent bg-mama' : 'border-line-strong'
+          dragging ? 'border-action bg-mini' : 'border-line-strong'
         }`}
       >
         <FileSpreadsheet aria-hidden className="size-8 text-ink-muted" />

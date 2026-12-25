@@ -170,7 +170,7 @@ export default async function OverviewPage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8">
       <div>
-        <h1 className="font-display text-h1 font-semibold text-ink">{greeting(new Date())}</h1>
+        <h1 className="font-display text-h1 font-extrabold text-ink">{greeting(new Date())}</h1>
         <p className="mt-1 text-small text-ink-muted">
           Here&apos;s where the store stands. Times are shown in Pakistan time.
         </p>
@@ -291,7 +291,7 @@ export default async function OverviewPage() {
                     </span>
                     <span
                       aria-hidden
-                      className={`w-full max-w-10 rounded-t-sm ${isToday ? 'bg-action' : 'bg-plum-200'}`}
+                      className={`w-full max-w-10 rounded-t-sm ${isToday ? 'bg-action' : 'bg-gray-200'}`}
                       style={{ height: `${Math.max(2, (day.orders / weekMax) * 100)}%` }}
                     />
                     <span className="text-caption text-ink-muted">

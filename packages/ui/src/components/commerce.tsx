@@ -32,7 +32,7 @@ export function Price({
     <div className={cn('flex flex-wrap items-baseline gap-x-2 gap-y-0.5', className)}>
       <span
         className={cn(
-          'font-semibold tabular-nums',
+          'font-bold tabular-nums',
           onSale ? 'text-accent' : 'text-ink',
           priceSize[size],
         )}

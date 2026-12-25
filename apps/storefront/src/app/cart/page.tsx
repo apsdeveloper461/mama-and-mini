@@ -46,7 +46,7 @@ export default async function CartPage() {
       <p className="label-mono text-ink-muted">
         {cart.itemCount} {cart.itemCount === 1 ? 'item' : 'items'} · Cash on delivery
       </p>
-      <h1 className="mt-1 overflow-clip pb-1 font-display text-[clamp(2.25rem,6vw,4.5rem)] leading-[1.02] text-ink">
+      <h1 className="mt-1 overflow-clip pb-1 font-display font-extrabold text-[clamp(2.25rem,6vw,4.5rem)] leading-[1.02] text-ink">
         <RiseText text="Your cart" />
       </h1>
       <div className="mt-6">

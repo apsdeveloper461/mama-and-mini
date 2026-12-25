@@ -132,7 +132,7 @@ export function orderStatusEmail(input: OrderEmailInput): Email {
     copy.title,
     `${[`Hi ${input.name},`, ...copy.body].map(paragraph).join('')}${
       message
-        ? `<p style="margin:0 0 12px;padding:12px;border-radius:12px;background:${palette['rose-50']}">${escapeHtml(message)}</p>`
+        ? `<p style="margin:0 0 12px;padding:12px;border-radius:12px;background:${palette['berry-50']}">${escapeHtml(message)}</p>`
         : ''
     }${emailButton(action.label, action.href)}`,
   );

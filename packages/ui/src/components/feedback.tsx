@@ -4,15 +4,15 @@ import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '../lib/cn';
 
 export const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-caption font-semibold uppercase tracking-wide',
+  'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-bold',
   {
     variants: {
       tone: {
-        sale: 'bg-brand-sun text-ink',
+        sale: 'bg-action text-action-ink',
         bestseller: 'bg-brand-sun text-ink',
         new: 'bg-mini text-success',
         mama: 'bg-mama text-accent',
-        mini: 'bg-mini text-success font-kids normal-case tracking-normal',
+        mini: 'bg-mini text-success',
         neutral: 'bg-surface-muted text-ink',
         muted: 'bg-disabled-bg text-ink',
       },
@@ -57,7 +57,7 @@ export function StatusPill({ tone = 'neutral', className, ...props }: StatusPill
 
 export function Skeleton({ className, ...props }: ComponentProps<'div'>) {
   return (
-    <div aria-hidden className={cn('animate-pulse rounded-md bg-plum-100', className)} {...props} />
+    <div aria-hidden className={cn('animate-pulse rounded-md bg-gray-100', className)} {...props} />
   );
 }
 
@@ -88,7 +88,7 @@ export function EmptyState({
           {illustration}
         </div>
       ) : null}
-      <h2 className="font-display text-h2 text-ink">{title}</h2>
+      <h2 className="font-display font-extrabold text-h2 text-ink">{title}</h2>
       {description ? <p className="text-body text-ink-muted">{description}</p> : null}
       {action ? <div className="mt-3">{action}</div> : null}
     </div>

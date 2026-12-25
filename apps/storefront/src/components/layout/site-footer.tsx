@@ -37,11 +37,11 @@ export function SiteFooter({ whatsappHref }: { whatsappHref: string | null }) {
   }));
   return (
     <footer className="mt-16 text-inverse">
-      <DupattaCurve className="-mb-px block h-8 w-full text-ink md:h-12" />
-      <div className="bg-ink">
+      <DupattaCurve className="-mb-px block h-8 w-full text-brand-deep md:h-12" />
+      <div className="bg-brand-deep">
         <div className="container-page grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-12 lg:py-16">
           <div className="lg:col-span-4">
-            <p className="font-display text-h2 text-inverse">
+            <p className="font-display font-extrabold text-h2 text-inverse">
               Mama <span className="text-brand-sun">&amp;</span> Mini
             </p>
             <p className="mt-1 text-small tracking-[0.18em] text-inverse/80 uppercase">

@@ -21,7 +21,7 @@
   }
 
   ::selection {
-    background-color: var(--color-rose-100);
+    background-color: var(--color-sun-400);
     color: var(--color-ink);
   }
 }

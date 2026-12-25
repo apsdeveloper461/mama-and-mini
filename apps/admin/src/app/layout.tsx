@@ -1,20 +1,19 @@
 import { resolveColor } from '@mm/design-tokens';
 import { Toaster } from '@mm/ui';
 import type { Metadata, Viewport } from 'next';
-import { Playfair_Display, Poppins } from 'next/font/google';
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { RouteMotion } from '@/components/shell/route-motion';
 import './globals.css';
 
-const playfair = Playfair_Display({
+const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
-  variable: '--font-playfair',
+  variable: '--font-bricolage',
   display: 'swap',
 });
-const poppins = Poppins({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-poppins',
+  variable: '--font-jakarta',
   display: 'swap',
 });
 
@@ -31,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${playfair.variable} ${poppins.variable}`}>
+    <html lang="en" className={`${bricolage.variable} ${jakarta.variable}`}>
       <body className="min-h-dvh">
         <RouteMotion>{children}</RouteMotion>
         {/* On phones, clear the bottom tab bar (and any sticky save bar). */}

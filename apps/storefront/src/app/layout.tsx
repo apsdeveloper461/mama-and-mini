@@ -3,6 +3,7 @@ import { SkipLink, Toaster } from '@mm/ui';
 import type { Metadata, Viewport } from 'next';
 import {
   Baloo_2,
+  Bricolage_Grotesque,
   Cormorant_Garamond,
   DM_Sans,
   DM_Serif_Display,
@@ -12,6 +13,7 @@ import {
   Noto_Nastaliq_Urdu,
   Nunito_Sans,
   Playfair_Display,
+  Plus_Jakarta_Sans,
   Poppins,
 } from 'next/font/google';
 import type { ReactNode } from 'react';
@@ -29,12 +31,18 @@ import { getSite } from '@/lib/store-data';
 import { enabledTrustClaims } from '@/lib/trust';
 import './globals.css';
 
-const playfair = Playfair_Display({
+/** Headings: a bold, friendly grotesque. */
+const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
-  variable: '--font-playfair',
+  variable: '--font-bricolage',
   display: 'swap',
 });
-const fredoka = Fredoka({ subsets: ['latin'], variable: '--font-fredoka', display: 'swap' });
+/** Body text, prices and controls. */
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
 /** Urdu lines only (the hero tagline); not preloaded, so English pages don't wait for it. */
 const urdu = Noto_Nastaliq_Urdu({
   subsets: ['arabic'],
@@ -43,17 +51,29 @@ const urdu = Noto_Nastaliq_Urdu({
   display: 'swap',
   preload: false,
 });
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-poppins',
-  display: 'swap',
-});
-
 /**
  * Fonts for the theme preview panel (design review only). Not preloaded and only attached on preview
  * deployments, so the live shop never downloads them.
  */
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-playfair',
+});
+const fredoka = Fredoka({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-fredoka',
+});
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-poppins',
+});
 const fraunces = Fraunces({
   subsets: ['latin'],
   display: 'swap',
@@ -98,7 +118,18 @@ const manrope = Manrope({
   preload: false,
   variable: '--font-manrope',
 });
-const previewFonts = [fraunces, cormorant, dmSerif, baloo, dmSans, nunitoSans, manrope]
+const previewFonts = [
+  playfair,
+  fredoka,
+  poppins,
+  fraunces,
+  cormorant,
+  dmSerif,
+  baloo,
+  dmSans,
+  nunitoSans,
+  manrope,
+]
   .map((font) => font.variable)
   .join(' ');
 
@@ -126,7 +157,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html
       lang="en-PK"
-      className={`${playfair.variable} ${fredoka.variable} ${poppins.variable} ${urdu.variable}${previewContent ? ` ${previewFonts}` : ''}`}
+      className={`${bricolage.variable} ${jakarta.variable} ${urdu.variable}${previewContent ? ` ${previewFonts}` : ''}`}
       suppressHydrationWarning
     >
       <head>

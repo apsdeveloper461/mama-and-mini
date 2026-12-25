@@ -56,7 +56,7 @@ export default async function ConfirmationPage({ params, searchParams }: Props) 
     <div className="container-page max-w-4xl pt-8 pb-16">
       <div className="text-center">
         <HeartDoodle className="celebrate mx-auto size-14" />
-        <h1 className="mt-4 font-display text-h1 font-semibold text-ink">
+        <h1 className="mt-4 font-display text-h1 font-extrabold text-ink">
           Thank you, {firstName}!
         </h1>
         <p className="mt-2 text-body text-ink">

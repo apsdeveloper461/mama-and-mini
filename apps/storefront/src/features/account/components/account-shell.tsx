@@ -61,7 +61,7 @@ export function AccountShell({
         <div className="min-w-0">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="font-display text-h1 font-semibold text-ink">{title}</h1>
+              <h1 className="font-display text-h1 font-extrabold text-ink">{title}</h1>
               {description ? (
                 <div className="mt-1 text-small text-ink-muted">{description}</div>
               ) : null}

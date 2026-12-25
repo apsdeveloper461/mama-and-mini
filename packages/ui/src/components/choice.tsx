@@ -71,7 +71,7 @@ export function Switch({ label, description, className, id: idProp, ...props }: 
         id={id}
         aria-describedby={descriptionId}
         className={cn(
-          'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-[1.5px] border-line-input bg-plum-300',
+          'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-[1.5px] border-line-input bg-gray-300',
           'transition-colors duration-150 data-[state=checked]:border-success data-[state=checked]:bg-success',
           'disabled:cursor-not-allowed disabled:opacity-60',
         )}

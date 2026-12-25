@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@mm/ui';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Truck } from 'lucide-react';
 import Link from 'next/link';
 import { NavigationMenu } from 'radix-ui';
 import { AGE_LINKS, DEAL_LINKS, type NavCategory } from '@/lib/site';
@@ -27,8 +27,8 @@ export function MegaMenu({ categories }: { categories: NavCategory[] }) {
           <NavigationMenu.Item key={category.slug}>
             <NavigationMenu.Trigger
               className={cn(
-                'group inline-flex h-12 items-center gap-1 rounded-full px-3 text-small font-medium text-ink',
-                'transition-colors hover:bg-surface-muted data-[state=open]:bg-surface-muted',
+                'group inline-flex h-12 items-center gap-1 rounded-full px-3 text-small font-semibold text-ink',
+                'transition-colors hover:bg-mini hover:text-action data-[state=open]:bg-mini data-[state=open]:text-action',
               )}
             >
               {category.name}
@@ -115,7 +115,7 @@ export function MegaMenu({ categories }: { categories: NavCategory[] }) {
           </NavigationMenu.Item>
         ))}
         <NavigationMenu.Item>
-          <NavigationMenu.Trigger className="group inline-flex h-12 items-center gap-1 rounded-full px-3 text-small font-semibold text-accent hover:bg-mama data-[state=open]:bg-mama">
+          <NavigationMenu.Trigger className="group ml-1 inline-flex h-9 items-center gap-1 rounded-full bg-brand-sun px-4 text-small font-bold text-ink transition-colors hover:bg-ink hover:text-inverse data-[state=open]:bg-ink data-[state=open]:text-inverse">
             Deals
             <ChevronDown
               aria-hidden
@@ -138,6 +138,17 @@ export function MegaMenu({ categories }: { categories: NavCategory[] }) {
               ))}
             </ul>
           </NavigationMenu.Content>
+        </NavigationMenu.Item>
+        <NavigationMenu.Item className="ml-auto">
+          <NavigationMenu.Link asChild>
+            <Link
+              href="/track"
+              className="inline-flex h-12 items-center gap-2 px-3 text-small font-semibold text-ink hover:text-action"
+            >
+              <Truck aria-hidden className="size-4 text-brand" />
+              Track your order
+            </Link>
+          </NavigationMenu.Link>
         </NavigationMenu.Item>
       </NavigationMenu.List>
       <div className="absolute inset-x-0 top-full z-50">

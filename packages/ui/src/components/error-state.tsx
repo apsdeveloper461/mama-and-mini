@@ -30,7 +30,7 @@ export function ErrorState({
       )}
     >
       <CircleAlert aria-hidden className="size-10 text-danger" />
-      <h2 className="font-display text-h2 text-ink">{title}</h2>
+      <h2 className="font-display font-extrabold text-h2 text-ink">{title}</h2>
       <p className="text-body text-ink-muted">{description}</p>
       <div className="mt-2 flex flex-wrap justify-center gap-3">
         {onRetry ? (

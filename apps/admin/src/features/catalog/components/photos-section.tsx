@@ -296,7 +296,7 @@ export function PhotosSection({
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
           className={`flex flex-col items-center gap-3 rounded-md border-2 border-dashed p-6 text-center ${
-            dragging ? 'border-accent bg-mama' : 'border-line-strong'
+            dragging ? 'border-action bg-mini' : 'border-line-strong'
           }`}
         >
           <ImagePlus aria-hidden className="size-8 text-ink-muted" />

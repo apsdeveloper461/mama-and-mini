@@ -46,7 +46,7 @@ export default async function CheckoutPage() {
 
   return (
     <div className="container-wide pt-6 pb-16">
-      <h1 className="font-display text-h1 font-semibold text-ink">Checkout</h1>
+      <h1 className="font-display text-h1 font-extrabold text-ink">Checkout</h1>
       <p className="mt-1 text-small text-ink-muted">
         Cash on delivery across Pakistan. It takes about two minutes.
       </p>
