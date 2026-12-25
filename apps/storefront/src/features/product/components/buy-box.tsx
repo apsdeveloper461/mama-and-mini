@@ -85,7 +85,7 @@ export function BuyBox({
     : whatsappBase;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <div>
         {variant ? (
           <Price
@@ -119,7 +119,7 @@ export function BuyBox({
         />
       </div>
 
-      <div ref={optionsRef} className="flex flex-col gap-5">
+      <div ref={optionsRef} className="flex flex-col gap-4">
         {product.options.map((option) => (
           <OptionPicker
             key={option.name}
@@ -232,29 +232,27 @@ function useInView(ref: RefObject<HTMLElement | null>): boolean {
 }
 
 function StockLine({ state }: { state: { tone: 'in' | 'few' | 'out'; text: string } | null }) {
+  if (!state) return null;
+
   return (
-    <p className="mt-2 flex min-h-6 items-center gap-1.5 text-small font-medium" aria-live="polite">
-      {state ? (
-        <>
-          {state.tone === 'in' ? (
-            <CircleCheck aria-hidden className="size-4 text-success" />
-          ) : (
-            <CircleAlert
-              aria-hidden
-              className={cn('size-4', state.tone === 'out' ? 'text-danger' : 'text-warning')}
-            />
-          )}
-          <span
-            className={cn(
-              state.tone === 'in' && 'text-success',
-              state.tone === 'few' && 'text-warning',
-              state.tone === 'out' && 'text-danger',
-            )}
-          >
-            {state.text}
-          </span>
-        </>
-      ) : null}
+    <p className="mt-2 flex items-center gap-1.5 text-small font-medium" aria-live="polite">
+      {state.tone === 'in' ? (
+        <CircleCheck aria-hidden className="size-4 text-success" />
+      ) : (
+        <CircleAlert
+          aria-hidden
+          className={cn('size-4', state.tone === 'out' ? 'text-danger' : 'text-warning')}
+        />
+      )}
+      <span
+        className={cn(
+          state.tone === 'in' && 'text-success',
+          state.tone === 'few' && 'text-warning',
+          state.tone === 'out' && 'text-danger',
+        )}
+      >
+        {state.text}
+      </span>
     </p>
   );
 }

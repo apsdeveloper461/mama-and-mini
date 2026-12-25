@@ -94,7 +94,7 @@ export function ListingView({
                 kids ? 'font-kids font-semibold' : 'font-display',
               )}
             >
-              {/* Re-keyed so the letters rise again when moving between listings. */}
+              {/* Re-keyed so the heading settles in again when moving between listings. */}
               <RiseText key={title} text={title} />
             </h1>
             {description ? (

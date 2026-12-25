@@ -176,7 +176,7 @@ export default async function ProductPage({ params }: Props) {
           <div className="mt-3 grid gap-8 lg:mt-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
             <ProductGallery />
 
-            <div className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
+            <div className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
               <div>
                 {product.isBestseller || product.isNew ? (
                   <div className="mb-2 flex gap-2">
@@ -185,9 +185,9 @@ export default async function ProductPage({ params }: Props) {
                   </div>
                 ) : null}
                 <h1
-                  className={`overflow-clip pb-1 text-[clamp(2rem,4vw,3.25rem)] leading-[1.05] text-ink ${kids ? 'font-kids font-semibold' : 'font-display'}`}
+                  className={`overflow-clip pb-1 text-[clamp(1.875rem,3.5vw,2.75rem)] leading-[1.05] text-ink ${kids ? 'font-kids font-semibold' : 'font-display'}`}
                 >
-                  {/* Re-keyed so the letters rise again when moving between products. */}
+                  {/* Re-keyed so the heading settles in again when moving between products. */}
                   <RiseText key={product.id} text={product.title} />
                 </h1>
                 {product.brand ? (
